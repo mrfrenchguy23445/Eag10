@@ -263,13 +263,15 @@ Log '  - Protocol: 1.10 (210) differs from the 1.8.8 protocol (47) the eaglercra
 # ================================================================ COMPILE
 if ($Apply -and -not $NoCompile -and (Test-Path "$root\gradlew.bat")) {
     Log ''
-    Log '== root Java compilation: :compileJava (output in build.log) =='
+    Log '== TeaVM WebAssembly GC client build (output in build.log) =='
     $logFile = "$root\build.log"
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    & "$root\gradlew.bat" :compileJava --console=plain 2>&1 | Out-File $logFile -Encoding utf8
+    & "$root\gradlew.bat" :target_teavm_wasm_gc:makeMainWasmClientBundle --console=plain 2>&1 | Out-File $logFile -Encoding utf8
+    $buildExitCode = $LASTEXITCODE
     $ErrorActionPreference = $prev
+    Log ("  Gradle exit code: {0}" -f $buildExitCode)
     $txt = Get-Content $logFile -Raw
-    Log ("  errors reported: {0}" -f ([regex]::Matches($txt, ' error: ')).Count)
+    Log ("  Java compiler errors reported: {0}" -f ([regex]::Matches($txt, ' error: ').Count))
     Log '  Most common missing symbols:'
     [regex]::Matches($txt, 'symbol:\s+(?:class|variable)\s+(\w+)') | ForEach-Object { $_.Groups[1].Value } |
         Group-Object | Sort-Object Count -Descending | Select-Object -First 25 | ForEach-Object { Log ("  {0,4}  {1}" -f $_.Count, $_.Name) }
