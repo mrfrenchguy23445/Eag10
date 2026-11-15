@@ -263,10 +263,10 @@ Log '  - Protocol: 1.10 (210) differs from the 1.8.8 protocol (47) the eaglercra
 # ================================================================ COMPILE
 if ($Apply -and -not $NoCompile -and (Test-Path "$root\gradlew.bat")) {
     Log ''
-    Log '== gradlew compileJava (output in build.log) =='
+    Log '== WASM-GC build: target_teavm_wasm_gc:assembleMainComponents (output in build.log) =='
     $logFile = "$root\build.log"
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    & "$root\gradlew.bat" compileJava --console=plain 2>&1 | Out-File $logFile -Encoding utf8
+    & "$root\gradlew.bat" :target_teavm_wasm_gc:assembleMainComponents --console=plain 2>&1 | Out-File $logFile -Encoding utf8
     $ErrorActionPreference = $prev
     $txt = Get-Content $logFile -Raw
     Log ("  errors reported: {0}" -f ([regex]::Matches($txt, ' error: ')).Count)
