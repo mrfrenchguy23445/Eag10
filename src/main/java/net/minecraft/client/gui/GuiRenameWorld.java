@@ -3,9 +3,6 @@ package net.minecraft.client.gui;
 import java.io.IOException;
 import net.minecraft.client.resources.I18n;
 
-/**
- * 1.8 world rename screen, kept for the Eaglercraft glue.
- */
 public class GuiRenameWorld extends GuiScreen
 {
     private final GuiScreen parentScreen;

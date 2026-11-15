@@ -13,6 +13,15 @@ public class GuiDisconnected extends GuiScreen
     private final GuiScreen parentScreen;
     private int textHeight;
 
+    /**
+     * Eaglercraft: disconnect screen for a rate limited connection attempt.
+     */
+    public static GuiDisconnected createRateLimitKick(GuiScreen screen)
+    {
+        return new GuiDisconnected(screen, "disconnect.ratelimit",
+                new net.minecraft.util.text.TextComponentString("You are connecting too fast, please wait a moment"));
+    }
+
     public GuiDisconnected(GuiScreen screen, String reasonLocalizationKey, ITextComponent chatComp)
     {
         this.parentScreen = screen;

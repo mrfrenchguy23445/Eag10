@@ -40,7 +40,7 @@ public class GuiWorldEdit extends GuiScreen
         this.buttonList.add(new GuiButton(4, this.width / 2 - 100, this.height / 4 + 48 + 12, I18n.format("selectWorld.edit.openFolder", new Object[0])));
         this.buttonList.add(new GuiButton(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.format("selectWorld.edit.save", new Object[0])));
         this.buttonList.add(new GuiButton(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.format("gui.cancel", new Object[0])));
-        guibutton.enabled = this.mc.getSaveLoader().getFile(this.worldId, "icon.png").isFile();
+        guibutton.enabled = this.mc.getSaveLoader().getFile(this.worldId, "icon.png").exists();
         ISaveFormat isaveformat = this.mc.getSaveLoader();
         WorldInfo worldinfo = isaveformat.getWorldInfo(this.worldId);
         String s = worldinfo.getWorldName();
@@ -77,13 +77,13 @@ public class GuiWorldEdit extends GuiScreen
             else if (button.id == 3)
             {
                 ISaveFormat isaveformat1 = this.mc.getSaveLoader();
-                FileUtils.deleteQuietly(isaveformat1.getFile(this.worldId, "icon.png"));
+                isaveformat1.getFile(this.worldId, "icon.png").delete();
                 button.enabled = false;
             }
             else if (button.id == 4)
             {
                 ISaveFormat isaveformat2 = this.mc.getSaveLoader();
-                OpenGlHelper.openFile(isaveformat2.getFile(this.worldId, "icon.png").getParentFile());
+                OpenGlHelper.openFile(new java.io.File(String.valueOf(isaveformat2.getFile(this.worldId, "icon.png").getParent())));
             }
         }
     }

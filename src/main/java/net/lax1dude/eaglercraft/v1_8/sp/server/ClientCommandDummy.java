@@ -49,7 +49,7 @@ public class ClientCommandDummy extends CommandBase {
 	}
 
 	@Override
-	public void processCommand(ICommandSender var1, String[] var2) throws CommandException {
+	public void execute(net.minecraft.server.MinecraftServer server, ICommandSender var1, String[] var2) throws CommandException {
 		var1.addChatMessage(new TextComponentTranslation("command.clientStub"));
 	}
 

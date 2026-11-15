@@ -1147,6 +1147,21 @@ public abstract class PlayerList
         }
     }
 
+    /**
+     * Eaglercraft: apply the LAN world settings to the already loaded worlds.
+     */
+    public void configureLAN(int gameTypeId, boolean allowCommands)
+    {
+        GameType gametype = GameType.getByID(gameTypeId);
+
+        for (WorldServer worldserver : this.mcServer.worldServers)
+        {
+            WorldInfo worldinfo = worldserver.getWorldInfo();
+            worldinfo.setGameType(gametype);
+            worldinfo.setCommandsAllowed(allowCommands);
+        }
+    }
+
     /** 1.8 name used by the Eaglercraft integrated server. */
     public List<EntityPlayerMP> func_181057_v()
     {

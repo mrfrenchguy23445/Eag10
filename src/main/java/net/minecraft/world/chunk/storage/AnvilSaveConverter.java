@@ -32,7 +32,9 @@ public class AnvilSaveConverter extends SaveFormatOld
 
     public AnvilSaveConverter(File dir, DataFixer dataFixerIn)
     {
-        super(dir, dataFixerIn);
+        // Legacy Anvil worlds cannot live in the Eaglercraft VFS, so this converter only
+        // exposes the VFS view of the same path for the world list.
+        super(new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(dir.getPath()), dataFixerIn);
     }
 
     /**
@@ -45,14 +47,14 @@ public class AnvilSaveConverter extends SaveFormatOld
 
     public List<WorldSummary> getSaveList() throws AnvilConverterException
     {
-        if (this.savesDirectory != null && this.savesDirectory.exists() && this.savesDirectory.isDirectory())
+        if (this.savesDirectory != null && this.savesDirectory.exists())
         {
             List<WorldSummary> list = Lists.<WorldSummary>newArrayList();
-            File[] afile = this.savesDirectory.listFiles();
+            List<net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2> afile = this.savesDirectory.listFiles(false);
 
-            for (File file1 : afile)
+            for (net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 : afile)
             {
-                if (file1.isDirectory())
+                if (file1.exists())
                 {
                     String s = file1.getName();
                     WorldInfo worldinfo = this.getWorldInfo(s);
@@ -123,7 +125,7 @@ public class AnvilSaveConverter extends SaveFormatOld
         List<File> list = Lists.<File>newArrayList();
         List<File> list1 = Lists.<File>newArrayList();
         List<File> list2 = Lists.<File>newArrayList();
-        File file1 = new File(this.savesDirectory, filename);
+        File file1 = new File(String.valueOf(this.savesDirectory.getPath()), filename);
         File file2 = new File(file1, "DIM-1");
         File file3 = new File(file1, "DIM1");
         LOGGER.info("Scanning folders...");
@@ -174,7 +176,7 @@ public class AnvilSaveConverter extends SaveFormatOld
      */
     private void createFile(String filename)
     {
-        File file1 = new File(this.savesDirectory, filename);
+        File file1 = new File(String.valueOf(this.savesDirectory.getPath()), filename);
 
         if (!file1.exists())
         {

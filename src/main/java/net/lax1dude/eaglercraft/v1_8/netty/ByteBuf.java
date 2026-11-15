@@ -1729,6 +1729,36 @@ public abstract class ByteBuf implements Comparable<ByteBuf> {
 	 * there's a byte array which is {@linkplain #equals(Object) equal to} this
 	 * array, both arrays should return the same value.
 	 */
+	public int getBytes(int index, java.nio.channels.GatheringByteChannel out, int length) throws java.io.IOException {
+		byte[] tmp = new byte[length];
+		getBytes(index, tmp, 0, length);
+		return out.write(java.nio.ByteBuffer.wrap(tmp));
+	}
+
+	public int setBytes(int index, java.nio.channels.ScatteringByteChannel in, int length) throws java.io.IOException {
+		byte[] tmp = new byte[length];
+		int r = in.read(java.nio.ByteBuffer.wrap(tmp));
+		if (r > 0) {
+			setBytes(index, tmp, 0, r);
+		}
+		return r;
+	}
+
+	public int readBytes(java.nio.channels.GatheringByteChannel out, int length) throws java.io.IOException {
+		byte[] tmp = new byte[Math.min(length, readableBytes())];
+		readBytes(tmp);
+		return out.write(java.nio.ByteBuffer.wrap(tmp));
+	}
+
+	public int writeBytes(java.nio.channels.ScatteringByteChannel in, int length) throws java.io.IOException {
+		byte[] tmp = new byte[length];
+		int r = in.read(java.nio.ByteBuffer.wrap(tmp));
+		if (r > 0) {
+			writeBytes(tmp, 0, r);
+		}
+		return r;
+	}
+
 	/* Reference counting: Eaglercraft buffers are garbage collected, so these are no-ops. */
 	public io.netty.buffer.ByteBufAllocator alloc() {
 		return io.netty.buffer.UnpooledByteBufAllocator.DEFAULT;

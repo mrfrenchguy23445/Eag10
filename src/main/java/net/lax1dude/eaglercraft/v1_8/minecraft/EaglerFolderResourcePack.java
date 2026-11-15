@@ -67,8 +67,13 @@ public class EaglerFolderResourcePack extends AbstractResourcePack {
 		return isSupported;
 	}
 
+	/** VFS folder name of this pack (the vanilla superclass keeps a java.io.File of the same name). */
+	public final String resourcePackFile;
+	private final ResourceIndex resourceIndex;
+
 	public EaglerFolderResourcePack(String resourcePackFileIn, String displayName, String prefix, Set<String> domains, long timestamp) {
-		super(resourcePackFileIn);
+		super(new java.io.File(resourcePackFileIn));
+		this.resourcePackFile = resourcePackFileIn;
 		this.displayName = displayName;
 		this.prefix = prefix;
 		this.domains = domains;

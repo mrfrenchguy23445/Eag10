@@ -20,6 +20,19 @@ import java.util.Collection;
 
 public abstract class ResourceIndex {
 
+	/** Empty index used by resource packs that do not expose a VFS listing. */
+	public static final ResourceIndex EMPTY = new ResourceIndex() {
+		@Override
+		protected Collection<String> getPropertiesFiles0() {
+			return java.util.Collections.emptyList();
+		}
+
+		@Override
+		protected Collection<String> getCITPotionsFiles0() {
+			return java.util.Collections.emptyList();
+		}
+	};
+
 	protected Collection<String> propertiesCache = null;
 	protected Collection<String> citPotionsCache = null;
 

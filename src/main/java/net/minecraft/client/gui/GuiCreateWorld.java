@@ -523,6 +523,18 @@ public class GuiCreateWorld extends GuiScreen
      *  
      * Called after construction when a user selects the "Recreate" button.
      */
+    /** 1.8 name for recreateFromExistingWorld. */
+    public void func_146318_a(WorldInfo original)
+    {
+        this.recreateFromExistingWorld(original);
+    }
+
+    /** 1.8 name for getUncollidingSaveDirName. */
+    public void func_146317_a(ISaveFormat saveLoader, String name)
+    {
+        this.saveDirName = getUncollidingSaveDirName(saveLoader, name);
+    }
+
     public void recreateFromExistingWorld(WorldInfo original)
     {
         this.worldName = I18n.format("selectWorld.newWorld.copyOf", new Object[] {original.getWorldName()});

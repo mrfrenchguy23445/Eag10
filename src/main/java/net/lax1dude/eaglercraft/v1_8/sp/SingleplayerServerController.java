@@ -576,7 +576,12 @@ public class SingleplayerServerController implements ISaveFormat {
 	}
 
 	public net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 getFile(String var1, String var2) {
-		return net.lax1dude.eaglercraft.v1_8.sp.server.WorldsDB.newVFile(EaglerSaveFormat.worldsFolder, var1, var2);
+		return net.lax1dude.eaglercraft.v1_8.sp.server.WorldsDB.newVFile(
+				net.lax1dude.eaglercraft.v1_8.sp.server.EaglerSaveFormat.worldsFolder, var1, var2);
+	}
+
+	public boolean isConvertible(String var1) {
+		return false;
 	}
 
 	public static void duplicateWorld(String var1, String var2) {

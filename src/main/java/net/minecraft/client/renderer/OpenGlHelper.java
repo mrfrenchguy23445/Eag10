@@ -304,8 +304,8 @@ public class OpenGlHelper
 
         try
         {
-            CentralProcessor[] aprocessor = (new SystemInfo()).getHardware().getProcessor();
-            cpu = String.format("%dx %s", new Object[] {Integer.valueOf(aprocessor.length), aprocessor[0]}).replaceAll("\\s+", " ");
+            CentralProcessor aprocessor = (new SystemInfo()).getHardware().getProcessor();
+            cpu = String.format("%dx %s", new Object[] {Integer.valueOf(aprocessor.getLogicalProcessorCount()), aprocessor}).replaceAll("\\s+", " ");
         }
         catch (Throwable var3)
         {

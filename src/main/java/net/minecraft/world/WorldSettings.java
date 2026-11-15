@@ -25,6 +25,18 @@ public final class WorldSettings
     /** True if the Bonus Chest is enabled. */
     private boolean bonusChestEnabled;
     private String generatorOptions;
+    private String worldName;
+
+    /** Eaglercraft: display name carried with these settings. */
+    public String getWorldName()
+    {
+        return this.worldName;
+    }
+
+    public void setWorldName(String worldNameIn)
+    {
+        this.worldName = worldNameIn;
+    }
 
     public WorldSettings(long seedIn, GameType gameType, boolean enableMapFeatures, boolean hardcoreMode, WorldType worldTypeIn)
     {

@@ -121,6 +121,26 @@ public class WorldInfo
         });
     }
 
+    /** Eaglercraft world RNG revision marker stored in level.dat. */
+    public static final int EAGLER_VERSION_SERIAL = 1;
+    private int eaglerVersionSerial = 0;
+
+    /**
+     * Eaglercraft: stamp a level.dat "Data" compound with the current world RNG revision.
+     */
+    public static void initEaglerVersion(NBTTagCompound data)
+    {
+        data.setInteger("eaglerVersionSerial", EAGLER_VERSION_SERIAL);
+    }
+
+    /**
+     * Eaglercraft: true if this world predates the current world RNG revision.
+     */
+    public boolean isOldEaglercraftRandom()
+    {
+        return this.eaglerVersionSerial == 0;
+    }
+
     public WorldInfo(NBTTagCompound nbt)
     {
         if (nbt.hasKey("Version", 10))
@@ -132,6 +152,7 @@ public class WorldInfo
         }
 
         this.randomSeed = nbt.getLong("RandomSeed");
+        this.eaglerVersionSerial = nbt.getInteger("eaglerVersionSerial");
 
         if (nbt.hasKey("generatorName", 8))
         {
@@ -373,6 +394,7 @@ public class WorldInfo
         nbt.setTag("Version", nbttagcompound);
         nbt.setInteger("DataVersion", 510);
         nbt.setLong("RandomSeed", this.randomSeed);
+        nbt.setInteger("eaglerVersionSerial", this.eaglerVersionSerial);
         nbt.setString("generatorName", this.terrainType.getWorldTypeName());
         nbt.setInteger("generatorVersion", this.terrainType.getGeneratorVersion());
         nbt.setString("generatorOptions", this.generatorOptions);

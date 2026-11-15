@@ -35,7 +35,7 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
     private final WorldSummary worldSummary;
     private final ResourceLocation iconLocation;
     private final GuiListWorldSelection containingListSel;
-    private File iconFile;
+    private net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 iconFile;
     private DynamicTexture icon;
     private long lastClickTime;
 
@@ -48,7 +48,7 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
         this.iconLocation = new ResourceLocation("worlds/" + p_i46591_2_.getFileName() + "/icon");
         this.iconFile = p_i46591_3_.getFile(p_i46591_2_.getFileName(), "icon.png");
 
-        if (!this.iconFile.isFile())
+        if (!this.iconFile.exists())
         {
             this.iconFile = null;
         }

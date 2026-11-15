@@ -12,6 +12,8 @@ public class Gui
     public static final ResourceLocation OPTIONS_BACKGROUND = new ResourceLocation("textures/gui/options_background.png");
     public static final ResourceLocation STAT_ICONS = new ResourceLocation("textures/gui/container/stats_icons.png");
     public static final ResourceLocation ICONS = new ResourceLocation("textures/gui/icons.png");
+    /** 1.8 name used by the Eaglercraft GUIs. */
+    public static final ResourceLocation icons = ICONS;
     protected float zLevel;
 
     /**

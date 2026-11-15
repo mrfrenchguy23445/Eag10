@@ -21,6 +21,14 @@ public class SimpleBakedModel implements IBakedModel
     protected final ItemCameraTransforms cameraTransforms;
     protected final ItemOverrideList itemOverrideList;
 
+    /**
+     * 1.8 overload used by the OptiFine model builders.
+     */
+    public SimpleBakedModel(List<BakedQuad> generalQuadsIn, Map<EnumFacing, List<BakedQuad>> faceQuadsIn, boolean ambientOcclusionIn, boolean gui3dIn, TextureAtlasSprite textureIn, ItemCameraTransforms cameraTransformsIn)
+    {
+        this(generalQuadsIn, faceQuadsIn, ambientOcclusionIn, gui3dIn, textureIn, cameraTransformsIn, net.minecraft.client.renderer.block.model.ItemOverrideList.NONE);
+    }
+
     public SimpleBakedModel(List<BakedQuad> generalQuadsIn, Map<EnumFacing, List<BakedQuad>> faceQuadsIn, boolean ambientOcclusionIn, boolean gui3dIn, TextureAtlasSprite textureIn, ItemCameraTransforms cameraTransformsIn, ItemOverrideList itemOverrideListIn)
     {
         this.generalQuads = generalQuadsIn;

@@ -133,6 +133,14 @@ public class RenderManager
 
     /** 1.8 name used by the Eaglercraft renderers. */
     public Entity livingPlayer;
+
+    /** Eaglercraft: FNAW skin rendering toggle received from the server. */
+    public boolean enableFNAWSkins = false;
+
+    public void setEnableFNAWSkins(boolean enable)
+    {
+        this.enableFNAWSkins = enable;
+    }
     public Entity pointedEntity;
     public float playerViewY;
     public float playerViewX;

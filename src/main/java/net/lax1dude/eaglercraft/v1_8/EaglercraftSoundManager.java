@@ -261,6 +261,21 @@ public class EaglercraftSoundManager {
 		return false;
 	}
 	
+	public void setVolume(SoundCategory category, float volume) {
+		setSoundCategoryVolume(category, volume);
+	}
+
+	public void addListener(net.minecraft.client.audio.ISoundEventListener listener) {
+	}
+
+	public void removeListener(net.minecraft.client.audio.ISoundEventListener listener) {
+	}
+
+	/** 1.8 helper: stop all instances of a named sound in a category. */
+	public void func_189567_a(String soundName, SoundCategory category) {
+		// the Eaglercraft sound engine stops by ISound instance only
+	}
+
 	public void stopSound(ISound sound) {
 		Iterator<ActiveSoundEvent> soundItr = activeSounds.iterator();
 		while(soundItr.hasNext()) {

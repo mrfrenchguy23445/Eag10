@@ -30,7 +30,6 @@ public class Tessellator
     public void draw()
     {
         this.worldRenderer.finishDrawing();
-        this.vboUploader.draw(this.worldRenderer);
         net.lax1dude.eaglercraft.v1_8.opengl.WorldVertexBufferUploader.func_181679_a(this.eaglerRenderer);
     }
 

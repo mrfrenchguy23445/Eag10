@@ -62,8 +62,17 @@ public class EaglerMinecraftServer extends MinecraftServer {
 
 	private final List<Runnable> scheduledTasks = new LinkedList<>();
 
+	private static com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService eaglerAuthService() {
+		return new com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService(java.net.Proxy.NO_PROXY,
+				java.util.UUID.randomUUID().toString());
+	}
+
 	public EaglerMinecraftServer(String world, String owner, int viewDistance, WorldSettings currentWorldSettings, boolean demo) {
-		super(world);
+		super(new java.io.File(world), java.net.Proxy.NO_PROXY,
+				net.minecraft.util.datafix.DataFixesManager.createFixer(), eaglerAuthService(),
+				eaglerAuthService().createMinecraftSessionService(), eaglerAuthService().createProfileRepository(),
+				new net.minecraft.server.management.PlayerProfileCache(eaglerAuthService().createProfileRepository(),
+						new java.io.File(world, "usercache.json")));
 		Bootstrap.register();
 		this.saveHandler = new EaglerSaveHandler(savesDir, world);
 		EaglerPlayerList playerList = new EaglerPlayerList(this, viewDistance);
@@ -111,16 +120,42 @@ public class EaglerMinecraftServer extends MinecraftServer {
 	}
 
 	@Override
-	public void addScheduledTask(Runnable var1) {
+	public com.google.common.util.concurrent.ListenableFuture<Object> addScheduledTask(Runnable var1) {
 		scheduledTasks.add(var1);
+		return com.google.common.util.concurrent.Futures.immediateFuture((Object)null);
 	}
 
 	@Override
-	protected boolean startServer() throws IOException {
+	public boolean startServer() throws IOException {
 		logger.info("Starting integrated eaglercraft server version 1.8.8");
 		this.loadAllWorlds(saveHandler, this.getWorldName(), newWorldSettings);
 		serverRunning = true;
 		return true;
+	}
+
+	@Override
+	public boolean shouldUseNativeTransport() {
+		return false;
+	}
+
+	@Override
+	public boolean shouldBroadcastConsoleToOps() {
+		return false;
+	}
+
+	@Override
+	public boolean shouldBroadcastRconToOps() {
+		return false;
+	}
+
+	public void setDifficultyLockedForAllWorlds(boolean locked) {
+		if(worldServers != null) {
+			for(int i = 0; i < worldServers.length; ++i) {
+				if(worldServers[i] != null) {
+					worldServers[i].getWorldInfo().setDifficultyLocked(locked);
+				}
+			}
+		}
 	}
 
 	public void deleteWorldAndStopServer() {
@@ -285,12 +320,10 @@ public class EaglerMinecraftServer extends MinecraftServer {
 		return 4;
 	}
 
-	@Override
 	public boolean func_181034_q() {
 		return true;
 	}
 
-	@Override
 	public boolean func_183002_r() {
 		return true;
 	}
@@ -300,7 +333,6 @@ public class EaglerMinecraftServer extends MinecraftServer {
 		return false;
 	}
 
-	@Override
 	public boolean func_181035_ah() {
 		return false;
 	}

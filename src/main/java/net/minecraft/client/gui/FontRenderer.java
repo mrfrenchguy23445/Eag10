@@ -51,17 +51,6 @@ public class FontRenderer implements IResourceManagerReloadListener
      */
     public static char[] codepointLookup;
 
-    /**
-     * 1.8 helper: clear the pending style flags before drawing a string.
-     */
-    protected void resetStyles()
-    {
-        this.randomStyle = false;
-        this.boldStyle = false;
-        this.italicStyle = false;
-        this.underlineStyle = false;
-        this.strikethroughStyle = false;
-    }
     public final ResourceLocation locationFontTexture;
 
     /** The RenderEngine used to load and setup glyph textures. */

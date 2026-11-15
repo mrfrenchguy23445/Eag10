@@ -39,7 +39,7 @@ public class TextureAtlasSprite extends EaglerTextureAtlasSprite
         this.iconName = spriteName;
     }
 
-    protected static TextureAtlasSprite makeAtlasSprite(ResourceLocation spriteResourceLocation)
+    public static TextureAtlasSprite makeAtlasSprite(ResourceLocation spriteResourceLocation)
     {
         return new TextureAtlasSprite(spriteResourceLocation.toString());
     }
@@ -371,7 +371,7 @@ public class TextureAtlasSprite extends EaglerTextureAtlasSprite
         this.setFramesTextureData(list);
     }
 
-    private void allocateFrameTextureData(int index)
+    public void allocateFrameTextureData(int index)
     {
         if (this.framesTextureData.size() <= index)
         {
@@ -382,7 +382,7 @@ public class TextureAtlasSprite extends EaglerTextureAtlasSprite
         }
     }
 
-    private static int[][] getFrameTextureData(int[][] data, int rows, int columns, int p_147962_3_)
+    public static int[][] getFrameTextureData(int[][] data, int rows, int columns, int p_147962_3_)
     {
         int[][] aint = new int[data.length][];
 
@@ -415,7 +415,7 @@ public class TextureAtlasSprite extends EaglerTextureAtlasSprite
         this.framesTextureData = newFramesTextureData;
     }
 
-    private void resetSprite()
+    public void resetSprite()
     {
         this.animationMetadata = null;
         this.setFramesTextureData(Lists.<int[][]>newArrayList());

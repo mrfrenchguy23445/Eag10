@@ -288,9 +288,9 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
     }
 
     /** 1.8 accessor used by the OptiFine code. */
-    public net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite getSpriteSafe(String name)
+    public TextureAtlasSprite getSpriteSafe(String name)
     {
-        return (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite)this.mapRegisteredSprites.get(name);
+        return this.mapRegisteredSprites.get(name);
     }
 
     public TextureAtlasSprite registerSprite(ResourceLocation location)

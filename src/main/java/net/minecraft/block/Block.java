@@ -1428,6 +1428,12 @@ public class Block
 
     public int getRenderType()
     {
-        return this.getRenderType(this.getDefaultState());
+        return this.getRenderType(this.getDefaultState()).ordinal();
+    }
+
+    /** 1.8 overload used by the Eaglercraft renderers. */
+    public boolean isNormalCube()
+    {
+        return this.isNormalCube(this.getDefaultState());
     }
 }

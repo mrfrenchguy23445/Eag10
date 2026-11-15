@@ -14,6 +14,9 @@ public class DemoWorldServer extends WorldServer
     private static final long DEMO_WORLD_SEED = (long)"North Carolina".hashCode();
     public static final WorldSettings DEMO_WORLD_SETTINGS = (new WorldSettings(DEMO_WORLD_SEED, GameType.SURVIVAL, true, false, WorldType.DEFAULT)).enableBonusChest();
 
+    /** 1.8 field name used by the Eaglercraft GUI. */
+    public static final WorldSettings demoWorldSettings = DEMO_WORLD_SETTINGS;
+
     public DemoWorldServer(MinecraftServer server, ISaveHandler saveHandlerIn, WorldInfo worldInfoIn, int dimensionId, Profiler profilerIn)
     {
         super(server, saveHandlerIn, worldInfoIn, dimensionId, profilerIn);

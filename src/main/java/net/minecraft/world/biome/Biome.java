@@ -98,6 +98,12 @@ public abstract class Biome
         return this.biomeName;
     }
 
+    /** Eaglercraft: the river biome instance, used by the Eagler river layer. */
+    public static Biome river;
+
+    /** 1.8 numeric biome id. */
+    public int biomeID;
+
     /** The base height of this biome. Default 0.1. */
     private final float baseHeight;
 

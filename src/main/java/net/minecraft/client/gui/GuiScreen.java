@@ -49,6 +49,21 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback
     {
     }
 
+    /* Eaglercraft touch/clipboard hooks */
+    public void fireInputEvent(net.lax1dude.eaglercraft.v1_8.minecraft.EnumInputEvent event, String text)
+    {
+    }
+
+    public boolean showCopyPasteButtons()
+    {
+        return false;
+    }
+
+    public boolean canCloseGui()
+    {
+        return true;
+    }
+
     /* Eaglercraft touch input hooks */
     protected void touchStarted(int touchId, int x, int y)
     {

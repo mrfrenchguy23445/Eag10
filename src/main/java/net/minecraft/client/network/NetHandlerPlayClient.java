@@ -324,6 +324,33 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
         return this.notifManager;
     }
 
+    private net.lax1dude.eaglercraft.v1_8.socket.protocol.message.MessageController eaglerMessageController;
+
+    public NetHandlerPlayClient(Minecraft mcIn, GuiScreen screenIn, EaglercraftNetworkManager networkManagerIn,
+            GameProfile profileIn, net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol protocolIn)
+    {
+        this(mcIn, screenIn, networkManagerIn, profileIn);
+    }
+
+    public net.lax1dude.eaglercraft.v1_8.socket.protocol.message.MessageController getEaglerMessageController()
+    {
+        if (this.eaglerMessageController == null)
+        {
+            this.eaglerMessageController = new net.lax1dude.eaglercraft.v1_8.socket.protocol.message.LegacyMessageController(
+                    this.getEaglerMessageProtocol(), null, 0, null);
+        }
+
+        return this.eaglerMessageController;
+    }
+
+    /**
+     * Eaglercraft: true when this connection targets the integrated server or a LAN world.
+     */
+    public boolean isClientInEaglerSingleplayerOrLAN()
+    {
+        return this.gameController.isSingleplayer();
+    }
+
     public NetHandlerPlayClient(Minecraft mcIn, GuiScreen p_i46300_2_, EaglercraftNetworkManager networkManagerIn, GameProfile profileIn)
     {
         this.gameController = mcIn;

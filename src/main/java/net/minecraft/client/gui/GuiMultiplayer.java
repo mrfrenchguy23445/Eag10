@@ -30,6 +30,16 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback
     private boolean editingServer;
     private boolean directConnect;
 
+    public void cancelDirectConnect()
+    {
+        this.directConnect = false;
+    }
+
+    public ServerData getSelectedServer()
+    {
+        return this.selectedServer;
+    }
+
     /**
      * The text to be displayed when the player's cursor hovers over a server listing.
      */

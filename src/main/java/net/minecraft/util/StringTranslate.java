@@ -5,10 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 1.8 translation helper, used by the Eaglercraft integrated server to receive the
- * client's language table and translate server side strings with it.
- */
+
 public class StringTranslate
 {
     private static final Map<String, String> languageList = new HashMap<>();

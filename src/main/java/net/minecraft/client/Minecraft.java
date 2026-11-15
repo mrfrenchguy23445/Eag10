@@ -2664,7 +2664,12 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     /**
      * Called when user clicked he's mouse middle button (pick block)
      */
-    private void middleClickMouse()
+    public void togglePerspective()
+    {
+        this.gameSettings.thirdPersonView = (this.gameSettings.thirdPersonView + 1) % 3;
+    }
+
+    public void middleClickMouse()
     {
         if (this.objectMouseOver != null && this.objectMouseOver.typeOfHit != RayTraceResult.Type.MISS)
         {
@@ -3183,6 +3188,17 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     /**
      * Returns true if there is only one player playing, and the current server is the integrated one.
      */
+    /**
+     * Eaglercraft: address of the server the client should return to after an integrated
+     * server worker restart. The reconnect itself is driven by the caller.
+     */
+    public String reconnectAddress;
+
+    public void handleReconnectPacket(String serverAddress)
+    {
+        this.reconnectAddress = serverAddress;
+    }
+
     public boolean isSingleplayer()
     {
         return this.integratedServerIsRunning && this.theIntegratedServer != null;

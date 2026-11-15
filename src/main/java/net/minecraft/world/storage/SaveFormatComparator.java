@@ -3,9 +3,7 @@ package net.minecraft.world.storage;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.GameType;
 
-/**
- * 1.8 class: one row of the singleplayer world list.
- */
+
 public class SaveFormatComparator implements Comparable < SaveFormatComparator >
 {
     private final String fileName;

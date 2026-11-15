@@ -28,6 +28,12 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer>
     /** this field is used to indicate the 3-pixel wide arms */
     private final boolean smallArms;
 
+    /** 1.8 constructor used by the Eaglercraft high poly renderer. */
+    public RenderPlayer(RenderManager renderManager, net.minecraft.client.model.ModelBase modelBaseIn, float shadowSizeIn)
+    {
+        super(renderManager, modelBaseIn, shadowSizeIn);
+    }
+
     public RenderPlayer(RenderManager renderManager)
     {
         this(renderManager, false);

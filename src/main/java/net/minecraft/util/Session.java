@@ -12,7 +12,7 @@ public class Session
     private String username;
     private String playerID;
     private String token;
-    private final Session.Type sessionType;
+    private Session.Type sessionType;
 
     public Session(String usernameIn, String playerIDIn, String tokenIn, String sessionTypeIn)
     {
@@ -20,6 +20,12 @@ public class Session
         this.playerID = playerIDIn;
         this.token = tokenIn;
         this.sessionType = Session.Type.setSessionType(sessionTypeIn);
+    }
+
+    /** Eaglercraft: mark this session as a LAN session. */
+    public void setLAN()
+    {
+        this.sessionType = Session.Type.LEGACY;
     }
 
     /** Eaglercraft: drop the current identity, e.g. after logging out. */

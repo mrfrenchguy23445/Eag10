@@ -332,6 +332,73 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         this.initialWorldChunkLoad();
     }
 
+    /**
+     * Eaglercraft: 1.8 entry point that loads the worlds through a save handler supplied by the
+     * integrated server (the VFS based EaglerSaveHandler) instead of the anvil converter.
+     */
+    public void loadAllWorlds(ISaveHandler isavehandler, String worldNameIn, WorldSettings worldsettings)
+    {
+        this.setUserMessage("menu.loadingLevel");
+        this.worldServers = new WorldServer[3];
+        this.timeOfLastDimensionTick = new long[this.worldServers.length][100];
+        this.setResourcePackFromWorld(this.getFolderName(), isavehandler);
+        WorldInfo worldinfo = isavehandler.loadWorldInfo();
+
+        if (worldinfo == null)
+        {
+            worldinfo = new WorldInfo(worldsettings, worldNameIn);
+        }
+        else
+        {
+            worldinfo.setWorldName(worldNameIn);
+            worldsettings = new WorldSettings(worldinfo);
+        }
+
+        for (int i = 0; i < this.worldServers.length; ++i)
+        {
+            int j = 0;
+
+            if (i == 1)
+            {
+                j = -1;
+            }
+
+            if (i == 2)
+            {
+                j = 1;
+            }
+
+            if (i == 0)
+            {
+                if (this.isDemo())
+                {
+                    this.worldServers[i] = (WorldServer)(new DemoWorldServer(this, isavehandler, worldinfo, j, this.theProfiler)).init();
+                }
+                else
+                {
+                    this.worldServers[i] = (WorldServer)(new WorldServer(this, isavehandler, worldinfo, j, this.theProfiler)).init();
+                }
+
+                this.worldServers[i].initialize(worldsettings);
+            }
+            else
+            {
+                this.worldServers[i] = (WorldServer)(new WorldServerMulti(this, isavehandler, j, this.worldServers[0], this.theProfiler)).init();
+            }
+
+            this.worldServers[i].addEventListener(new ServerWorldEventHandler(this, this.worldServers[i]));
+
+            if (!this.isSinglePlayer())
+            {
+                this.worldServers[i].getWorldInfo().setGameType(this.getGameType());
+            }
+        }
+
+        this.playerList.setPlayerManager(this.worldServers);
+        this.setDifficultyForAllWorlds(this.getDifficulty());
+        this.initialWorldChunkLoad();
+    }
+
     public void initialWorldChunkLoad()
     {
         int i = 16;
@@ -615,7 +682,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
         if (!file1.exists())
         {
-            file1 = this.getActiveAnvilConverter().getFile(this.getFolderName(), "icon.png");
+            file1 = new File(String.valueOf(this.getActiveAnvilConverter().getFile(this.getFolderName(), "icon.png")));
         }
 
         if (file1.isFile())
@@ -650,7 +717,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
     public File getWorldIconFile()
     {
-        return this.getActiveAnvilConverter().getFile(this.getFolderName(), "icon.png");
+        return new File(String.valueOf(this.getActiveAnvilConverter().getFile(this.getFolderName(), "icon.png")));
     }
 
     public File getDataDirectory()
