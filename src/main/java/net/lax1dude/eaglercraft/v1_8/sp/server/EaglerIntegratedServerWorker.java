@@ -41,7 +41,7 @@ import net.minecraft.util.ReportedException;
 import net.minecraft.util.StringTranslate;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldSettings;
-import net.minecraft.world.WorldSettings.GameType;
+import net.minecraft.world.GameType;
 import net.minecraft.world.WorldType;
 import net.lax1dude.eaglercraft.v1_8.sp.server.export.WorldConverterEPK;
 import net.lax1dude.eaglercraft.v1_8.sp.server.export.WorldConverterMCA;

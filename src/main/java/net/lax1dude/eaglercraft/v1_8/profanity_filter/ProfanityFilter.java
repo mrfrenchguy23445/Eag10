@@ -26,15 +26,15 @@ import org.apache.commons.lang3.StringUtils;
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
-import net.minecraft.event.HoverEvent;
-import net.minecraft.util.ChatComponentScore;
-import net.minecraft.util.ChatComponentSelector;
-import net.minecraft.util.ChatComponentStyle;
+import net.minecraft.util.text.event.HoverEvent;
+import net.minecraft.util.text.TextComponentScore;
+import net.minecraft.util.text.TextComponentSelector;
+import net.minecraft.util.text.TextComponentBase;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.MathHelper;
+import net.minecraft.util.math.MathHelper;
 
 public class ProfanityFilter {
 
@@ -97,7 +97,7 @@ public class ProfanityFilter {
 	}
 
 	protected ITextComponent profanityFilterChatComponent0(ITextComponent componentIn) {
-		if(componentIn instanceof ChatComponentStyle) {
+		if(componentIn instanceof TextComponentBase) {
 			boolean flag = false;
 			if(componentIn instanceof TextComponentString) {
 				TextComponentString comp = (TextComponentString)componentIn;
@@ -133,7 +133,7 @@ public class ProfanityFilter {
 					siblings.set(i, cmp);
 				}
 			}
-			Style styleOpt = ((ChatComponentStyle)componentIn).getChatStyleIfPresent();
+			Style styleOpt = ((TextComponentBase)componentIn).getChatStyleIfPresent();
 			if(styleOpt != null) {
 				HoverEvent hoverEvent = styleOpt.getChatHoverEvent();
 				if(hoverEvent != null) {
@@ -193,7 +193,7 @@ public class ProfanityFilter {
 	}
 
 	private static ITextComponent shallowCopy(ITextComponent comp) {
-		if(comp instanceof ChatComponentStyle) {
+		if(comp instanceof TextComponentBase) {
 			if(comp instanceof TextComponentString) {
 				TextComponentString old = (TextComponentString)comp;
 				ITextComponent ret = new TextComponentString(old.getChatComponentText_TextValue());
@@ -206,15 +206,15 @@ public class ProfanityFilter {
 				ret.setChatStyle(old.getChatStyleIfPresent());
 				ret.getSiblings().addAll(comp.getSiblings());
 				return ret;
-			}else if(comp instanceof ChatComponentScore) {
-				ChatComponentScore old = (ChatComponentScore)comp;
-				ITextComponent ret = new ChatComponentScore(old.getName(), old.getObjective());
+			}else if(comp instanceof TextComponentScore) {
+				TextComponentScore old = (TextComponentScore)comp;
+				ITextComponent ret = new TextComponentScore(old.getName(), old.getObjective());
 				ret.setChatStyle(old.getChatStyleIfPresent());
 				ret.getSiblings().addAll(comp.getSiblings());
 				return ret;
-			}else if(comp instanceof ChatComponentSelector) {
-				ChatComponentSelector old = (ChatComponentSelector)comp;
-				ITextComponent ret = new ChatComponentSelector(old.getSelector());
+			}else if(comp instanceof TextComponentSelector) {
+				TextComponentSelector old = (TextComponentSelector)comp;
+				ITextComponent ret = new TextComponentSelector(old.getSelector());
 				ret.setChatStyle(old.getChatStyleIfPresent());
 				ret.getSiblings().addAll(comp.getSiblings());
 				return ret;

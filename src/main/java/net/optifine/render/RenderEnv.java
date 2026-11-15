@@ -11,9 +11,9 @@ import net.minecraft.client.renderer.BlockModelRenderer;
 import net.minecraft.client.renderer.RegionRenderCacheBuilder;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BreakingFour;
-import net.minecraft.util.BlockPos;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumWorldBlockLayer;
+import net.minecraft.util.BlockRenderLayer;
 import net.optifine.Config;
 import net.optifine.model.ListQuadsOverlay;
 
@@ -39,7 +39,7 @@ public class RenderEnv {
 	private BakedQuad[] arrayQuadsCtm3 = new BakedQuad[3];
 	private BakedQuad[] arrayQuadsCtm4 = new BakedQuad[4];
 	private RegionRenderCacheBuilder regionRenderCacheBuilder = null;
-	private ListQuadsOverlay[] listsQuadsOverlay = new ListQuadsOverlay[EnumWorldBlockLayer.values().length];
+	private ListQuadsOverlay[] listsQuadsOverlay = new ListQuadsOverlay[BlockRenderLayer.values().length];
 	private boolean overlaysRendered = false;
 	private static final int UNKNOWN = -1;
 	private static final int FALSE = 0;
@@ -244,7 +244,7 @@ public class RenderEnv {
 		this.regionRenderCacheBuilder = regionRenderCacheBuilder;
 	}
 
-	public ListQuadsOverlay getListQuadsOverlay(EnumWorldBlockLayer layer) {
+	public ListQuadsOverlay getListQuadsOverlay(BlockRenderLayer layer) {
 		ListQuadsOverlay listquadsoverlay = this.listsQuadsOverlay[layer.ordinal()];
 
 		if (listquadsoverlay == null) {

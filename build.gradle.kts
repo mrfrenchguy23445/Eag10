@@ -7,6 +7,10 @@ allprojects {
 
 	repositories {
 		mavenCentral()
+		maven {
+			name = "minecraft"
+			url = uri("https://libraries.minecraft.net")
+		}
 	}
 
 	plugins.withId("java") {
@@ -39,7 +43,24 @@ sourceSets {
 
 dependencies {
 	implementation(libs.bundles.common)
-	implementation("com.google.code.gson:gson:2.2.4")
+	implementation("com.google.code.gson:gson:2.6.2")
+
+	// Vanilla 1.10 client libraries: Eaglercraft replaces these at runtime with its
+	// browser/platform implementations, but they are needed to compile the sources.
+	implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
+	implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
+	implementation("com.mojang:authlib:1.5.21")
+	implementation("io.netty:netty-all:4.0.32.Final")
+	implementation("commons-io:commons-io:2.4")
+	implementation("commons-codec:commons-codec:1.9")
+	implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
+	implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209")
+	implementation("it.unimi.dsi:fastutil:7.0.12")
+	implementation("net.sf.jopt-simple:jopt-simple:4.6")
+	implementation("com.ibm.icu:icu4j:51.2")
+	implementation("com.google.guava:guava:17.0")
+	implementation("com.github.dblock:oshi-core:3.4.0")
+	implementation(files("desktopRuntime/soundsystem-20120107.jar"))
 }
 
 tasks.withType<Jar> {

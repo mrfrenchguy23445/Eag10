@@ -627,7 +627,7 @@ public class SingleplayerServerController implements ISaveFormat {
 		}
 	}
 
-	public static void configureLAN(net.minecraft.world.WorldSettings.GameType enumGameType, boolean allowCommands) {
+	public static void configureLAN(net.minecraft.world.GameType enumGameType, boolean allowCommands) {
 		sendIPCPacket(new IPCPacket17ConfigureLAN(enumGameType.getID(), allowCommands, LANServerController.currentICEServers));
 	}
 

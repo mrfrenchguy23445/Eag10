@@ -29,9 +29,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.MathHelper;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.Vec3;
+import net.minecraft.util.math.Vec3d;
 
 public class EaglerCloudRenderer {
 
@@ -98,7 +98,7 @@ public class EaglerCloudRenderer {
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 		
-		Vec3 vec3 = mc.theWorld.getCloudColour(partialTicks);
+		Vec3d vec3 = mc.theWorld.getCloudColour(partialTicks);
 		float _f1 = (float) vec3.xCoord;
 		float _f2 = (float) vec3.yCoord;
 		float _f3 = (float) vec3.zCoord;
