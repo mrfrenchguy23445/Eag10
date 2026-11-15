@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiScreenRealmsProxy;
 import net.minecraft.network.EnumConnectionState;
-import net.minecraft.network.NetworkManager;
+import net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager;
 import net.minecraft.network.login.INetHandlerLoginClient;
 import net.minecraft.network.login.client.CPacketEncryptionResponse;
 import net.minecraft.network.login.server.SPacketDisconnect;
@@ -34,10 +34,10 @@ public class NetHandlerLoginClient implements INetHandlerLoginClient
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft mc;
     private final GuiScreen previousGuiScreen;
-    private final NetworkManager networkManager;
+    private final EaglercraftNetworkManager networkManager;
     private GameProfile gameProfile;
 
-    public NetHandlerLoginClient(NetworkManager networkManagerIn, Minecraft mcIn, GuiScreen previousScreenIn)
+    public NetHandlerLoginClient(EaglercraftNetworkManager networkManagerIn, Minecraft mcIn, GuiScreen previousScreenIn)
     {
         this.networkManager = networkManagerIn;
         this.mc = mcIn;

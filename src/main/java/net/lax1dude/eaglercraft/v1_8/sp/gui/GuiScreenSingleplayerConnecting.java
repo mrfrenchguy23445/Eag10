@@ -32,7 +32,7 @@ import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.network.EnumConnectionState;
 import net.minecraft.network.login.client.C00PacketLoginStart;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.text.TextComponentString;
 
 public class GuiScreenSingleplayerConnecting extends GuiScreen {
 
@@ -105,7 +105,7 @@ public class GuiScreenSingleplayerConnecting extends GuiScreen {
 						this.mc.getSession().reset();
 						if (mc.currentScreen == this) {
 							mc.loadWorld(null);
-							mc.displayGuiScreen(new GuiDisconnected(menu, "connect.failed", new ChatComponentText("Worker Connection Refused")));
+							mc.displayGuiScreen(new GuiDisconnected(menu, "connect.failed", new TextComponentString("Worker Connection Refused")));
 						}
 					}
 				}

@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.inventory;
 
 import com.google.common.collect.Lists;
-import io.netty.buffer.Unpooled;
+import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;

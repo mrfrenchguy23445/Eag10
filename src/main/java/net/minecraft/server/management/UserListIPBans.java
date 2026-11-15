@@ -1,6 +1,6 @@
 package net.minecraft.server.management;
 
-import com.google.gson.JsonObject;
+import eag.shaded.gson.JsonObject;
 import java.io.File;
 import java.net.SocketAddress;
 

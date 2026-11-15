@@ -1,7 +1,7 @@
 package net.minecraft.client.main;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import eag.shaded.gson.Gson;
+import eag.shaded.gson.GsonBuilder;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.properties.PropertyMap.Serializer;
 import java.io.File;

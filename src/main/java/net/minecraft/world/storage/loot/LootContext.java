@@ -1,9 +1,9 @@
 package net.minecraft.world.storage.loot;
 
 import com.google.common.collect.Sets;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
+import eag.shaded.gson.TypeAdapter;
+import eag.shaded.gson.stream.JsonReader;
+import eag.shaded.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Set;
 import javax.annotation.Nullable;

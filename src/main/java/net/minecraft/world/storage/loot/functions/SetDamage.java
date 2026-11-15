@@ -1,8 +1,8 @@
 package net.minecraft.world.storage.loot.functions;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import eag.shaded.gson.JsonDeserializationContext;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonSerializationContext;
 import java.util.Random;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.JsonUtils;

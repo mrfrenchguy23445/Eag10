@@ -28,9 +28,9 @@ import net.minecraft.client.gui.GuiSlot;
 import net.minecraft.client.gui.GuiUtilRenderComponents;
 import net.minecraft.event.ClickEvent;
 import net.minecraft.event.HoverEvent;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IChatComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 
@@ -85,7 +85,7 @@ public class GuiSlotNotifications extends GuiSlot {
 					mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
 					return;
 				}
-				IChatComponent cmp = slot.badge.bodyComponent;
+				ITextComponent cmp = slot.badge.bodyComponent;
 				if(cmp != null) {
 					if(doubleClk) {
 						if (cmp.getChatStyle().getChatClickEvent() != null
@@ -207,13 +207,13 @@ public class GuiSlotNotifications extends GuiSlot {
 			}
 			
 			String titleText = "";
-			IChatComponent titleComponent = bd.getTitleProfanityFilter();
+			ITextComponent titleComponent = bd.getTitleProfanityFilter();
 			if(titleComponent != null) {
 				titleText = titleComponent.getFormattedText();
 			}
 			
-			titleText += EnumChatFormatting.GRAY + (titleText.length() > 0 ? " @ " : "@ ")
-					+ (bd.unreadFlagRender ? EnumChatFormatting.YELLOW : EnumChatFormatting.GRAY)
+			titleText += TextFormatting.GRAY + (titleText.length() > 0 ? " @ " : "@ ")
+					+ (bd.unreadFlagRender ? TextFormatting.YELLOW : TextFormatting.GRAY)
 					+ formatAge(bd.serverTimestamp);
 
 			GlStateManager.pushMatrix();
@@ -223,7 +223,7 @@ public class GuiSlotNotifications extends GuiSlot {
 			GlStateManager.popMatrix();
 			
 			String sourceText = null;
-			IChatComponent sourceComponent = bd.getSourceProfanityFilter();
+			ITextComponent sourceComponent = bd.getSourceProfanityFilter();
 			if(sourceComponent != null) {
 				sourceText = sourceComponent.getFormattedText();
 				if(sourceText.length() == 0) {
@@ -231,9 +231,9 @@ public class GuiSlotNotifications extends GuiSlot {
 				}
 			}
 			
-			List<IChatComponent> bodyLines = null;
+			List<ITextComponent> bodyLines = null;
 			float bodyFontSize = (sourceText != null || titleIconEn) ? 0.75f : 1.0f;
-			IChatComponent bodyComponent = bd.getBodyProfanityFilter();
+			ITextComponent bodyComponent = bd.getBodyProfanityFilter();
 			if(bodyComponent != null) {
 				bodyLines = GuiUtilRenderComponents.func_178908_a(bodyComponent, (int) (textZoneWidth / bodyFontSize),
 						mc.fontRendererObj, true, true);
@@ -242,9 +242,9 @@ public class GuiSlotNotifications extends GuiSlot {
 				int maxLines = MathHelper.floor_float(maxHeight / (9 * bodyFontSize));
 				if(bodyLines.size() > maxLines) {
 					bodyLines = bodyLines.subList(0, maxLines);
-					IChatComponent cmp = bodyLines.get(maxLines - 1);
-					List<IChatComponent> siblings = cmp.getSiblings();
-					IChatComponent dots = new ChatComponentText("...");
+					ITextComponent cmp = bodyLines.get(maxLines - 1);
+					List<ITextComponent> siblings = cmp.getSiblings();
+					ITextComponent dots = new TextComponentString("...");
 					if(siblings != null && siblings.size() > 0) {
 						dots.setChatStyle(siblings.get(siblings.size() - 1).getChatStyle());
 					}
@@ -258,11 +258,11 @@ public class GuiSlotNotifications extends GuiSlot {
 				GlStateManager.translate(leftPadding, bodyYOffset, 0.0f);
 				int l = bodyLines.size();
 				GlStateManager.scale(bodyFontSize, bodyFontSize, bodyFontSize);
-				IChatComponent toolTip = null;
+				ITextComponent toolTip = null;
 				for(int i = 0; i < l; ++i) {
 					int startXLocal = 0;
 					int startXReal = leftPadding;
-					for(IChatComponent comp : bodyLines.get(i)) {
+					for(ITextComponent comp : bodyLines.get(i)) {
 						int w = mc.fontRendererObj.drawStringWithShadow(
 								comp.getChatStyle().getFormattingCode() + comp.getUnformattedTextForChat(), startXLocal,
 								i * 9, bd.bodyTxtColor) - startXLocal;

@@ -1,13 +1,13 @@
 package net.minecraft.world.storage.loot.functions;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSyntaxException;
+import eag.shaded.gson.JsonArray;
+import eag.shaded.gson.JsonDeserializationContext;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonPrimitive;
+import eag.shaded.gson.JsonSerializationContext;
+import eag.shaded.gson.JsonSyntaxException;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;

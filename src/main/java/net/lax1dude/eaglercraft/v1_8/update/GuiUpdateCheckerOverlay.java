@@ -19,7 +19,7 @@ package net.lax1dude.eaglercraft.v1_8.update;
 import net.lax1dude.eaglercraft.v1_8.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.v1_8.sp.lan.LANServerController;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -133,8 +133,8 @@ public class GuiUpdateCheckerOverlay extends Gui {
 				EaglercraftGPU.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 				GlStateManager.popMatrix();
 	
-				mc.fontRendererObj.drawString(EnumChatFormatting.UNDERLINE + cert.bundleDisplayName, 45, 11, 0x000000);
-				mc.fontRendererObj.drawString(I18n.format("update.update") + " " + EnumChatFormatting.DARK_RED + cert.bundleDisplayVersion, 45, 25, 0x000000);
+				mc.fontRendererObj.drawString(TextFormatting.UNDERLINE + cert.bundleDisplayName, 45, 11, 0x000000);
+				mc.fontRendererObj.drawString(I18n.format("update.update") + " " + TextFormatting.DARK_RED + cert.bundleDisplayVersion, 45, 25, 0x000000);
 				
 				if(lst != null) {
 					for(int j = 0, l = lst.size(); j < l; ++j) {

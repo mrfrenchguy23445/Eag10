@@ -1,6 +1,6 @@
 package net.minecraft.client.gui;
 
-import io.netty.buffer.Unpooled;
+import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import java.io.IOException;
 import java.util.List;
 import net.minecraft.client.Minecraft;

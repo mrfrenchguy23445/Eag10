@@ -1,8 +1,8 @@
 package net.minecraft.client.gui;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonParseException;
-import io.netty.buffer.Unpooled;
+import eag.shaded.gson.JsonParseException;
+import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import java.io.IOException;
 import java.util.List;
 import javax.annotation.Nullable;

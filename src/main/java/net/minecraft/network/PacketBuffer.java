@@ -1,13 +1,13 @@
 package net.minecraft.network;
 
 import com.google.common.base.Charsets;
-import io.netty.buffer.ByteBuf;
+import net.lax1dude.eaglercraft.v1_8.netty.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
-import io.netty.buffer.ByteBufInputStream;
-import io.netty.buffer.ByteBufOutputStream;
+import net.lax1dude.eaglercraft.v1_8.netty.ByteBufInputStream;
+import net.lax1dude.eaglercraft.v1_8.netty.ByteBufOutputStream;
 import io.netty.buffer.ByteBufProcessor;
-import io.netty.handler.codec.DecoderException;
-import io.netty.handler.codec.EncoderException;
+import net.lax1dude.eaglercraft.v1_8.netty.DecoderException;
+import net.lax1dude.eaglercraft.v1_8.netty.EncoderException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

@@ -49,8 +49,8 @@ import net.minecraft.client.resources.data.PackMetadataSectionSerializer;
 import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.client.resources.data.TextureMetadataSectionSerializer;
 import net.minecraft.network.ServerStatusResponse;
-import net.minecraft.util.ChatStyle;
-import net.minecraft.util.IChatComponent;
+import net.minecraft.util.text.Style;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.gen.ChunkProviderSettings;
 
 public class JSONTypeProvider {
@@ -129,8 +129,8 @@ public class JSONTypeProvider {
 	
 	static {
 		
-		registerType(IChatComponent.class, new IChatComponent.Serializer());
-		registerType(ChatStyle.class, new ChatStyle.Serializer());
+		registerType(ITextComponent.class, new ITextComponent.Serializer());
+		registerType(Style.class, new Style.Serializer());
 		registerType(ServerStatusResponse.class, new ServerStatusResponse.Serializer());
 		registerType(ServerStatusResponse.MinecraftProtocolVersionIdentifier.class,
 				new ServerStatusResponse.MinecraftProtocolVersionIdentifier.Serializer());

@@ -1,6 +1,6 @@
 package net.minecraft.util;
 
-import com.google.gson.JsonElement;
+import eag.shaded.gson.JsonElement;
 
 public interface IJsonSerializable
 {

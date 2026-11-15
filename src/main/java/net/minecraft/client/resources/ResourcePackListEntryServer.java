@@ -1,6 +1,6 @@
 package net.minecraft.client.resources;
 
-import com.google.gson.JsonParseException;
+import eag.shaded.gson.JsonParseException;
 import java.io.IOException;
 import net.minecraft.client.gui.GuiScreenResourcePacks;
 import net.minecraft.client.renderer.texture.DynamicTexture;

@@ -1,8 +1,8 @@
 package net.minecraft.client.resources;
 
 import com.google.common.collect.Maps;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.Closeable;
 import java.io.IOException;

@@ -1,0 +1,122 @@
+Mode: APPLY
+Found 1956 game files (net\minecraft) and 1349 other source files.
+Backup written to C:\Users\Disas\Documents\Eag10\_port_backup\20261115-152734
+
+== Rewrites ==
+io.netty.buffer.* -> eaglercraft netty                  0 file(s)
+io.netty.handler.codec.*Exception -> eaglercraft        3 file(s)
+SKIPPED PacketBuffer pruning: the eaglercraft ByteBuf declares channel/processor/allocator methods, check PacketBuffer by hand.
+NetworkManager -> EaglercraftNetworkManager             4 file(s)
+1.8.8 chat names -> 1.10 (non-game code)               39 file(s)
+build.gradle.kts: gson dependency / redstudio exclude / -Xmaxerrs patched
+gradle: remove "../src/game/**" exclude lines           1 file(s)
+
+== Still needs manual work ==
+
+Netty imports left in net\minecraft (no replacement exists):
+  93 import(s) in 22 file(s). Files, most imports first:
+    25  network\NetworkManager.java
+    20  network\NetworkSystem.java
+    11  client\network\ServerPinger.java
+     3  network\NettyVarint21FrameEncoder.java
+     3  network\NettyVarint21FrameDecoder.java
+     3  network\LegacyPingHandler.java
+     3  server\network\NetHandlerLoginServer.java
+     2  network\NettyPacketDecoder.java
+     2  network\NettyPacketEncoder.java
+     2  network\PacketBuffer.java
+     2  util\ChatAllowedCharacters.java
+     2  client\network\NetHandlerLoginClient.java
+     2  network\NetHandlerPlayServer.java
+     2  network\NettyEncryptingEncoder.java
+     2  network\NettyCompressionDecoder.java
+     2  network\NettyEncryptingDecoder.java
+     2  network\NettyCompressionEncoder.java
+     1  server\MinecraftServer.java
+     1  client\audio\SoundManager.java
+     1  network\NettyEncryptionTranslator.java
+     1  entity\ai\attributes\AttributeModifier.java
+     1  client\gui\ServerListEntryNormal.java
+  Distinct classes:
+    12  io.netty.channel.ChannelHandlerContext
+     5  io.netty.util.concurrent.GenericFutureListener
+     4  io.netty.channel.ChannelFutureListener
+     4  io.netty.handler.codec.MessageToByteEncoder
+     4  io.netty.util.concurrent.Future
+     3  io.netty.channel.ChannelFuture
+     3  io.netty.channel.ChannelInitializer
+     3  io.netty.channel.EventLoopGroup
+     3  io.netty.channel.ChannelOption
+     3  io.netty.handler.codec.ByteToMessageDecoder
+     3  io.netty.channel.Channel
+     3  io.netty.channel.ChannelException
+     3  io.netty.channel.ChannelHandler
+     2  io.netty.channel.epoll.Epoll
+     2  io.netty.channel.nio.NioEventLoopGroup
+     2  io.netty.handler.timeout.ReadTimeoutHandler
+     2  io.netty.channel.local.LocalServerChannel
+     2  io.netty.channel.local.LocalEventLoopGroup
+     2  io.netty.channel.epoll.EpollEventLoopGroup
+     2  io.netty.channel.socket.nio.NioSocketChannel
+     2  io.netty.bootstrap.Bootstrap
+     2  io.netty.channel.SimpleChannelInboundHandler
+     2  io.netty.util.internal.ThreadLocalRandom
+     2  io.netty.handler.codec.base64.Base64
+     1  io.netty.bootstrap.ServerBootstrap
+     1  io.netty.channel.local.LocalAddress
+     1  io.netty.channel.epoll.EpollServerSocketChannel
+     1  io.netty.util.ResourceLeakDetector
+     1  io.netty.buffer.ByteBufAllocator
+     1  io.netty.buffer.ByteBufProcessor
+     1  io.netty.channel.socket.ServerSocketChannel
+     1  io.netty.channel.socket.nio.NioServerSocketChannel
+     1  io.netty.util.ResourceLeakDetector.Level
+     1  io.netty.handler.codec.CorruptedFrameException
+     1  io.netty.channel.ChannelHandler.Sharable
+     1  io.netty.channel.ChannelInboundHandlerAdapter
+     1  io.netty.handler.codec.MessageToMessageDecoder
+     1  io.netty.channel.epoll.EpollSocketChannel
+     1  io.netty.handler.timeout.TimeoutException
+     1  io.netty.util.AttributeKey
+     1  io.netty.channel.local.LocalChannel
+     1  io.netty.channel.socket.SocketChannel
+
+Files still referencing the vanilla NetworkManager class:
+    17  network\NetworkManager.java
+     8  client\network\ServerPinger.java
+     6  network\NetworkSystem.java
+     4  server\network\NetHandlerHandshakeTCP.java
+     4  client\network\NetHandlerHandshakeMemory.java
+     4  network\NettyPacketDecoder.java
+     3  network\NetHandlerPlayServer.java
+     3  server\network\NetHandlerLoginServer.java
+     3  server\network\NetHandlerStatusServer.java
+     3  network\NettyPacketEncoder.java
+     3  realms\RealmsConnect.java
+     2  server\management\PlayerList.java
+     1  network\handshake\INetHandlerHandshakeServer.java
+
+Game files importing Gson: 0 (resolved through the temporary gson dependency; trim/vendor it before the TeaVM build)
+
+Files referencing JSONTypeProvider: 4
+  JSONTypeProvider.registerType rejects objects that are not JSONTypeSerializer/Deserializer, and the 1.10
+  adapters implement Gson interfaces, so its static initializer will fail at runtime. It also still names 1.8.8
+  inner classes. Stub it or stop registering the game adapters there.
+  src\main\java\net\lax1dude\eaglercraft\v1_8\json\JSONTypeProvider.java
+  src\main\java\net\lax1dude\eaglercraft\v1_8\json\impl\JSONDataParserReader.java
+  src\main\java\net\lax1dude\eaglercraft\v1_8\json\impl\JSONDataParserStream.java
+  src\main\java\net\lax1dude\eaglercraft\v1_8\json\impl\SoundMapDeserializer.java
+
+Manual list:
+  - Server-side handlers still take the vanilla NetworkManager: NetHandlerPlayServer, NetHandlerLoginServer,
+    NetHandlerStatusServer, INetHandlerHandshakeServer, PlayerList (needs the integrated-server glue under sp\).
+  - Delete or stub: NettyPacketEncoder/Decoder, NetworkSystem, NetHandlerHandshakeTCP, NetHandlerHandshakeMemory,
+    RealmsConnect; rewrite ServerPinger on top of IServerQuery; delete NetworkManager last.
+  - sendPacket(packet, GenericFutureListener) call sites: drop the listener or invoke it yourself.
+  - Base64, ThreadLocalRandom, ResourceLeakDetector, CorruptedFrameException: swap for JDK/own equivalents.
+  - Protocol: 1.10 (210) differs from the 1.8.8 protocol (47) the eaglercraft servers speak.
+
+== gradlew compileJava (output in build.log) ==
+  errors reported: 0
+  Most common missing symbols:
+  Most common missing packages:

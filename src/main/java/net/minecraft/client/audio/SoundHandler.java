@@ -1,7 +1,7 @@
 package net.minecraft.client.audio;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import eag.shaded.gson.Gson;
+import eag.shaded.gson.GsonBuilder;
 import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;

@@ -34,8 +34,8 @@ import net.minecraft.network.login.server.S01PacketEncryptionRequest;
 import net.minecraft.network.login.server.S02PacketLoginSuccess;
 import net.minecraft.network.login.server.S03PacketEnableCompression;
 import net.minecraft.network.play.client.C17PacketCustomPayload;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.IChatComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.ITextComponent;
 
 public class NetHandlerSingleplayerLogin implements INetHandlerLoginClient {
 
@@ -52,7 +52,7 @@ public class NetHandlerSingleplayerLogin implements INetHandlerLoginClient {
 	}
 
 	@Override
-	public void onDisconnect(IChatComponent var1) {
+	public void onDisconnect(ITextComponent var1) {
 		this.mc.displayGuiScreen(new GuiDisconnected(this.previousGuiScreen, "connect.failed", var1));
 	}
 
@@ -67,7 +67,7 @@ public class NetHandlerSingleplayerLogin implements INetHandlerLoginClient {
 		int p = var1.getSelectedProtocol();
 		GamePluginMessageProtocol mp = GamePluginMessageProtocol.getByVersion(p);
 		if(mp == null) {
-			this.networkManager.closeChannel(new ChatComponentText("Unknown protocol selected: " + p));
+			this.networkManager.closeChannel(new TextComponentString("Unknown protocol selected: " + p));
 			return;
 		}
 		logger.info("Server is using protocol: {}", p);

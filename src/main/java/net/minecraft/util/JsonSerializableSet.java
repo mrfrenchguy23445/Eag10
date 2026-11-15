@@ -2,9 +2,9 @@ package net.minecraft.util;
 
 import com.google.common.collect.ForwardingSet;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonPrimitive;
+import eag.shaded.gson.JsonArray;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonPrimitive;
 import java.util.Set;
 
 public class JsonSerializableSet extends ForwardingSet<String> implements IJsonSerializable

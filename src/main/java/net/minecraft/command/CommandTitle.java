@@ -1,6 +1,6 @@
 package net.minecraft.command;
 
-import com.google.gson.JsonParseException;
+import eag.shaded.gson.JsonParseException;
 import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nullable;

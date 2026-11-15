@@ -1,6 +1,6 @@
 package net.minecraft.server.management;
 
-import com.google.gson.JsonObject;
+import eag.shaded.gson.JsonObject;
 import java.util.Date;
 
 public class UserListIPBansEntry extends UserListEntryBan<String>

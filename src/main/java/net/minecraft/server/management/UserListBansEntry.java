@@ -1,6 +1,6 @@
 package net.minecraft.server.management;
 
-import com.google.gson.JsonObject;
+import eag.shaded.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.util.Date;
 import java.util.UUID;
@@ -33,7 +33,7 @@ public class UserListBansEntry extends UserListEntryBan<GameProfile>
     }
 
     /**
-     * Convert a {@linkplain com.google.gson.JsonObject JsonObject} into a {@linkplain com.mojang.authlib.GameProfile}.
+     * Convert a {@linkplain eag.shaded.gson.JsonObject JsonObject} into a {@linkplain com.mojang.authlib.GameProfile}.
      * The json object must have {@code uuid} and {@code name} attributes or {@code null} will be returned.
      */
     private static GameProfile toGameProfile(JsonObject json)

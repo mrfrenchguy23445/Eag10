@@ -34,7 +34,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 
@@ -256,7 +256,7 @@ public class GuiVoiceMenu extends Gui {
 					voiceScreenButtonChangeRadiusposH = 12;
 					if(mx >= xx && my >= yy && mx < xx + voiceScreenButtonChangeRadiusposW && my < yy + 12) {
 						txt = I18n.format("voice.connectedRadius").replace("$radius$", "" + VoiceClientController.getVoiceProximity())
-								.replace("$f$", "" + EnumChatFormatting.UNDERLINE) + EnumChatFormatting.RESET;
+								.replace("$f$", "" + TextFormatting.UNDERLINE) + TextFormatting.RESET;
 					}
 				}else {
 					txt = I18n.format("voice.connectedGlobal");
@@ -526,7 +526,7 @@ public class GuiVoiceMenu extends Gui {
 		drawRect(x - margin, y - margin, x + widthAccum + margin,
 				y + lines.length * 10 + 48 + margin, 0xFF111111);
 		
-		drawCenteredString(fontRendererObj, EnumChatFormatting.BOLD + title, width / 2, y, 0xFF7766);
+		drawCenteredString(fontRendererObj, TextFormatting.BOLD + title, width / 2, y, 0xFF7766);
 		
 		for(int i = 0; i < lines.length; ++i) {
 			drawString(fontRendererObj, lines[i], x, y + i * 10 + 18, 0xDDAAAA);

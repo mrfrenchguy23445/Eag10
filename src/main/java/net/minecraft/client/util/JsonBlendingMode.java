@@ -1,6 +1,6 @@
 package net.minecraft.client.util;
 
-import com.google.gson.JsonObject;
+import eag.shaded.gson.JsonObject;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.JsonUtils;
 

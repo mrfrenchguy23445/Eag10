@@ -1,7 +1,7 @@
 package net.minecraft.network.status.server;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import eag.shaded.gson.Gson;
+import eag.shaded.gson.GsonBuilder;
 import java.io.IOException;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketBuffer;

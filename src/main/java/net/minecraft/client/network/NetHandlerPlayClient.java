@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.mojang.authlib.GameProfile;
-import io.netty.buffer.Unpooled;
+import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -105,7 +105,7 @@ import net.minecraft.inventory.InventoryBasic;
 import net.minecraft.item.ItemMap;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
+import net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.PacketThreadUtil;
@@ -242,10 +242,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     private static final Logger LOGGER = LogManager.getLogger();
 
     /**
-     * The NetworkManager instance used to communicate with the server (used only by handlePlayerPosLook to update
+     * The EaglercraftNetworkManager instance used to communicate with the server (used only by handlePlayerPosLook to update
      * positioning and handleJoinGame to inform the server of the client distribution/mods)
      */
-    private final NetworkManager netManager;
+    private final EaglercraftNetworkManager netManager;
     private final GameProfile profile;
 
     /**
@@ -279,7 +279,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
      */
     private final Random avRandomizer = new Random();
 
-    public NetHandlerPlayClient(Minecraft mcIn, GuiScreen p_i46300_2_, NetworkManager networkManagerIn, GameProfile profileIn)
+    public NetHandlerPlayClient(Minecraft mcIn, GuiScreen p_i46300_2_, EaglercraftNetworkManager networkManagerIn, GameProfile profileIn)
     {
         this.gameController = mcIn;
         this.guiScreenServer = p_i46300_2_;
@@ -2159,9 +2159,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     }
 
     /**
-     * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
+     * Returns this the EaglercraftNetworkManager instance registered with this NetworkHandlerPlayClient
      */
-    public NetworkManager getNetworkManager()
+    public EaglercraftNetworkManager getNetworkManager()
     {
         return this.netManager;
     }

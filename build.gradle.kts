@@ -19,8 +19,8 @@ allprojects {
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_11
-	targetCompatibility = JavaVersion.VERSION_11
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
 }
 
 sourceSets {
@@ -32,13 +32,14 @@ sourceSets {
 			"src/platform-api/java"
 		)
 		java.exclude (
-			"src/main/java/dev/redstudio/**"
+			"dev/redstudio/**"
 		)
 	}
 }
 
 dependencies {
 	implementation(libs.bundles.common)
+	implementation("com.google.code.gson:gson:2.2.4")
 }
 
 tasks.withType<Jar> {
@@ -51,4 +52,8 @@ tasks.withType<Jar> {
 			}
 		}
 	}
+}
+
+tasks.withType<JavaCompile> {
+	options.compilerArgs.addAll(listOf("-Xmaxerrs", "100000"))
 }

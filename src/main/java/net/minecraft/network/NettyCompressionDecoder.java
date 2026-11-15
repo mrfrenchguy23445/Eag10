@@ -1,10 +1,10 @@
 package net.minecraft.network;
 
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
+import net.lax1dude.eaglercraft.v1_8.netty.ByteBuf;
+import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
-import io.netty.handler.codec.DecoderException;
+import net.lax1dude.eaglercraft.v1_8.netty.DecoderException;
 import java.util.List;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;

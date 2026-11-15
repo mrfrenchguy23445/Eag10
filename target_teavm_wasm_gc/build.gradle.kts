@@ -24,7 +24,6 @@ sourceSets {
 			"../src/teavm/resources"
 		)
 		java.exclude (
-			"../src/game/**",
 			"../src/main/java/dev/redstudio/**"
 		)
 	}

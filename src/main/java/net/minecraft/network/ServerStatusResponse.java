@@ -1,13 +1,13 @@
 package net.minecraft.network;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
+import eag.shaded.gson.JsonArray;
+import eag.shaded.gson.JsonDeserializationContext;
+import eag.shaded.gson.JsonDeserializer;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonParseException;
+import eag.shaded.gson.JsonSerializationContext;
+import eag.shaded.gson.JsonSerializer;
 import com.mojang.authlib.GameProfile;
 import java.lang.reflect.Type;
 import java.util.UUID;

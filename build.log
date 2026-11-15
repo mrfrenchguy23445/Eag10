@@ -1,0 +1,26 @@
+﻿Starting a Gradle Daemon, 2 incompatible and 1 stopped Daemons could not be reused, use --status for details
+gradlew.bat : 
+At C:\Users\Disas\Documents\Eag10\port.ps1:269 char:5
++     & "$root\gradlew.bat" compileJava --console=plain 2>&1 | Out-File ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':target_lwjgl_desktop:compileJava'.
+> Could not resolve all dependencies for configuration ':target_lwjgl_desktop:compileClasspath'.
+   > Could not resolve root project :.
+     Required by:
+         project :target_lwjgl_desktop
+      > Dependency resolution is looking for a library compatible with JVM runtime version 11, but 'root project :' is only compatible with JVM runtime version 17 or newer.
+
+* Try:
+> Change the dependency on 'root project :' to an earlier version that supports JVM runtime version 11.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 35s

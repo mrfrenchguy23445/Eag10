@@ -1,13 +1,13 @@
 package net.minecraft.util;
 
 import com.google.common.collect.Maps;
-import com.google.gson.Gson;
-import com.google.gson.TypeAdapter;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
-import com.google.gson.stream.JsonWriter;
+import eag.shaded.gson.Gson;
+import eag.shaded.gson.TypeAdapter;
+import eag.shaded.gson.TypeAdapterFactory;
+import eag.shaded.gson.reflect.TypeToken;
+import eag.shaded.gson.stream.JsonReader;
+import eag.shaded.gson.stream.JsonToken;
+import eag.shaded.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;

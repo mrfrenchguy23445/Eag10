@@ -1,16 +1,16 @@
 package net.minecraft.util.text;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
+import eag.shaded.gson.Gson;
+import eag.shaded.gson.GsonBuilder;
+import eag.shaded.gson.JsonArray;
+import eag.shaded.gson.JsonDeserializationContext;
+import eag.shaded.gson.JsonDeserializer;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonParseException;
+import eag.shaded.gson.JsonPrimitive;
+import eag.shaded.gson.JsonSerializationContext;
+import eag.shaded.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map.Entry;

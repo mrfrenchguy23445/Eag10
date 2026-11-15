@@ -1,9 +1,9 @@
 package net.minecraft.client.resources;
 
 import com.google.common.base.Charsets;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonParseException;
+import eag.shaded.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;

@@ -1,14 +1,14 @@
 package net.minecraft.util;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSyntaxException;
-import com.google.gson.stream.JsonReader;
+import eag.shaded.gson.Gson;
+import eag.shaded.gson.JsonArray;
+import eag.shaded.gson.JsonDeserializationContext;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonParseException;
+import eag.shaded.gson.JsonPrimitive;
+import eag.shaded.gson.JsonSyntaxException;
+import eag.shaded.gson.stream.JsonReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;

@@ -25,7 +25,7 @@ import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.ResourceLocation;
 
 public class GuiNetworkSettingsButton extends Gui {
@@ -51,7 +51,7 @@ public class GuiNetworkSettingsButton extends Gui {
 			Mouse.showCursor(EnumCursorType.HAND);
 		}
 
-		drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
+		drawString(mc.fontRendererObj, TextFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
 
 		GlStateManager.popMatrix();
 	}

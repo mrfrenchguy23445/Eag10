@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
+import eag.shaded.gson.Gson;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileWriter;

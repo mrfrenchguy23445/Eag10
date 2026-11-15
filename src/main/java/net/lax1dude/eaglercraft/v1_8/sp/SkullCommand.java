@@ -21,7 +21,7 @@ import net.lax1dude.eaglercraft.v1_8.internal.FileChooserResult;
 import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 import net.lax1dude.eaglercraft.v1_8.socket.protocol.pkt.client.CPacketInstallSkinSPEAG;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.text.TextComponentTranslation;
 
 public class SkullCommand {
 
@@ -46,11 +46,11 @@ public class SkullCommand {
 			}
 			ImageData loaded = ImageData.loadImageFile(fr.fileData, ImageData.getMimeFromType(fr.fileName));
 			if(loaded == null) {
-				mc.ingameGUI.getChatGUI().printChatMessage(new ChatComponentTranslation("command.skull.error.invalid.format"));
+				mc.ingameGUI.getChatGUI().printChatMessage(new TextComponentTranslation("command.skull.error.invalid.format"));
 				return;
 			}
 			if(loaded.width != 64 || loaded.height > 64) {
-				mc.ingameGUI.getChatGUI().printChatMessage(new ChatComponentTranslation("command.skull.error.invalid.skin", loaded.width, loaded.height));
+				mc.ingameGUI.getChatGUI().printChatMessage(new TextComponentTranslation("command.skull.error.invalid.skin", loaded.width, loaded.height));
 				return;
 			}
 			byte[] rawSkin = new byte[loaded.pixels.length << 2];

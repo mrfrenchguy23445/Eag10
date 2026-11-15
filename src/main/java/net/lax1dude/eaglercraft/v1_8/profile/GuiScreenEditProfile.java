@@ -30,7 +30,7 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.ResourceLocation;
 
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
@@ -130,7 +130,7 @@ public class GuiScreenEditProfile extends GuiScreen {
 				color = 0xFFCCCC44;
 				Mouse.showCursor(EnumCursorType.HAND);
 			}
-			this.drawString(this.fontRendererObj, EnumChatFormatting.UNDERLINE + capesText, 0, 0, color);
+			this.drawString(this.fontRendererObj, TextFormatting.UNDERLINE + capesText, 0, 0, color);
 		}
 		
 		GlStateManager.popMatrix();
@@ -209,7 +209,7 @@ public class GuiScreenEditProfile extends GuiScreen {
 				Mouse.showCursor(EnumCursorType.HAND);
 			}
 	
-			drawString(mc.fontRendererObj, EnumChatFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
+			drawString(mc.fontRendererObj, TextFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
 			
 			GlStateManager.popMatrix();
 		}

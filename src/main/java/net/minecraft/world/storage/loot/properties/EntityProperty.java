@@ -1,8 +1,8 @@
 package net.minecraft.world.storage.loot.properties;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonSerializationContext;
+import eag.shaded.gson.JsonDeserializationContext;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonSerializationContext;
 import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;

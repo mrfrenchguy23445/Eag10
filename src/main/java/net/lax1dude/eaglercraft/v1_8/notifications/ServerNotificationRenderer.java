@@ -36,8 +36,8 @@ import net.minecraft.client.gui.GuiUtilRenderComponents;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.event.ClickEvent;
 import net.minecraft.event.HoverEvent;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.IChatComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 
@@ -259,7 +259,7 @@ public class ServerNotificationRenderer {
 		int bodyYOffset = 5;
 		
 		String titleText = null;
-		IChatComponent titleComponent = badge.getTitleProfanityFilter();
+		ITextComponent titleComponent = badge.getTitleProfanityFilter();
 		if(titleComponent != null) {
 			titleText = titleComponent.getFormattedText();
 			if(titleText.length() > 0) {
@@ -276,15 +276,15 @@ public class ServerNotificationRenderer {
 		}
 		
 		float bodyFontSize = 0.75f;
-		List<IChatComponent> bodyLines = null;
+		List<ITextComponent> bodyLines = null;
 		List<ClickEventZone> clickEvents = null;
-		IChatComponent rootClickEvt = null;
+		ITextComponent rootClickEvt = null;
 		boolean hasClickEvents = false;
 		boolean hasHoverEvents = false;
 		
 		int bodyHeight = 0;
 		
-		IChatComponent bodyComponent = badge.getBodyProfanityFilter();
+		ITextComponent bodyComponent = badge.getBodyProfanityFilter();
 		if(bodyComponent != null) {
 			if (bodyComponent.getChatStyle().getChatClickEvent() != null
 					&& bodyComponent.getChatStyle().getChatClickEvent().getAction().shouldAllowInChat()) {
@@ -298,8 +298,8 @@ public class ServerNotificationRenderer {
 			if(bodyLines.size() > maxLines) {
 				bodyLines = bodyLines.subList(0, maxLines);
 				bodyComponent = bodyLines.get(maxLines - 1);
-				List<IChatComponent> siblings = bodyComponent.getSiblings();
-				IChatComponent dots = new ChatComponentText("...");
+				List<ITextComponent> siblings = bodyComponent.getSiblings();
+				ITextComponent dots = new TextComponentString("...");
 				if(siblings != null && siblings.size() > 0) {
 					dots.setChatStyle(siblings.get(siblings.size() - 1).getChatStyle());
 				}
@@ -309,7 +309,7 @@ public class ServerNotificationRenderer {
 		}
 
 		String sourceText = null;
-		IChatComponent sourceComponent = badge.getSourceProfanityFilter();
+		ITextComponent sourceComponent = badge.getSourceProfanityFilter();
 		if(sourceComponent != null) {
 			sourceText = sourceComponent.getFormattedText();
 			if(sourceText.length() == 0) {
@@ -432,7 +432,7 @@ public class ServerNotificationRenderer {
 			for(int i = 0; i < l; ++i) {
 				int startXLocal = 0;
 				int startXReal = leftPadding;
-				for(IChatComponent comp : bodyLines.get(i)) {
+				for(ITextComponent comp : bodyLines.get(i)) {
 					int w = mc.fontRendererObj.drawStringWithShadow(
 							comp.getChatStyle().getFormattingCode() + comp.getUnformattedTextForChat(), startXLocal,
 							i * 9, badge.bodyTxtColor) - startXLocal;

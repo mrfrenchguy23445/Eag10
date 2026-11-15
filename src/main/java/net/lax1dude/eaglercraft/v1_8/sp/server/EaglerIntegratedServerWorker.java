@@ -36,7 +36,7 @@ import net.lax1dude.eaglercraft.v1_8.sp.SingleplayerServerController;
 import net.lax1dude.eaglercraft.v1_8.sp.ipc.*;
 import net.minecraft.network.EnumConnectionState;
 import net.minecraft.server.network.NetHandlerLoginServer;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.ReportedException;
 import net.minecraft.util.StringTranslate;
 import net.minecraft.world.EnumDifficulty;
@@ -113,7 +113,7 @@ public class EaglerIntegratedServerWorker {
 	public static void closeChannel(String channel) {
 		IntegratedServerPlayerNetworkManager netmanager = openChannels.remove(channel);
 		if(netmanager != null) {
-			netmanager.closeChannel(new ChatComponentText("End of stream"));
+			netmanager.closeChannel(new TextComponentString("End of stream"));
 			sendIPCPacket(new IPCPacket0CPlayerChannel(channel, false));
 		}
 	}
