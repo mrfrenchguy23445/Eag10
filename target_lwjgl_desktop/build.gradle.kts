@@ -5,8 +5,8 @@ plugins {
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_11
-	targetCompatibility = JavaVersion.VERSION_11
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
 }
 
 sourceSets {
@@ -61,7 +61,7 @@ tasks.register<JavaExec>("eaglercraftDebugRuntime") {
 	)
 
 	environment("LD_LIBRARY_PATH", workingDir.absolutePath)
-	environment("__GL_THREADED_OPTIMIZATIONS", "0") // Hurts performance, fixes Nvidia crash on Linux
+	environment("__GL_THREADED_OPTIMIZATIONS", "0")
 
 	mainClass = "net.lax1dude.eaglercraft.v1_8.internal.lwjgl.MainClass"
 }
