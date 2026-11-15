@@ -51,7 +51,7 @@ public class ServerV4MessageHandler extends ServerV3MessageHandler {
 
 	public void handleClient(CPacketGetOtherClientUUIDV4EAG packet) {
 		EntityPlayerMP player = server.getConfigurationManager()
-				.getPlayerByUUID(new EaglercraftUUID(packet.playerUUIDMost, packet.playerUUIDLeast));
+				.getPlayerByUUID(new EaglercraftUUID(packet.playerUUIDMost, packet.playerUUIDLeast).toUUID());
 		if (player != null && player.clientBrandUUID != null) {
 			netHandler.sendEaglerMessage(new SPacketOtherPlayerClientUUIDV4EAG(packet.requestId,
 					player.clientBrandUUID.msb, player.clientBrandUUID.lsb));

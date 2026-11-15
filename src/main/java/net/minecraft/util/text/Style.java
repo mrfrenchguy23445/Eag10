@@ -276,6 +276,17 @@ public class Style
         return this;
     }
 
+    /** 1.8 names used by the Eaglercraft notification renderer. */
+    public ClickEvent getChatClickEvent()
+    {
+        return this.getClickEvent();
+    }
+
+    public HoverEvent getChatHoverEvent()
+    {
+        return this.getHoverEvent();
+    }
+
     /**
      * Sets the event that should be run when text of this ChatStyle is clicked on.
      */

@@ -16,12 +16,60 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.minecraft.util.EnumTypeAdapterFactory;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.text.event.ClickEvent;
+import net.minecraft.util.text.event.HoverEvent;
 
 public interface ITextComponent extends Iterable<ITextComponent>
 {
     ITextComponent setStyle(Style style);
 
     Style getStyle();
+
+    /** 1.8 name kept for the Eaglercraft glue. */
+    default Style getChatStyle()
+    {
+        return this.getStyle();
+    }
+
+    /** 1.8 name kept for the Eaglercraft glue. */
+    default Style getChatStyleIfPresent()
+    {
+        return this.getStyle();
+    }
+
+    /** 1.8 name kept for the Eaglercraft glue. */
+    default String getUnformattedTextForChat()
+    {
+        return this.getUnformattedComponentText();
+    }
+
+    /** 1.8 setter kept for the Eaglercraft glue. */
+    default ITextComponent setChatStyle(Style style)
+    {
+        return this.setStyle(style);
+    }
+
+    default ClickEvent getChatClickEvent()
+    {
+        return this.getStyle().getClickEvent();
+    }
+
+    default ITextComponent setChatClickEvent(ClickEvent event)
+    {
+        this.setStyle(this.getStyle().setClickEvent(event));
+        return this;
+    }
+
+    default HoverEvent getChatHoverEvent()
+    {
+        return this.getStyle().getHoverEvent();
+    }
+
+    default ITextComponent setChatHoverEvent(HoverEvent event)
+    {
+        this.setStyle(this.getStyle().setHoverEvent(event));
+        return this;
+    }
 
     /**
      * Appends the given text to the end of this component.

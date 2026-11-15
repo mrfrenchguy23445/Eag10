@@ -76,6 +76,35 @@ public class GameSettings
 
     /** Clouds flag */
     public int clouds = 2;
+
+    /**
+     * 1.8 helper: 0 = off, 1 = fast, 2 = fancy.
+     */
+    public int func_181147_e()
+    {
+        return this.clouds == 0 ? 0 : (this.clouds == 2 ? 2 : 1);
+    }
+
+    /**
+     * 1.8 helper: repair impossible video settings after loading the options file.
+     */
+    public void fixBadVideoSettings()
+    {
+        if (this.renderDistanceChunks < 2)
+        {
+            this.renderDistanceChunks = 2;
+        }
+
+        if (this.renderDistanceChunks > 32)
+        {
+            this.renderDistanceChunks = 32;
+        }
+
+        if (this.clouds < 0 || this.clouds > 2)
+        {
+            this.clouds = 2;
+        }
+    }
     public boolean fancyGraphics = true;
 
     /** Smooth Lighting */
@@ -1330,4 +1359,38 @@ public class GameSettings
             return value;
         }
     }
+
+    /* Eaglercraft client settings */
+    public boolean shaders = true;
+    public net.lax1dude.eaglercraft.v1_8.opengl.ext.deferred.EaglerDeferredConfig deferredShaderConf = new net.lax1dude.eaglercraft.v1_8.opengl.ext.deferred.EaglerDeferredConfig();
+    public boolean enableFNAWSkins = true;
+    public boolean enableProfanityFilter = true;
+    public boolean enableUpdateSvc = true;
+    public boolean hasCreatedDemoWorld = false;
+    public boolean hasHiddenPhishWarning = false;
+    public boolean hasShownProfanityFilter = false;
+    public boolean hideDefaultUsernameWarning = false;
+    public boolean hideVideoSettingsWarning = false;
+    public int relayTimeout = 7;
+    public float touchControlOpacity = 0.35F;
+    public int voicePTTKey = 78;
+    public int voiceListenRadius = 16;
+    public float voiceListenVolume = 1.0F;
+    public float voiceSpeakVolume = 1.0F;
+    /* OptiFine options backing net.optifine.Config */
+    public boolean customSkyOF = true;
+    public int connectedTexturesOF = 1;
+    public boolean smartLeavesOF = true;
+    public boolean customItemsOF = true;
+
+    public double fontScale = 1.0D;
+    public boolean mouseGrabSupported = true;
+    public int betterGrassOF = 1;
+    public net.lax1dude.eaglercraft.v1_8.recording.EnumScreenRecordingCodec screenRecordCodec = null;
+    public int screenRecordResolution = 2;
+    public int screenRecordFPS = 30;
+    public int screenRecordVideoBitrate = 2500;
+    public int screenRecordAudioBitrate = 128;
+    public float screenRecordGameVolume = 1.0F;
+    public float screenRecordMicVolume = 1.0F;
 }

@@ -64,6 +64,15 @@ public class SoundEventAccessor implements ISoundEventAccessor<Sound>
         this.accessorList.add(p_188715_1_);
     }
 
+    /**
+     * 1.8 accessor used by the Eaglercraft sound engine. 1.10 sound lists no longer carry a
+     * sound category, so the master category is reported.
+     */
+    public net.minecraft.util.SoundCategory getSoundCategory()
+    {
+        return net.minecraft.util.SoundCategory.MASTER;
+    }
+
     public ResourceLocation getLocation()
     {
         return this.location;

@@ -1729,7 +1729,69 @@ public abstract class ByteBuf implements Comparable<ByteBuf> {
 	 * there's a byte array which is {@linkplain #equals(Object) equal to} this
 	 * array, both arrays should return the same value.
 	 */
-	@Override
+	/* Reference counting: Eaglercraft buffers are garbage collected, so these are no-ops. */
+	public io.netty.buffer.ByteBufAllocator alloc() {
+		return io.netty.buffer.UnpooledByteBufAllocator.DEFAULT;
+	}
+
+	public ByteBuf retain() {
+		return this;
+	}
+
+	public ByteBuf retain(int increment) {
+		return this;
+	}
+
+	public int refCnt() {
+		return 1;
+	}
+
+	public boolean release() {
+		return false;
+	}
+
+	public boolean release(int decrement) {
+		return false;
+	}
+
+	public int forEachByte(io.netty.buffer.ByteBufProcessor processor) {
+		return forEachByte(readerIndex(), readableBytes(), processor);
+	}
+
+	public int forEachByte(int index, int length, io.netty.buffer.ByteBufProcessor processor) {
+		int i = index;
+		int j = index + length;
+		while (i < j) {
+			if (!processor.process(getByte(i))) {
+				return i;
+			}
+			++i;
+		}
+		return -1;
+	}
+
+	public int forEachByteDesc(io.netty.buffer.ByteBufProcessor processor) {
+		return forEachByteDesc(readerIndex(), readableBytes(), processor);
+	}
+
+	public int forEachByteDesc(int index, int length, io.netty.buffer.ByteBufProcessor processor) {
+		int i = index + length - 1;
+		while (i >= index) {
+			if (!processor.process(getByte(i))) {
+				return i;
+			}
+			--i;
+		}
+		return -1;
+	}
+
+	/** The remaining readable bytes as a new array. */
+	public byte[] toBytes() {
+		byte[] ret = new byte[readableBytes()];
+		getBytes(readerIndex(), ret);
+		return ret;
+	}
+
 	public abstract int hashCode();
 
 	/**

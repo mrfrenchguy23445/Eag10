@@ -1173,6 +1173,12 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
         }
     }
 
+    /** 1.8 cloud drift counter used by the Eaglercraft cloud renderer. */
+    public float getCloudCounter(float partialTicks)
+    {
+        return this.theWorld == null ? 0.0F : ((float)this.theWorld.getTotalWorldTime() + partialTicks) * 0.03F;
+    }
+
     public void updateClouds()
     {
         ++this.cloudTickCounter;

@@ -96,7 +96,7 @@ public abstract class PlayerList
 
     /** The maximum number of players that can be connected at a time. */
     protected int maxPlayers;
-    private int viewDistance;
+    public int viewDistance;
     private GameType gameType;
 
     /** True if all players are allowed to use commands (cheats). */
@@ -1109,14 +1109,14 @@ public abstract class PlayerList
 
         if (statisticsmanagerserver == null)
         {
-            File file1 = new File(this.mcServer.worldServerForDimension(0).getSaveHandler().getWorldDirectory(), "stats");
-            File file2 = new File(file1, uuid + ".json");
+            net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 = new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(this.mcServer.worldServerForDimension(0).getSaveHandler().getWorldDirectory(), "stats");
+            net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file2 = new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(file1, uuid + ".json");
 
             if (!file2.exists())
             {
-                File file3 = new File(file1, playerIn.getName() + ".json");
+                net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file3 = new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(file1, playerIn.getName() + ".json");
 
-                if (file3.exists() && file3.isFile())
+                if (file3.exists())
                 {
                     file3.renameTo(file2);
                 }
@@ -1145,6 +1145,12 @@ public abstract class PlayerList
                 }
             }
         }
+    }
+
+    /** 1.8 name used by the Eaglercraft integrated server. */
+    public List<EntityPlayerMP> func_181057_v()
+    {
+        return this.getPlayerList();
     }
 
     public List<EntityPlayerMP> getPlayerList()

@@ -6,10 +6,9 @@ import java.util.List;
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
-import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
-import net.lax1dude.eaglercraft.v1_8.opengl.WorldVertexBufferUploader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RegionRenderCacheBuilder;
+import net.minecraft.client.renderer.VertexBuffer;
 import net.minecraft.client.renderer.chunk.ChunkCompileTaskGenerator;
 import net.minecraft.client.renderer.chunk.CompiledChunk;
 import net.minecraft.client.renderer.chunk.ListedRenderChunk;
@@ -187,15 +186,10 @@ public class ChunkUpdateManager {
 		}
 	}
 
-	public void uploadChunk(final BlockRenderLayer player, final WorldRenderer chunkRenderer,
+	public void uploadChunk(final BlockRenderLayer player, final VertexBuffer chunkRenderer,
 			final RenderChunk compiledChunkIn, final CompiledChunk parCompiledChunk) {
-		this.uploadDisplayList(chunkRenderer,
-				((ListedRenderChunk) compiledChunkIn).getDisplayList(player, parCompiledChunk), compiledChunkIn);
+		compiledChunkIn.getVertexBufferByLayer(player.ordinal()).bufferData(chunkRenderer.getByteBuffer());
 		chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);
-	}
-
-	private void uploadDisplayList(WorldRenderer chunkRenderer, int parInt1, RenderChunk parRenderChunk) {
-		WorldVertexBufferUploader.uploadDisplayList(parInt1, chunkRenderer);
 	}
 
 	public boolean isAlreadyQueued(RenderChunk update) {

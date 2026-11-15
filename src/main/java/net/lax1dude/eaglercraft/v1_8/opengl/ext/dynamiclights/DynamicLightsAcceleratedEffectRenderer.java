@@ -66,7 +66,7 @@ public class DynamicLightsAcceleratedEffectRenderer extends AbstractAcceleratedE
 		destroy();
 
 		if(DynamicLightsPipelineCompiler.matrixCopyBuffer == null) {
-			DynamicLightsPipelineCompiler.matrixCopyBuffer = GLAllocation.createDirectFloatBuffer(16);
+			DynamicLightsPipelineCompiler.matrixCopyBuffer = EagRuntime.allocateByteBuffer(16 << 2).asFloatBuffer();
 		}
 
 		shaderProgram = DynamicLightsAccelParticleShader.compile();

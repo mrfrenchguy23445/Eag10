@@ -18,6 +18,19 @@ public class ServerList
     private final Minecraft mc;
     private final List<ServerData> servers = Lists.<ServerData>newArrayList();
 
+    private static ServerList instance;
+
+    /** Eaglercraft: shared server list used by the profile importer/exporter. */
+    public static ServerList getServerList()
+    {
+        if (instance == null)
+        {
+            instance = new ServerList(Minecraft.getMinecraft());
+        }
+
+        return instance;
+    }
+
     public ServerList(Minecraft mcIn)
     {
         this.mc = mcIn;

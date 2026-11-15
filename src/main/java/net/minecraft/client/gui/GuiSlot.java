@@ -313,6 +313,11 @@ public abstract class GuiSlot
         }
     }
 
+    /** Eaglercraft: hook for touch keypads to drive the list. */
+    public void handleTouchInput() throws java.io.IOException
+    {
+    }
+
     public void handleMouseInput()
     {
         if (this.isMouseYWithinSlotBounds(this.mouseY))

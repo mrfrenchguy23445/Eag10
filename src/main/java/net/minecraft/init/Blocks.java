@@ -511,4 +511,14 @@ public class Blocks
             CACHE.clear();
         }
     }
+
+    /* 1.8 constant names used by the Eaglercraft/OptiFine code */
+    public static final Block air = AIR;
+    public static final Block dirt = DIRT;
+    public static final Block double_plant = DOUBLE_PLANT;
+    public static final Block grass = GRASS;
+    public static final Block mycelium = MYCELIUM;
+    public static final Block snow = SNOW;
+    public static final Block snow_layer = SNOW_LAYER;
+    public static final Block stained_glass_pane = STAINED_GLASS_PANE;
 }

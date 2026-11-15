@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.VertexBuffer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.lax1dude.eaglercraft.v1_8.minecraft.EnumInputEvent;
 import net.minecraft.util.ChatAllowedCharacters;
 import net.minecraft.util.math.MathHelper;
 
@@ -21,7 +22,7 @@ public class GuiTextField extends Gui
     private final int height;
 
     /** Has the current text being edited on the textbox. */
-    private String text = "";
+    protected String text = "";
     private int maxStringLength = 32;
     private int cursorCounter;
     private boolean enableBackgroundDrawing = true;
@@ -114,6 +115,21 @@ public class GuiTextField extends Gui
     /**
      * returns the text between the cursor and selectionEnd
      */
+    /** Eaglercraft: apply a browser clipboard action to this text box. */
+    public void fireInputEvent(EnumInputEvent event, String param)
+    {
+        switch (event)
+        {
+            case CLIPBOARD_COPY:
+                GuiScreen.setClipboardString(this.getSelectedText());
+                break;
+
+            case CLIPBOARD_PASTE:
+                this.writeText(param != null ? param : GuiScreen.getClipboardString());
+                break;
+        }
+    }
+
     public String getSelectedText()
     {
         int i = this.cursorPosition < this.selectionEnd ? this.cursorPosition : this.selectionEnd;

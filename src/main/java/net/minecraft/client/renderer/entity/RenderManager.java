@@ -130,6 +130,9 @@ public class RenderManager
 
     /** RenderManager's field for the renderViewEntity */
     public Entity renderViewEntity;
+
+    /** 1.8 name used by the Eaglercraft renderers. */
+    public Entity livingPlayer;
     public Entity pointedEntity;
     public float playerViewY;
     public float playerViewX;
@@ -258,6 +261,7 @@ public class RenderManager
         this.worldObj = worldIn;
         this.options = optionsIn;
         this.renderViewEntity = livingPlayerIn;
+        this.livingPlayer = livingPlayerIn;
         this.pointedEntity = pointedEntityIn;
         this.textRenderer = textRendererIn;
 

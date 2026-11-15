@@ -95,7 +95,7 @@ public class VoiceClientInstance {
 
 	public void handleVoiceSignalPacketTypeGlobal(Collection<SPacketVoiceSignalGlobalEAG.UserData> voicePlayers) {
 		if (voiceChannel != EnumVoiceChannelType.NONE) {
-			EaglercraftUUID self = Minecraft.getMinecraft().getSession().getProfile().getId();
+			EaglercraftUUID self = EaglercraftUUID.fromUUID(Minecraft.getMinecraft().getSession().getProfile().getId());
 			Set<EaglercraftUUID> playersLost = new HashSet<>(this.voicePlayers.keySet());
 			for (SPacketVoiceSignalGlobalEAG.UserData userData : voicePlayers) {
 				EaglercraftUUID uuid = new EaglercraftUUID(userData.uuidMost, userData.uuidLeast);
@@ -130,7 +130,7 @@ public class VoiceClientInstance {
 	private void recheckNearby(VoicePlayerState voiceState) {
 		Minecraft mc = Minecraft.getMinecraft();
 		if(mc.theWorld != null) {
-			EntityPlayer player = mc.theWorld.getPlayerEntityByUUID(voiceState.uuid);
+			EntityPlayer player = mc.theWorld.getPlayerEntityByUUID(voiceState.uuid.toUUID());
 			if(player != null) {
 				voiceState.nearby = goddamnManhattanDistance(mc, player);
 				if(voiceState.nearby) {

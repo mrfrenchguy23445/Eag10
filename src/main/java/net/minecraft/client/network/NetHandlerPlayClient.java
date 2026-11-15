@@ -279,6 +279,51 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
      */
     private final Random avRandomizer = new Random();
 
+    /* Eaglercraft additions */
+    public byte[] cachedServerInfoData;
+    public byte[] cachedServerInfoHash;
+    public boolean allowedDisplayWebview;
+    public boolean allowedDisplayWebviewYes;
+    public boolean currentFNAWSkinAllowedState;
+    public boolean currentFNAWSkinForcedState;
+    private net.lax1dude.eaglercraft.v1_8.skin_cache.ServerTextureCache textureCache;
+    private net.lax1dude.eaglercraft.v1_8.notifications.ServerNotificationManager notifManager;
+
+    public EaglercraftNetworkManager getNetworkManager()
+    {
+        return this.netManager;
+    }
+
+    public net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol getEaglerMessageProtocol()
+    {
+        return this.netManager.getEaglerMessageProtocol();
+    }
+
+    public void sendEaglerMessage(net.lax1dude.eaglercraft.v1_8.socket.protocol.pkt.GameMessagePacket pkt)
+    {
+        this.netManager.sendEaglerMessage(pkt);
+    }
+
+    public net.lax1dude.eaglercraft.v1_8.skin_cache.ServerTextureCache getTextureCache()
+    {
+        if (this.textureCache == null)
+        {
+            this.textureCache = net.lax1dude.eaglercraft.v1_8.skin_cache.ServerTextureCache.create(this, this.gameController.getTextureManager());
+        }
+
+        return this.textureCache;
+    }
+
+    public net.lax1dude.eaglercraft.v1_8.notifications.ServerNotificationManager getNotifManager()
+    {
+        if (this.notifManager == null)
+        {
+            this.notifManager = new net.lax1dude.eaglercraft.v1_8.notifications.ServerNotificationManager(this.gameController.getTextureManager());
+        }
+
+        return this.notifManager;
+    }
+
     public NetHandlerPlayClient(Minecraft mcIn, GuiScreen p_i46300_2_, EaglercraftNetworkManager networkManagerIn, GameProfile profileIn)
     {
         this.gameController = mcIn;
@@ -2158,13 +2203,6 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
         }
     }
 
-    /**
-     * Returns this the EaglercraftNetworkManager instance registered with this NetworkHandlerPlayClient
-     */
-    public EaglercraftNetworkManager getNetworkManager()
-    {
-        return this.netManager;
-    }
 
     public Collection<NetworkPlayerInfo> getPlayerInfoMap()
     {

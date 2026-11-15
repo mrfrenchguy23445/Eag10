@@ -30,6 +30,16 @@ public enum SoundCategory
         return this.name;
     }
 
+    /** 1.8 category id used by the Eaglercraft sound engine. */
+    public int getCategoryId()
+    {
+        return this.ordinal();
+    }
+
+    /* 1.8 category names used by the Eaglercraft code */
+    public static final SoundCategory MOBS = HOSTILE;
+    public static final SoundCategory ANIMALS = NEUTRAL;
+
     public static SoundCategory getByName(String categoryName)
     {
         return (SoundCategory)SOUND_CATEGORIES.get(categoryName);

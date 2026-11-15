@@ -58,7 +58,7 @@ public class TextureAnimationCache {
 		}
 		
 		frameCount = frames.size();
-		IntBuffer pixels = GLAllocation.createDirectIntBuffer(width * height * frameCount);
+		IntBuffer pixels = EagRuntime.allocateByteBuffer((width * height * frameCount) << 2).asIntBuffer();
 		
 		try {
 			for(int i = 0; i < mipLevels; ++i) {

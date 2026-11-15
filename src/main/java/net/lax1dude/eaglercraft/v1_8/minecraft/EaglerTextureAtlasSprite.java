@@ -261,8 +261,8 @@ public class EaglerTextureAtlasSprite {
 			int l = i;
 			this.height = this.width;
 			if (meta.getFrameCount() > 0) {
-				for (IntCursor cur : meta.getFrameIndexSet()) {
-					int i1 = cur.value;
+				for (Integer cur : meta.getFrameIndexSet()) {
+					int i1 = cur;
 					if (i1 >= j1) {
 						throw new RuntimeException("invalid frameindex " + i1);
 					}

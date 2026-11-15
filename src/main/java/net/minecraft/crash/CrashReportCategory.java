@@ -109,6 +109,19 @@ public class CrashReportCategory
     /**
      * Adds a Crashreport section with the given name with the given Throwable
      */
+    /** 1.8 helper used by the Eaglercraft/OptiFine code: lazily evaluated crash section. */
+    public void addCrashSectionCallable(String sectionName, java.util.concurrent.Callable<String> callable)
+    {
+        try
+        {
+            this.addCrashSection(sectionName, callable.call());
+        }
+        catch (Throwable throwable)
+        {
+            this.addCrashSectionThrowable(sectionName, throwable);
+        }
+    }
+
     public void addCrashSectionThrowable(String sectionName, Throwable throwable)
     {
         this.addCrashSection(sectionName, throwable);

@@ -1409,4 +1409,25 @@ public class Block
         XZ,
         XYZ;
     }
+
+    /* 1.8 overloads used by the Eaglercraft/OptiFine code */
+    public boolean isOpaqueCube()
+    {
+        return this.isOpaqueCube(this.getDefaultState());
+    }
+
+    public boolean isFullCube()
+    {
+        return this.isFullCube(this.getDefaultState());
+    }
+
+    public net.minecraft.block.material.Material getMaterial()
+    {
+        return this.getMaterial(this.getDefaultState());
+    }
+
+    public int getRenderType()
+    {
+        return this.getRenderType(this.getDefaultState());
+    }
 }

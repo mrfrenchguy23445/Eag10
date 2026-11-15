@@ -47,7 +47,7 @@ public class DynamicLightsPipelineCompiler implements IExtPipelineCompiler {
 	@Override
 	public String[] getShaderSource(int stateCoreBits, int stateExtBits, Object[] userPointer) {
 		if(matrixCopyBuffer == null) {
-			matrixCopyBuffer = GLAllocation.createDirectFloatBuffer(16);
+			matrixCopyBuffer = EagRuntime.allocateByteBuffer(16 << 2).asFloatBuffer();
 		}
 		userPointer[0] = new PipelineInstance(stateCoreBits, stateExtBits);
 		return new String[] {

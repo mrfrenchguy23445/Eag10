@@ -110,7 +110,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     /**
      * Indicates whether the server is running or not. Set to false to initiate a shutdown.
      */
-    private boolean serverRunning = true;
+    public boolean serverRunning = true;
 
     /** Indicates to other classes that the server is safely stopped. */
     private boolean serverStopped;
@@ -167,7 +167,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     /**
      * Set when warned for "Can't keep up", which triggers again after 15 seconds.
      */
-    private long timeOfLastWarning;
+    public long timeOfLastWarning;
     private String userMessage;
     private boolean startProfiling;
     private boolean isGamemodeForced;
@@ -178,7 +178,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     private long nanoTimeSinceStatusRefresh;
     public final Queue < FutureTask<? >> futureTaskQueue = Queues. < FutureTask<? >> newArrayDeque();
     private Thread serverThread;
-    private long currentTime = getCurrentTimeMillis();
+    public long currentTime = getCurrentTimeMillis();
     private boolean worldIconSet;
 
     public MinecraftServer(File anvilFileIn, Proxy proxyIn, DataFixer dataFixerIn, YggdrasilAuthenticationService authServiceIn, MinecraftSessionService sessionServiceIn, GameProfileRepository profileRepoIn, PlayerProfileCache profileCacheIn)
@@ -368,9 +368,9 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
     public void setResourcePackFromWorld(String worldNameIn, ISaveHandler saveHandlerIn)
     {
-        File file1 = new File(saveHandlerIn.getWorldDirectory(), "resources.zip");
+        net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 = new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(saveHandlerIn.getWorldDirectory(), "resources.zip");
 
-        if (file1.isFile())
+        if (file1.exists())
         {
             this.setResourcePack("level://" + worldNameIn + "/" + "resources.zip", "");
         }
@@ -1270,6 +1270,26 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     public boolean isServerStopped()
     {
         return this.serverStopped;
+    }
+
+    /** 1.8 name kept for the Eaglercraft glue. */
+    /* 1.8 names used by the Eaglercraft integrated server */
+    public java.util.List<net.minecraft.entity.player.EntityPlayerMP> playersOnline = java.util.Collections.emptyList();
+
+    public void setConfigManager(PlayerList playerListIn)
+    {
+        this.playerList = playerListIn;
+        this.playersOnline = playerListIn.getPlayerList();
+    }
+
+    public void deleteWorldAndStopServer()
+    {
+        this.stopServer();
+    }
+
+    public PlayerList getConfigurationManager()
+    {
+        return this.getPlayerList();
     }
 
     public PlayerList getPlayerList()

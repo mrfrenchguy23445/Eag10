@@ -44,6 +44,34 @@ import org.lwjgl.input.Mouse;
 
 public abstract class GuiScreen extends Gui implements GuiYesNoCallback
 {
+    /** Eaglercraft: hook for touch keypads to confirm the focused element. */
+    public void handleTouchInput() throws java.io.IOException
+    {
+    }
+
+    /* Eaglercraft touch input hooks */
+    protected void touchStarted(int touchId, int x, int y)
+    {
+    }
+
+    protected void touchMoved(int touchId, int x, int y)
+    {
+    }
+
+    protected void touchEndMove(int touchId, int x, int y)
+    {
+    }
+
+    protected void touchTapped(int touchId, int x, int y)
+    {
+    }
+
+    /** Eaglercraft: true when this screen consumes the voice push-to-talk key itself. */
+    public boolean blockPTTKey()
+    {
+        return false;
+    }
+
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> PROTOCOLS = Sets.newHashSet(new String[] {"http", "https"});
     private static final Splitter NEWLINE_SPLITTER = Splitter.on('\n');
@@ -269,7 +297,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback
     /**
      * Draws the hover event specified by the given chat component
      */
-    protected void handleComponentHover(ITextComponent component, int x, int y)
+    public void handleComponentHover(ITextComponent component, int x, int y)
     {
         if (component != null && component.getStyle().getHoverEvent() != null)
         {
@@ -379,7 +407,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback
     /**
      * Executes the click event specified by the given chat component
      */
-    protected boolean handleComponentClick(ITextComponent component)
+    public boolean handleComponentClick(ITextComponent component)
     {
         if (component == null)
         {

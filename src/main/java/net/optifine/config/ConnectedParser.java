@@ -436,7 +436,7 @@ public class ConnectedParser {
 				Biome biomegenbase = abiomegenbase[i];
 
 				if (biomegenbase != null) {
-					String s = biomegenbase.biomeName.replace(" ", "").toLowerCase();
+					String s = biomegenbase.getBiomeName().replace(" ", "").toLowerCase();
 
 					if (s.equals(biomeName)) {
 						return biomegenbase;

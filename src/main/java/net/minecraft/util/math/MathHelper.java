@@ -215,6 +215,12 @@ public class MathHelper
     /**
      * the angle is reduced to an angle between -180 and +180 by mod, and a 360 check
      */
+    /** 1.8 name used by the Eaglercraft/OptiFine code. */
+    public static float wrapAngleTo180_float(float value)
+    {
+        return wrapDegrees(value);
+    }
+
     public static float wrapDegrees(float value)
     {
         value = value % 360.0F;

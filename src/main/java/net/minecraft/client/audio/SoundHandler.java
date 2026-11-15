@@ -31,6 +31,9 @@ import org.apache.logging.log4j.Logger;
 
 public class SoundHandler implements IResourceManagerReloadListener, ITickable
 {
+    /** 1.8 sentinel compared by the Eaglercraft sound engine. */
+    public static final SoundPoolEntry missing_sound = new SoundPoolEntry(new net.minecraft.util.ResourceLocation("meta:missing_sound"), 1.0D, 1.0D);
+
     public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = (new GsonBuilder()).registerTypeHierarchyAdapter(ITextComponent.class, new ITextComponent.Serializer()).registerTypeAdapter(SoundList.class, new SoundListSerializer()).create();
@@ -50,13 +53,37 @@ public class SoundHandler implements IResourceManagerReloadListener, ITickable
         }
     };
     private final SoundRegistry soundRegistry = new SoundRegistry();
-    private final SoundManager sndManager;
+
+    /**
+     * 1.8 sound map: the parsed content of a sounds.json file, keyed by sound event name.
+     */
+    public static class SoundMap
+    {
+        private final Map<String, SoundList> soundsMap;
+
+        public SoundMap(Map<String, SoundList> soundsMapIn)
+        {
+            this.soundsMap = soundsMapIn;
+        }
+
+        public Map<String, SoundList> getSoundsMap()
+        {
+            return this.soundsMap;
+        }
+
+        public SoundList getSoundList(String name)
+        {
+            return this.soundsMap.get(name);
+        }
+    }
+    /** Eaglercraft: the browser sound engine replaces the vanilla paulscode SoundManager. */
+    private final net.lax1dude.eaglercraft.v1_8.EaglercraftSoundManager sndManager;
     private final IResourceManager mcResourceManager;
 
     public SoundHandler(IResourceManager manager, GameSettings gameSettingsIn)
     {
         this.mcResourceManager = manager;
-        this.sndManager = new SoundManager(this, gameSettingsIn);
+        this.sndManager = new net.lax1dude.eaglercraft.v1_8.EaglercraftSoundManager(gameSettingsIn, this);
     }
 
     public void onResourceManagerReload(IResourceManager resourceManager)
@@ -220,6 +247,12 @@ public class SoundHandler implements IResourceManagerReloadListener, ITickable
     }
 
     @Nullable
+    /** 1.8 name used by the Eaglercraft sound engine. */
+    public SoundEventAccessor getSound(ResourceLocation location)
+    {
+        return this.getAccessor(location);
+    }
+
     public SoundEventAccessor getAccessor(ResourceLocation location)
     {
         return (SoundEventAccessor)this.soundRegistry.getObject(location);

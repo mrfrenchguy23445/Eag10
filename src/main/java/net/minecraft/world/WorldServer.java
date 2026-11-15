@@ -80,6 +80,8 @@ import org.apache.logging.log4j.Logger;
 public class WorldServer extends World implements IThreadListener
 {
     private static final Logger LOGGER = LogManager.getLogger();
+    /** 1.8 field name used by the Eaglercraft integrated server. */
+    public ChunkProviderServer theChunkProviderServer;
     private final MinecraftServer mcServer;
 
     /** The entity tracker for this server world. */
@@ -116,6 +118,7 @@ public class WorldServer extends World implements IThreadListener
         this.thePlayerManager = new PlayerChunkMap(this);
         this.provider.registerWorld(this);
         this.chunkProvider = this.createChunkProvider();
+        this.theChunkProviderServer = (ChunkProviderServer)this.chunkProvider;
         this.worldTeleporter = new Teleporter(this);
         this.calculateInitialSkylight();
         this.calculateInitialWeather();
@@ -150,7 +153,7 @@ public class WorldServer extends World implements IThreadListener
 
         scoreboardsavedata.setScoreboard(this.worldScoreboard);
         ((ServerScoreboard)this.worldScoreboard).addDirtyRunnable(new WorldSavedDataCallableSave(scoreboardsavedata));
-        this.lootTable = new LootTableManager(new File(new File(this.saveHandler.getWorldDirectory(), "data"), "loot_tables"));
+        this.lootTable = new LootTableManager(new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(new net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2(this.saveHandler.getWorldDirectory(), "data"), "loot_tables"));
         this.getWorldBorder().setCenter(this.worldInfo.getBorderCenterX(), this.worldInfo.getBorderCenterZ());
         this.getWorldBorder().setDamageAmount(this.worldInfo.getBorderDamagePerBlock());
         this.getWorldBorder().setDamageBuffer(this.worldInfo.getBorderSafeZone());

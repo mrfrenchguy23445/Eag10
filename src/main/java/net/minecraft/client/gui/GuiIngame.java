@@ -1257,6 +1257,34 @@ public class GuiIngame extends Gui
         }
     }
 
+    /* Eaglercraft touch HUD hooks */
+    public void updateTouchEagler(boolean inGame)
+    {
+    }
+
+    public boolean handleTouchBeginEagler(int touchId, float x, float y)
+    {
+        return false;
+    }
+
+    public boolean handleTouchEndEagler(int touchId, float x, float y)
+    {
+        return false;
+    }
+
+    public boolean isTouchOverlapEagler(int touchId, int x, int y)
+    {
+        return false;
+    }
+
+    /** Eaglercraft: drop the currently displayed title and subtitle. */
+    public void clearTitles()
+    {
+        this.displayedTitle = "";
+        this.displayedSubTitle = "";
+        this.titlesTimer = 0;
+    }
+
     public void setRecordPlaying(ITextComponent component, boolean isPlaying)
     {
         this.setRecordPlaying(component.getUnformattedText(), isPlaying);

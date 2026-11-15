@@ -2,11 +2,9 @@ package net.minecraft.world.storage;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import javax.annotation.Nullable;
+import net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
@@ -25,11 +23,11 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
     private static final Logger LOGGER = LogManager.getLogger();
 
     /** The directory in which to save world data. */
-    private final File worldDirectory;
+    private final VFile2 worldDirectory;
 
     /** The directory in which to save player data. */
-    private final File playersDirectory;
-    private final File mapDataDir;
+    private final VFile2 playersDirectory;
+    private final VFile2 mapDataDir;
 
     /**
      * The time in milliseconds when this field was initialized. Stored in the session lock file.
@@ -41,20 +39,22 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
     private final TemplateManager structureTemplateManager;
     protected final DataFixer dataFixer;
 
-    public SaveHandler(File p_i46648_1_, String saveDirectoryNameIn, boolean p_i46648_3_, DataFixer dataFixerIn)
+    public SaveHandler(VFile2 parentDir, String saveDirectoryNameIn)
+    {
+        this(parentDir, saveDirectoryNameIn, true, net.minecraft.util.datafix.DataFixesManager.createFixer());
+    }
+
+    public SaveHandler(VFile2 parentDir, String saveDirectoryNameIn, boolean storePlayerdata, DataFixer dataFixerIn)
     {
         this.dataFixer = dataFixerIn;
-        this.worldDirectory = new File(p_i46648_1_, saveDirectoryNameIn);
-        this.worldDirectory.mkdirs();
-        this.playersDirectory = new File(this.worldDirectory, "playerdata");
-        this.mapDataDir = new File(this.worldDirectory, "data");
-        this.mapDataDir.mkdirs();
+        this.worldDirectory = new VFile2(parentDir, saveDirectoryNameIn);
+        this.playersDirectory = new VFile2(this.worldDirectory, "playerdata");
+        this.mapDataDir = new VFile2(this.worldDirectory, "data");
         this.saveDirectoryName = saveDirectoryNameIn;
 
-        if (p_i46648_3_)
+        if (storePlayerdata)
         {
-            this.playersDirectory.mkdirs();
-            this.structureTemplateManager = new TemplateManager((new File(this.worldDirectory, "structures")).toString());
+            this.structureTemplateManager = new TemplateManager((new VFile2(this.worldDirectory, "structures")).getPath());
         }
         else
         {
@@ -71,8 +71,8 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
     {
         try
         {
-            File file1 = new File(this.worldDirectory, "session.lock");
-            DataOutputStream dataoutputstream = new DataOutputStream(new FileOutputStream(file1));
+            VFile2 file1 = new VFile2(this.worldDirectory, "session.lock");
+            DataOutputStream dataoutputstream = new DataOutputStream(file1.getOutputStream());
 
             try
             {
@@ -91,9 +91,9 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
     }
 
     /**
-     * Gets the File object corresponding to the base directory of this world.
+     * Gets the VFile2 object corresponding to the base directory of this world.
      */
-    public File getWorldDirectory()
+    public VFile2 getWorldDirectory()
     {
         return this.worldDirectory;
     }
@@ -105,8 +105,8 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
     {
         try
         {
-            File file1 = new File(this.worldDirectory, "session.lock");
-            DataInputStream datainputstream = new DataInputStream(new FileInputStream(file1));
+            VFile2 file1 = new VFile2(this.worldDirectory, "session.lock");
+            DataInputStream datainputstream = new DataInputStream(file1.getInputStream());
 
             try
             {
@@ -139,7 +139,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
      */
     public WorldInfo loadWorldInfo()
     {
-        File file1 = new File(this.worldDirectory, "level.dat");
+        VFile2 file1 = new VFile2(this.worldDirectory, "level.dat");
 
         if (file1.exists())
         {
@@ -151,7 +151,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
             }
         }
 
-        file1 = new File(this.worldDirectory, "level.dat_old");
+        file1 = new VFile2(this.worldDirectory, "level.dat_old");
         return file1.exists() ? SaveFormatOld.getWorldData(file1, this.dataFixer) : null;
     }
 
@@ -166,10 +166,10 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
 
         try
         {
-            File file1 = new File(this.worldDirectory, "level.dat_new");
-            File file2 = new File(this.worldDirectory, "level.dat_old");
-            File file3 = new File(this.worldDirectory, "level.dat");
-            CompressedStreamTools.writeCompressed(nbttagcompound1, new FileOutputStream(file1));
+            VFile2 file1 = new VFile2(this.worldDirectory, "level.dat_new");
+            VFile2 file2 = new VFile2(this.worldDirectory, "level.dat_old");
+            VFile2 file3 = new VFile2(this.worldDirectory, "level.dat");
+            CompressedStreamTools.writeCompressed(nbttagcompound1, file1.getOutputStream());
 
             if (file2.exists())
             {
@@ -212,9 +212,9 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
         try
         {
             NBTTagCompound nbttagcompound = player.func_189511_e(new NBTTagCompound());
-            File file1 = new File(this.playersDirectory, player.func_189512_bd() + ".dat.tmp");
-            File file2 = new File(this.playersDirectory, player.func_189512_bd() + ".dat");
-            CompressedStreamTools.writeCompressed(nbttagcompound, new FileOutputStream(file1));
+            VFile2 file1 = new VFile2(this.playersDirectory, player.func_189512_bd() + ".dat.tmp");
+            VFile2 file2 = new VFile2(this.playersDirectory, player.func_189512_bd() + ".dat");
+            CompressedStreamTools.writeCompressed(nbttagcompound, file1.getOutputStream());
 
             if (file2.exists())
             {
@@ -238,11 +238,11 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
 
         try
         {
-            File file1 = new File(this.playersDirectory, player.func_189512_bd() + ".dat");
+            VFile2 file1 = new VFile2(this.playersDirectory, player.func_189512_bd() + ".dat");
 
-            if (file1.exists() && file1.isFile())
+            if (file1.exists())
             {
-                nbttagcompound = CompressedStreamTools.readCompressed(new FileInputStream(file1));
+                nbttagcompound = CompressedStreamTools.readCompressed(file1.getInputStream());
             }
         }
         catch (Exception var4)
@@ -268,22 +268,23 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
      */
     public String[] getAvailablePlayerDat()
     {
-        String[] astring = this.playersDirectory.list();
+        java.util.List<String> list = this.playersDirectory.listFilenames(false);
+        java.util.ArrayList<String> arraylist = new java.util.ArrayList<String>();
 
-        if (astring == null)
+        if (list != null)
         {
-            astring = new String[0];
-        }
-
-        for (int i = 0; i < astring.length; ++i)
-        {
-            if (astring[i].endsWith(".dat"))
+            for (int i = 0; i < list.size(); ++i)
             {
-                astring[i] = astring[i].substring(0, astring[i].length() - 4);
+                String s = list.get(i);
+
+                if (s.endsWith(".dat") && new VFile2(this.playersDirectory, s).exists())
+                {
+                    arraylist.add(s.substring(0, s.length() - 4));
+                }
             }
         }
 
-        return astring;
+        return (String[])arraylist.toArray(new String[arraylist.size()]);
     }
 
     /**
@@ -296,9 +297,9 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
     /**
      * Gets the file location of the given map
      */
-    public File getMapFileFromName(String mapName)
+    public VFile2 getMapFileFromName(String mapName)
     {
-        return new File(this.mapDataDir, mapName + ".dat");
+        return new VFile2(this.mapDataDir, mapName + ".dat");
     }
 
     public TemplateManager getStructureTemplateManager()

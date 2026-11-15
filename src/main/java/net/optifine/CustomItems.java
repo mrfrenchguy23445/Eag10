@@ -374,11 +374,8 @@ public class CustomItems {
 
 	private static int getPotionNameDamage(String name) {
 		String s = "potion." + name;
-		Potion[] apotion = Potion.potionTypes;
-
-		for (int i = 0; i < apotion.length; ++i) {
-			Potion potion = apotion[i];
-
+		for (Potion potion : Potion.REGISTRY)
+		{
 			if (potion != null) {
 				String s1 = potion.getName();
 
@@ -658,7 +655,7 @@ public class CustomItems {
 
 	private static int[][] getEnchantmentIdLevels(ItemStack itemStack) {
 		Item item = itemStack.getItem();
-		NBTTagList nbttaglist = item == Items.enchanted_book ? Items.enchanted_book.getEnchantments(itemStack)
+		NBTTagList nbttaglist = item == Items.enchanted_book ? net.minecraft.enchantment.EnchantmentHelper.getEnchantments(itemStack)
 				: itemStack.getEnchantmentTagList();
 
 		if (nbttaglist != null && nbttaglist.tagCount() > 0) {

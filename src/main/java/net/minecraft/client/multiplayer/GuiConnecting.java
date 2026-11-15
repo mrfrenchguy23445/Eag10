@@ -27,6 +27,17 @@ public class GuiConnecting extends GuiScreen
     private boolean cancel;
     private final GuiScreen previousGuiScreen;
 
+    /** 1.8 accessors used by the Eaglercraft handshaker. */
+    public static Minecraft getMC(GuiConnecting parent)
+    {
+        return parent.mc;
+    }
+
+    public static GuiScreen getPrevScreen(GuiConnecting parent)
+    {
+        return parent.previousGuiScreen;
+    }
+
     public GuiConnecting(GuiScreen parent, Minecraft mcIn, ServerData serverDataIn)
     {
         this.mc = mcIn;

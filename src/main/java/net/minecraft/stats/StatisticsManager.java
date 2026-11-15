@@ -8,7 +8,7 @@ import net.minecraft.util.TupleIntJsonSerializable;
 
 public class StatisticsManager
 {
-    protected final Map<StatBase, TupleIntJsonSerializable> statsData = Maps.<StatBase, TupleIntJsonSerializable>newConcurrentMap();
+    protected final Map<StatBase, TupleIntJsonSerializable> statsData = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Returns true if the achievement has been unlocked.

@@ -58,6 +58,9 @@ import net.minecraft.world.World;
 public class Item
 {
     public static final RegistryNamespaced<ResourceLocation, Item> REGISTRY = new RegistryNamespaced();
+
+    /** 1.8 name used by the Eaglercraft/OptiFine code. */
+    public static final RegistryNamespaced<ResourceLocation, Item> itemRegistry = REGISTRY;
     private static final Map<Block, Item> BLOCK_TO_ITEM = Maps.<Block, Item>newHashMap();
     private static final IItemPropertyGetter DAMAGED_GETTER = new IItemPropertyGetter()
     {

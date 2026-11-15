@@ -115,6 +115,29 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable
 {
     private static final Logger LOGGER = LogManager.getLogger();
     public final NetworkManager netManager;
+
+    /* Eaglercraft additions */
+    public net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol getEaglerMessageProtocol()
+    {
+        if (this.netManager instanceof net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager)
+        {
+            return ((net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager)this.netManager).getEaglerMessageProtocol();
+        }
+
+        return net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol.V3;
+    }
+
+    public void sendEaglerMessage(net.lax1dude.eaglercraft.v1_8.socket.protocol.pkt.GameMessagePacket pkt)
+    {
+        if (this.netManager instanceof net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager)
+        {
+            ((net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager)this.netManager).sendEaglerMessage(pkt);
+        }
+        else
+        {
+            LOGGER.warn("Dropping Eaglercraft message, the connection is not an Eaglercraft connection: {}", pkt.getClass().getName());
+        }
+    }
     private final MinecraftServer serverController;
     public EntityPlayerMP playerEntity;
     private int networkTickCount;

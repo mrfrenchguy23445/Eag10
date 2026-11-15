@@ -27,12 +27,12 @@ public class StatisticsManagerServer extends StatisticsManager
 {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer mcServer;
-    private final File statsFile;
+    private final net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 statsFile;
     private final Set<StatBase> dirty = Sets.<StatBase>newHashSet();
     private int lastStatRequest = -300;
     private boolean hasUnsentAchievement;
 
-    public StatisticsManagerServer(MinecraftServer serverIn, File statsFileIn)
+    public StatisticsManagerServer(MinecraftServer serverIn, net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 statsFileIn)
     {
         this.mcServer = serverIn;
         this.statsFile = statsFileIn;
@@ -40,12 +40,12 @@ public class StatisticsManagerServer extends StatisticsManager
 
     public void readStatFile()
     {
-        if (this.statsFile.isFile())
+        if (this.statsFile.exists())
         {
             try
             {
                 this.statsData.clear();
-                this.statsData.putAll(this.parseJson(FileUtils.readFileToString(this.statsFile)));
+                this.statsData.putAll(this.parseJson(this.statsFile.getAllChars()));
             }
             catch (IOException ioexception)
             {
@@ -62,7 +62,7 @@ public class StatisticsManagerServer extends StatisticsManager
     {
         try
         {
-            FileUtils.writeStringToFile(this.statsFile, dumpJson(this.statsData));
+            this.statsFile.setAllChars(dumpJson(this.statsData));
         }
         catch (IOException ioexception)
         {

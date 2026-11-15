@@ -8,7 +8,7 @@ import net.minecraft.world.gen.ChunkProviderSettings;
 public abstract class GenLayer
 {
     /** seed from World#getWorldSeed that is used in the LCG prng */
-    private long worldGenSeed;
+    protected long worldGenSeed;
 
     /** parent GenLayer that was provided via the constructor */
     protected GenLayer parent;

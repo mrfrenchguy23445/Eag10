@@ -38,6 +38,7 @@ import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.block.model.ItemTransformVec3f;
 import net.minecraft.client.renderer.block.model.ModelBlock;
 import net.minecraft.client.renderer.block.model.ModelBlockDefinition;
+import net.minecraft.client.renderer.block.model.Variant;
 import net.minecraft.client.resources.data.AnimationMetadataSection;
 import net.minecraft.client.resources.data.AnimationMetadataSectionSerializer;
 import net.minecraft.client.resources.data.FontMetadataSection;
@@ -132,10 +133,10 @@ public class JSONTypeProvider {
 		registerType(ITextComponent.class, new ITextComponent.Serializer());
 		registerType(Style.class, new Style.Serializer());
 		registerType(ServerStatusResponse.class, new ServerStatusResponse.Serializer());
-		registerType(ServerStatusResponse.MinecraftProtocolVersionIdentifier.class,
-				new ServerStatusResponse.MinecraftProtocolVersionIdentifier.Serializer());
-		registerType(ServerStatusResponse.PlayerCountData.class,
-				new ServerStatusResponse.PlayerCountData.Serializer());
+		registerType(ServerStatusResponse.Version.class,
+				new ServerStatusResponse.Version.Serializer());
+		registerType(ServerStatusResponse.Players.class,
+				new ServerStatusResponse.Players.Serializer());
 		registerType(ModelBlock.class, new ModelBlock.Deserializer());
 		registerType(BlockPart.class, new BlockPart.Deserializer());
 		registerType(BlockPartFace.class, new BlockPartFace.Deserializer());
@@ -143,7 +144,7 @@ public class JSONTypeProvider {
 		registerType(ItemTransformVec3f.class, new ItemTransformVec3f.Deserializer());
 		registerType(ItemCameraTransforms.class, new ItemCameraTransforms.Deserializer());
 		registerType(ModelBlockDefinition.class, new ModelBlockDefinition.Deserializer());
-		registerType(ModelBlockDefinition.Variant.class, new ModelBlockDefinition.Variant.Deserializer());
+		registerType(Variant.class, new Variant.Deserializer());
 		registerType(SoundList.class, new SoundListSerializer());
 		registerType(SoundMap.class, new SoundMapDeserializer());
 		registerType(TextureMetadataSection.class, new TextureMetadataSectionSerializer());

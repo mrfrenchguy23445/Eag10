@@ -449,4 +449,12 @@ public class Items
             BEETROOT_SOUP = getRegisteredItem("beetroot_soup");
         }
     }
+
+    /* 1.8 constant names used by the Eaglercraft/OptiFine code */
+    public static final Item bow = BOW;
+    public static final Item enchanted_book = ENCHANTED_BOOK;
+    public static final Item fishing_rod = FISHING_ROD;
+    public static final Item glass_bottle = GLASS_BOTTLE;
+    public static final Item potionitem = POTIONITEM;
+    public static final Item skull = SKULL;
 }

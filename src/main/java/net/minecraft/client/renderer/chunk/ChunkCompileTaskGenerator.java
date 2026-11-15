@@ -128,6 +128,17 @@ public class ChunkCompileTaskGenerator implements Comparable<ChunkCompileTaskGen
         return this.finished;
     }
 
+    /** 1.8 helper used by the Eaglercraft chunk update manager: a timestamp so a stalled task can be dropped. */
+    public long goddamnFuckingTimeout = 0L;
+
+    /**
+     * 1.8 helper: false once the task has been finished and must not be compiled.
+     */
+    public boolean canExecuteYet()
+    {
+        return !this.finished;
+    }
+
     public int compareTo(ChunkCompileTaskGenerator p_compareTo_1_)
     {
         return Doubles.compare(this.distanceSq, p_compareTo_1_.distanceSq);

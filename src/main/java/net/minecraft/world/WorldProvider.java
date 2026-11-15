@@ -275,6 +275,12 @@ public abstract class WorldProvider
     {
     }
 
+    /** 1.8 dimension id used by the Eaglercraft/OptiFine code. */
+    public int getDimensionId()
+    {
+        return this.getDimensionType().getId();
+    }
+
     public abstract DimensionType getDimensionType();
 
     /**

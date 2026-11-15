@@ -145,6 +145,14 @@ public class EaglercraftUUID implements Comparable<EaglercraftUUID> {
 				: (msb == oo.msb && lsb == oo.lsb);
 	}
 
+	public java.util.UUID toUUID() {
+		return new java.util.UUID(msb, lsb);
+	}
+
+	public static EaglercraftUUID fromUUID(java.util.UUID uuid) {
+		return uuid == null ? null : new EaglercraftUUID(uuid.getMostSignificantBits(), uuid.getLeastSignificantBits());
+	}
+
 	public long getMostSignificantBits() {
 		return msb;
 	}

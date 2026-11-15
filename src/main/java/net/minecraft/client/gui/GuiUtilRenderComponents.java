@@ -14,6 +14,12 @@ public class GuiUtilRenderComponents
         return !forceColor && !Minecraft.getMinecraft().gameSettings.chatColours ? TextFormatting.getTextWithoutFormattingCodes(text) : text;
     }
 
+    /** 1.8 name used by the Eaglercraft notification renderer. */
+    public static List<ITextComponent> func_178908_a(ITextComponent textComponent, int maxTextLenght, FontRenderer fontRendererIn, boolean p_178908_3_, boolean forceTextColor)
+    {
+        return splitText(textComponent, maxTextLenght, fontRendererIn, p_178908_3_, forceTextColor);
+    }
+
     public static List<ITextComponent> splitText(ITextComponent textComponent, int maxTextLenght, FontRenderer fontRendererIn, boolean p_178908_3_, boolean forceTextColor)
     {
         int i = 0;

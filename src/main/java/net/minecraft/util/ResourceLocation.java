@@ -7,6 +7,12 @@ public class ResourceLocation
     protected final String resourceDomain;
     protected final String resourcePath;
 
+    /* Eaglercraft: single-slot object cache used by EaglerMeshLoader */
+    public static final int CACHED_POINTER_NONE = 0;
+    public static final int CACHED_POINTER_EAGLER_MESH = 1;
+    public int cachedPointerType = CACHED_POINTER_NONE;
+    public Object cachedPointer;
+
     protected ResourceLocation(int unused, String... resourceName)
     {
         this.resourceDomain = org.apache.commons.lang3.StringUtils.isEmpty(resourceName[0]) ? "minecraft" : resourceName[0].toLowerCase();

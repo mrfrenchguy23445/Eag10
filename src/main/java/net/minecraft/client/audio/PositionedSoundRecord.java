@@ -17,6 +17,17 @@ public class PositionedSoundRecord extends PositionedSound
         return new PositionedSoundRecord(soundIn, SoundCategory.MASTER, 0.25F, pitchIn, false, 0, ISound.AttenuationType.NONE, 0.0F, 0.0F, 0.0F);
     }
 
+    /** 1.8 factory used by the Eaglercraft sound manager. */
+    public static PositionedSoundRecord create(ResourceLocation soundId, float pitchIn)
+    {
+        return new PositionedSoundRecord(soundId, SoundCategory.MASTER, 0.25F, pitchIn, false, 0, ISound.AttenuationType.NONE, 0.0F, 0.0F, 0.0F);
+    }
+
+    public static PositionedSoundRecord create(ResourceLocation soundId)
+    {
+        return create(soundId, 1.0F);
+    }
+
     public static PositionedSoundRecord getMusicRecord(SoundEvent soundIn)
     {
         return new PositionedSoundRecord(soundIn, SoundCategory.MUSIC, 1.0F, 1.0F, false, 0, ISound.AttenuationType.NONE, 0.0F, 0.0F, 0.0F);

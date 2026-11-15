@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
+import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.data.AnimationFrame;
 import net.minecraft.client.resources.data.AnimationMetadataSection;
@@ -14,7 +15,7 @@ import net.minecraft.crash.ICrashReportDetail;
 import net.minecraft.util.ReportedException;
 import net.minecraft.util.ResourceLocation;
 
-public class TextureAtlasSprite
+public class TextureAtlasSprite extends EaglerTextureAtlasSprite
 {
     private final String iconName;
     protected List<int[][]> framesTextureData = Lists.<int[][]>newArrayList();
@@ -34,6 +35,7 @@ public class TextureAtlasSprite
 
     protected TextureAtlasSprite(String spriteName)
     {
+        super(spriteName);
         this.iconName = spriteName;
     }
 

@@ -36,7 +36,10 @@ sourceSets {
 			"src/platform-api/java"
 		)
 		java.exclude (
-			"dev/redstudio/**"
+			"dev/redstudio/**",
+			// Eaglercraft replaces the paulscode sound manager with EaglercraftSoundManager;
+			// the vanilla one needs paulscode classes that are not distributed here.
+			"net/minecraft/client/audio/SoundManager.java"
 		)
 	}
 }
@@ -49,7 +52,7 @@ dependencies {
 	// browser/platform implementations, but they are needed to compile the sources.
 	implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
 	implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
-	implementation("com.mojang:authlib:1.5.21")
+	implementation("com.mojang:authlib:1.5.25")
 	implementation("io.netty:netty-all:4.0.32.Final")
 	implementation("commons-io:commons-io:2.4")
 	implementation("commons-codec:commons-codec:1.9")

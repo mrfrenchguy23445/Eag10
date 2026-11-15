@@ -79,7 +79,7 @@ public class ServerNotificationRenderer {
 
 	public boolean handleClicked(GuiScreen currentScreen, int posX, int posY) {
 		if(mc.thePlayer == null) return false;
-		ServerNotificationManager mgr = mc.thePlayer.sendQueue.getNotifManager();
+		ServerNotificationManager mgr = mc.thePlayer.connection.getNotifManager();
 		List<NotificationBadge> lst = mgr.getNotifBadgesToDisplay();
 		if(!lst.isEmpty()) {
 			int baseOffset = mc.guiAchievement.getHeight();
@@ -149,7 +149,7 @@ public class ServerNotificationRenderer {
 
 	public void renderOverlay(int mouseX, int mouseY) {
 		if(mc.thePlayer == null) return;
-		ServerNotificationManager mgr = mc.thePlayer.sendQueue.getNotifManager();
+		ServerNotificationManager mgr = mc.thePlayer.connection.getNotifManager();
 		List<NotificationBadge> lst = mgr.getNotifBadgesToDisplay();
 		if(!lst.isEmpty()) {
 			GlStateManager.clear(GL_DEPTH_BUFFER_BIT);

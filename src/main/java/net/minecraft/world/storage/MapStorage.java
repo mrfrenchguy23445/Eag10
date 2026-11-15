@@ -4,9 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -49,7 +46,7 @@ public class MapStorage
             {
                 try
                 {
-                    File file1 = this.saveHandler.getMapFileFromName(dataIdentifier);
+                    net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 = this.saveHandler.getMapFileFromName(dataIdentifier);
 
                     if (file1 != null && file1.exists())
                     {
@@ -62,7 +59,7 @@ public class MapStorage
                             throw new RuntimeException("Failed to instantiate " + clazz, exception);
                         }
 
-                        FileInputStream fileinputstream = new FileInputStream(file1);
+                        java.io.InputStream fileinputstream = file1.getInputStream();
                         NBTTagCompound nbttagcompound = CompressedStreamTools.readCompressed(fileinputstream);
                         fileinputstream.close();
                         worldsaveddata.readFromNBT(nbttagcompound.getCompoundTag("data"));
@@ -124,13 +121,13 @@ public class MapStorage
         {
             try
             {
-                File file1 = this.saveHandler.getMapFileFromName(data.mapName);
+                net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 = this.saveHandler.getMapFileFromName(data.mapName);
 
                 if (file1 != null)
                 {
                     NBTTagCompound nbttagcompound = new NBTTagCompound();
                     nbttagcompound.setTag("data", data.func_189551_b(new NBTTagCompound()));
-                    FileOutputStream fileoutputstream = new FileOutputStream(file1);
+                    java.io.OutputStream fileoutputstream = file1.getOutputStream();
                     CompressedStreamTools.writeCompressed(nbttagcompound, fileoutputstream);
                     fileoutputstream.close();
                 }
@@ -156,11 +153,11 @@ public class MapStorage
                 return;
             }
 
-            File file1 = this.saveHandler.getMapFileFromName("idcounts");
+            net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 = this.saveHandler.getMapFileFromName("idcounts");
 
             if (file1 != null && file1.exists())
             {
-                DataInputStream datainputstream = new DataInputStream(new FileInputStream(file1));
+                DataInputStream datainputstream = new DataInputStream(file1.getInputStream());
                 NBTTagCompound nbttagcompound = CompressedStreamTools.read(datainputstream);
                 datainputstream.close();
 
@@ -209,7 +206,7 @@ public class MapStorage
         {
             try
             {
-                File file1 = this.saveHandler.getMapFileFromName("idcounts");
+                net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 = this.saveHandler.getMapFileFromName("idcounts");
 
                 if (file1 != null)
                 {
@@ -220,7 +217,7 @@ public class MapStorage
                         nbttagcompound.setShort(s, ((Short)this.idCounts.get(s)).shortValue());
                     }
 
-                    DataOutputStream dataoutputstream = new DataOutputStream(new FileOutputStream(file1));
+                    DataOutputStream dataoutputstream = new DataOutputStream(file1.getOutputStream());
                     CompressedStreamTools.write(nbttagcompound, dataoutputstream);
                     dataoutputstream.close();
                 }

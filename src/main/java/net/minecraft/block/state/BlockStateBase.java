@@ -73,4 +73,15 @@ public abstract class BlockStateBase implements IBlockState
 
         return stringbuilder.toString();
     }
+
+    /* 1.8 accessors used by the Eaglercraft/OptiFine code */
+    public int getBlockId()
+    {
+        return Block.getIdFromBlock(this.getBlock());
+    }
+
+    public int getMetadata()
+    {
+        return this.getBlock().getMetaFromState(this);
+    }
 }

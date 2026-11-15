@@ -109,14 +109,14 @@ public class TouchControls {
 		if(isSneakToggled) {
 			isSneakToggled = false;
 			EnumTouchControl.SNEAK.invalid = true;
-			Minecraft.getMinecraft().touchOverlayRenderer.invalidate();
+			Minecraft.getMinecraft().getTouchOverlayRenderer().invalidate();
 		}
 	}
 
 	public static void handleInput() {
 		if(!touchControls.isEmpty()) {
 			Set<EnumTouchControl> newPressed = EnumSet.noneOf(EnumTouchControl.class);
-			TouchOverlayRenderer renderer = Minecraft.getMinecraft().touchOverlayRenderer;
+			TouchOverlayRenderer renderer = Minecraft.getMinecraft().getTouchOverlayRenderer();
 			for (ObjectCursor<TouchControlInput> input_ : touchControls.values()) {
 				TouchControlInput input = input_.value;
 				TouchAction action = input.control.getAction();

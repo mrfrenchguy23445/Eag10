@@ -26,6 +26,27 @@ public abstract class AbstractClientPlayer extends EntityPlayer
     public float rotateElytraY;
     public float rotateElytraZ;
 
+    /* Eaglercraft additions */
+    public net.lax1dude.eaglercraft.v1_8.EaglercraftUUID clientBrandUUIDCache;
+    public long eaglerHighPolyAnimationTick;
+    private net.lax1dude.eaglercraft.v1_8.profile.SkinModel eaglerSkinModel;
+    public float eaglerHighPolyAnimationFloat1;
+    public float eaglerHighPolyAnimationFloat2;
+    public float eaglerHighPolyAnimationFloat3;
+    public float eaglerHighPolyAnimationFloat4;
+    public float eaglerHighPolyAnimationFloat5;
+
+    /** Eaglercraft: the skin model this player is rendered with. */
+    public net.lax1dude.eaglercraft.v1_8.profile.SkinModel getEaglerSkinModel()
+    {
+        if (this.eaglerSkinModel == null)
+        {
+            this.eaglerSkinModel = net.lax1dude.eaglercraft.v1_8.profile.SkinModel.getModelFromId("default");
+        }
+
+        return this.eaglerSkinModel;
+    }
+
     public AbstractClientPlayer(World worldIn, GameProfile playerProfile)
     {
         super(worldIn, playerProfile);

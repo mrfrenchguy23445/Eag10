@@ -391,7 +391,7 @@ public class EaglerDeferredPipeline {
 	public EaglerDeferredPipeline(Minecraft mc) {
 		this.mc = mc;
 		if(matrixCopyBuffer == null) {
-			matrixCopyBuffer = GLAllocation.createDirectFloatBuffer(16);
+			matrixCopyBuffer = EagRuntime.allocateByteBuffer(16 << 2).asFloatBuffer();
 		}
 		this.lightSourceBucketsWidth = 5;
 		this.lightSourceBucketsHeight = 3;

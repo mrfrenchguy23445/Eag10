@@ -234,6 +234,9 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     public int displayWidth;
     public int displayHeight;
 
+    /** Current GUI scale; kept in sync with the display size. */
+    public ScaledResolution scaledResolution;
+
     /** True if the player is connected to a realms server */
     private boolean connectedToRealms;
     private final Timer timer = new Timer(20.0F);
@@ -343,6 +346,12 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     private final MetadataSerializer metadataSerializer_ = new MetadataSerializer();
     private final List<IResourcePack> defaultResourcePacks = Lists.<IResourcePack>newArrayList();
     private final DefaultResourcePack mcDefaultResourcePack;
+
+    /** 1.8 name kept for the Eaglercraft glue. */
+    public IResourcePack getDefaultResourcePack()
+    {
+        return this.mcDefaultResourcePack;
+    }
     private ResourcePackRepository mcResourcePackRepository;
     private LanguageManager mcLanguageManager;
     private BlockColors blockColors;
@@ -357,6 +366,36 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     private final Queue < FutureTask<? >> scheduledTasks = Queues. < FutureTask<? >> newArrayDeque();
     private final Thread mcThread = Thread.currentThread();
     private ModelManager modelManager;
+
+    /* Eaglercraft additions */
+    public boolean mouseGrabSupported = true;
+    public int bungeeOutdatedMsgTimer;
+    private net.lax1dude.eaglercraft.v1_8.touch_gui.TouchOverlayRenderer touchOverlayRendererInstance;
+
+    public net.lax1dude.eaglercraft.v1_8.touch_gui.TouchOverlayRenderer getTouchOverlayRenderer()
+    {
+        if (this.touchOverlayRendererInstance == null)
+        {
+            this.touchOverlayRendererInstance = new net.lax1dude.eaglercraft.v1_8.touch_gui.TouchOverlayRenderer(this);
+        }
+
+        return this.touchOverlayRendererInstance;
+    }
+
+    public boolean isEnableProfanityFilter()
+    {
+        return this.gameSettings.enableProfanityFilter;
+    }
+
+    public ModelManager getModelManager()
+    {
+        return this.modelManager;
+    }
+
+    public void clearTitles()
+    {
+        this.ingameGUI.clearTitles();
+    }
 
     /**
      * The BlockRenderDispatcher instance that will be used based off gamesettings
@@ -508,6 +547,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         this.setWindowIcon();
         this.setInitialDisplayMode();
         this.createDisplay();
+        this.scaledResolution = new ScaledResolution(this);
         OpenGlHelper.initializeTextures();
         this.framebufferMc = new Framebuffer(this.displayWidth, this.displayHeight, true);
         this.framebufferMc.setFramebufferColor(0.0F, 0.0F, 0.0F, 0.0F);
@@ -1724,6 +1764,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     {
         this.displayWidth = Math.max(1, width);
         this.displayHeight = Math.max(1, height);
+        this.scaledResolution = new ScaledResolution(this);
 
         if (this.currentScreen != null)
         {

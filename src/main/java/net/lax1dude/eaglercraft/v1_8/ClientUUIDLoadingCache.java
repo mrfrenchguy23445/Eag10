@@ -53,19 +53,20 @@ public class ClientUUIDLoadingCache {
 			ret = ((AbstractClientPlayer)player).clientBrandUUIDCache;
 			if(ret == null) {
 				Minecraft mc = Minecraft.getMinecraft();
-				if(mc != null && mc.thePlayer != null && mc.thePlayer.sendQueue.getEaglerMessageProtocol().ver >= 4) {
-					if(StateFlags.eaglerPlayerFlag && player.getGameProfile().getTextures().eaglerPlayer != (byte) 2) {
-						ret = VANILLA_UUID;
-					}else {
+				if(mc != null && mc.thePlayer != null && mc.thePlayer.connection.getEaglerMessageProtocol().ver >= 4) {
+					// The 1.8 skin metadata carried an "eaglerPlayer" flag on the profile textures.
+					// The client now uses the vanilla GameProfile, so that flag is not available
+					// here and the brand UUID always has to be requested from the server.
+					{
 						ret = PENDING_UUID;
-						EaglercraftUUID playerUUID = player.getUniqueID();
+						EaglercraftUUID playerUUID = EaglercraftUUID.fromUUID(player.getUniqueID());
 						if(!waitingUUIDs.containsKey(playerUUID) && !evictedUUIDs.containsKey(playerUUID)) {
 							int reqID = ++requestId & 0x3FFF;
 							WaitingLookup newLookup = new WaitingLookup(reqID, playerUUID, EagRuntime.steadyTimeMillis(),
 									(AbstractClientPlayer) player);
 							waitingIDs.put(reqID, newLookup);
 							waitingUUIDs.put(playerUUID, newLookup);
-							mc.thePlayer.sendQueue.sendEaglerMessage(
+							mc.thePlayer.connection.sendEaglerMessage(
 									new CPacketGetOtherClientUUIDV4EAG(reqID, newLookup.uuid.msb, newLookup.uuid.lsb));
 						}
 					}
@@ -130,7 +131,7 @@ public class ClientUUIDLoadingCache {
 		}else {
 			if (requestId == -1 && StateFlags.LEGACY_EAGLER_PLAYER_FLAG_PRESENT.equals(clientId)) {
 				Minecraft mc = Minecraft.getMinecraft();
-				if (mc != null && (mc.thePlayer == null || mc.thePlayer.sendQueue.getEaglerMessageProtocol().ver < 5)) {
+				if (mc != null && (mc.thePlayer == null || mc.thePlayer.connection.getEaglerMessageProtocol().ver < 5)) {
 					StateFlags.eaglerPlayerFlag = true;
 					StateFlags.eaglerPlayerFlagSupervisor = true;
 					return;

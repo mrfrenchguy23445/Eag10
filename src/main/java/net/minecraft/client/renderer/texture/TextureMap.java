@@ -281,6 +281,18 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         }
     }
 
+    /** 1.8 overload used by the OptiFine code: register a sprite under an explicit name. */
+    public net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite registerSprite(ResourceLocation location, String key)
+    {
+        return this.registerSprite(location);
+    }
+
+    /** 1.8 accessor used by the OptiFine code. */
+    public net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite getSpriteSafe(String name)
+    {
+        return (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite)this.mapRegisteredSprites.get(name);
+    }
+
     public TextureAtlasSprite registerSprite(ResourceLocation location)
     {
         if (location == null)
@@ -314,5 +326,21 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
     public TextureAtlasSprite getMissingSprite()
     {
         return this.missingImage;
+    }
+
+    /** 1.8 atlas location used by the Eaglercraft/OptiFine code. */
+    public static final net.minecraft.util.ResourceLocation locationBlocksTexture = LOCATION_BLOCKS_TEXTURE;
+
+    /** 1.8 accessor used by the Eaglercraft/OptiFine code. */
+    /**
+     * Eaglercraft: toggle PBR sprite generation for the deferred pipeline.
+     */
+    public void setEnablePBREagler(boolean enable)
+    {
+    }
+
+    public int getCountRegisteredSprites()
+    {
+        return this.mapRegisteredSprites.size();
     }
 }

@@ -23,6 +23,7 @@ import java.util.Set;
 
 import net.lax1dude.eaglercraft.v1_8.EaglercraftUUID;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.v1_8.opengl.VertexFormat;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
@@ -37,7 +38,7 @@ public class VoiceTagRenderer {
 	private static final Set<EaglercraftUUID> voiceTagsDrawnThisFrame = new HashSet<>();
 
 	public static void renderVoiceNameTag(Minecraft mc, EntityOtherPlayerMP player, int offset) {
-		EaglercraftUUID uuid = player.getUniqueID();
+		EaglercraftUUID uuid = EaglercraftUUID.fromUUID(player.getUniqueID());
 		boolean mute = VoiceClientController.getVoiceMuted().contains(uuid);
 		if((mute || VoiceClientController.getVoiceSpeaking().contains(uuid)) && voiceTagsDrawnThisFrame.add(uuid)) {
 			GlStateManager.disableLighting();
@@ -54,7 +55,7 @@ public class VoiceTagRenderer {
 
 			Tessellator tessellator = Tessellator.getInstance();
 			WorldRenderer worldrenderer = tessellator.getWorldRenderer();
-			worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
+			worldrenderer.begin(7, VertexFormat.POSITION_COLOR);
 			float a = 0.25F;
 			worldrenderer.pos(-0.02, -0.02, 0.0).color(0.0F, 0.0F, 0.0F, a).endVertex();
 			worldrenderer.pos(-0.02, 1.02, 0.0).color(0.0F, 0.0F, 0.0F, a).endVertex();
@@ -80,7 +81,7 @@ public class VoiceTagRenderer {
 				GlStateManager.color(1.0F, 1.0F, 1.0F, 0.125F);
 			}
 
-			worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
+			worldrenderer.begin(7, VertexFormat.POSITION_TEX);
 			worldrenderer.pos(0, 1.0, 0).tex((double) ((float) (u + 0.2f) * var7), (double) ((float) (v + 32 - 0.2f) * var8)).endVertex();
 			worldrenderer.pos(1.0, 1.0, 0).tex((double) ((float) (u + 32 - 0.2f) * var7), (double) ((float) (v + 32 - 0.2f) * var8)).endVertex();
 			worldrenderer.pos(1.0, 0, 0).tex((double) ((float) (u + 32 - 0.2f) * var7), (double) ((float) (v + 0.2f) * var8)).endVertex();
@@ -97,7 +98,7 @@ public class VoiceTagRenderer {
 				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			}
 
-			worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
+			worldrenderer.begin(7, VertexFormat.POSITION_TEX);
 			worldrenderer.pos(0, 1.0, 0).tex((double) ((float) (u + 0.2f) * var7), (double) ((float) (v + 32 - 0.2f) * var8)).endVertex();
 			worldrenderer.pos(1.0, 1.0, 0).tex((double) ((float) (u + 32 - 0.2f) * var7), (double) ((float) (v + 32 - 0.2f) * var8)).endVertex();
 			worldrenderer.pos(1.0, 0, 0).tex((double) ((float) (u + 32 - 0.2f) * var7), (double) ((float) (v + 0.2f) * var8)).endVertex();

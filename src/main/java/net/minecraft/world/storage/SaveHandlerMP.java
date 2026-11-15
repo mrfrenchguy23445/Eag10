@@ -61,7 +61,7 @@ public class SaveHandlerMP implements ISaveHandler
     /**
      * Gets the file location of the given map
      */
-    public File getMapFileFromName(String mapName)
+    public net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 getMapFileFromName(String mapName)
     {
         return null;
     }
@@ -69,7 +69,7 @@ public class SaveHandlerMP implements ISaveHandler
     /**
      * Gets the File object corresponding to the base directory of this world.
      */
-    public File getWorldDirectory()
+    public net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 getWorldDirectory()
     {
         return null;
     }

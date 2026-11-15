@@ -1648,6 +1648,12 @@ public abstract class EntityLivingBase extends Entity
     }
 
     @Nullable
+    /** 1.8 accessor used by the Eaglercraft/OptiFine code. */
+    public ItemStack getHeldItem()
+    {
+        return this.getHeldItemMainhand();
+    }
+
     public ItemStack getHeldItemMainhand()
     {
         return this.getItemStackFromSlot(EntityEquipmentSlot.MAINHAND);

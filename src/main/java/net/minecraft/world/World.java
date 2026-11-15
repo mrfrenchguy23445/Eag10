@@ -3965,4 +3965,16 @@ public abstract class World implements IBlockAccess
     {
         return this.lootTable;
     }
+
+    /** 1.8 name used by the Eaglercraft code. */
+    public void playSoundAtEntity(Entity entityIn, String soundName, float volume, float pitch)
+    {
+        SoundEvent soundevent = SoundEvent.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(soundName));
+
+        if (soundevent != null)
+        {
+            this.playSound((EntityPlayer)(entityIn instanceof EntityPlayer ? entityIn : null), entityIn.posX, entityIn.posY,
+                    entityIn.posZ, soundevent, SoundCategory.NEUTRAL, volume, pitch);
+        }
+    }
 }

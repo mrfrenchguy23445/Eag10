@@ -78,6 +78,26 @@ public abstract class Biome
     public static final RegistryNamespaced<ResourceLocation, Biome> REGISTRY = new RegistryNamespaced();
     private final String biomeName;
 
+    /* 1.8 helpers used by the OptiFine code */
+    public static final Biome hell = net.minecraft.init.Biomes.HELL;
+
+    public static Biome[] getBiomeGenArray()
+    {
+        java.util.List<Biome> list = new java.util.ArrayList<>();
+
+        for (Biome biome : REGISTRY)
+        {
+            list.add(biome);
+        }
+
+        return list.toArray(new Biome[list.size()]);
+    }
+
+    public String getBiomeName()
+    {
+        return this.biomeName;
+    }
+
     /** The base height of this biome. Default 0.1. */
     private final float baseHeight;
 
@@ -433,11 +453,6 @@ public abstract class Biome
     public final float getRainfall()
     {
         return this.rainfall;
-    }
-
-    public final String getBiomeName()
-    {
-        return this.biomeName;
     }
 
     public final float getHeightVariation()

@@ -74,7 +74,7 @@ public class GuiScreenNotifications extends GuiScreen {
 
 	void updateList() {
 		if(mc.thePlayer == null) return;
-		ServerNotificationManager mgr = mc.thePlayer.sendQueue.getNotifManager();
+		ServerNotificationManager mgr = mc.thePlayer.connection.getNotifManager();
 		int verHash = showPriority | (mgr.getNotifListUpdateCount() << 2);
 		if(verHash != lastUpdate) {
 			lastUpdate = verHash;
@@ -124,7 +124,7 @@ public class GuiScreenNotifications extends GuiScreen {
 			break;
 		case 1:
 			if(mc.thePlayer != null) {
-				ServerNotificationManager mgr = mc.thePlayer.sendQueue.getNotifManager();
+				ServerNotificationManager mgr = mc.thePlayer.connection.getNotifManager();
 				mgr.removeAllNotifFromActiveList(mgr.getNotifLongHistory());
 				clearAllButton.enabled = false;
 			}
@@ -160,7 +160,7 @@ public class GuiScreenNotifications extends GuiScreen {
 
 	public void onGuiClosed() {
 		if(mc.thePlayer != null) {
-			mc.thePlayer.sendQueue.getNotifManager().commitUnreadFlag();
+			mc.thePlayer.connection.getNotifManager().commitUnreadFlag();
 		}
 	}
 }

@@ -65,7 +65,7 @@ public class SingleplayerServerController implements ISaveFormat {
 
 	public static final SingleplayerServerController instance = new SingleplayerServerController();
 	public static final Logger logger = LogManager.getLogger("SingleplayerServerController");
-	public static final List<SaveFormatComparator> saveListCache = new ArrayList<>();
+	public static final List<net.minecraft.world.storage.WorldSummary> saveListCache = new ArrayList<>();
 	public static final Map<String, WorldInfo> saveListMap = new HashMap<>();
 	public static final List<NBTTagCompound> saveListNBT = new ArrayList<>();
 
@@ -528,9 +528,7 @@ public class SingleplayerServerController implements ISaveFormat {
 				}
 
 				long i = 0L;
-				saveListCache.add(new SaveFormatComparator(folderName, s1, worldinfo.getLastTimePlayed(), i,
-						worldinfo.getGameType(), false, worldinfo.isHardcoreModeEnabled(),
-						worldinfo.areCommandsAllowed(), nbt));
+				saveListCache.add(new net.minecraft.world.storage.WorldSummary(worldinfo, folderName, s1, i, false));
 			}
 		}
 	}
@@ -546,7 +544,7 @@ public class SingleplayerServerController implements ISaveFormat {
 	}
 
 	@Override
-	public List<SaveFormatComparator> getSaveList() {
+	public List<net.minecraft.world.storage.WorldSummary> getSaveList() {
 		return saveListCache;
 	}
 
@@ -561,7 +559,6 @@ public class SingleplayerServerController implements ISaveFormat {
 		return saveListMap.get(var1);
 	}
 
-	@Override
 	public boolean func_154335_d(String var1) {
 		return false;
 	}
@@ -573,11 +570,13 @@ public class SingleplayerServerController implements ISaveFormat {
 		return false;
 	}
 
-	@Override
-	public boolean renameWorld(String var1, String var2) {
+	public void renameWorld(String var1, String var2) {
 		sendIPCPacket(new IPCPacket06RenameWorldNBT(var1, var2, false));
 		statusState = IntegratedServerState.WORLD_RENAMING;
-		return true;
+	}
+
+	public net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 getFile(String var1, String var2) {
+		return net.lax1dude.eaglercraft.v1_8.sp.server.WorldsDB.newVFile(EaglerSaveFormat.worldsFolder, var1, var2);
 	}
 
 	public static void duplicateWorld(String var1, String var2) {
@@ -585,7 +584,6 @@ public class SingleplayerServerController implements ISaveFormat {
 		statusState = IntegratedServerState.WORLD_DUPLICATING;
 	}
 
-	@Override
 	public boolean func_154334_a(String var1) {
 		return false;
 	}
@@ -633,6 +631,6 @@ public class SingleplayerServerController implements ISaveFormat {
 
 	public static boolean isClientInEaglerSingleplayerOrLAN() {
 		Minecraft mc = Minecraft.getMinecraft();
-		return mc != null && mc.thePlayer != null && mc.thePlayer.sendQueue.isClientInEaglerSingleplayerOrLAN();
+		return mc != null && mc.thePlayer != null && mc.thePlayer.connection.isClientInEaglerSingleplayerOrLAN();
 	}
 }

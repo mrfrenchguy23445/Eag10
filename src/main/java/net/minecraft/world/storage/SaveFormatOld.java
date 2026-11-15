@@ -3,14 +3,15 @@ package net.minecraft.world.storage;
 import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2;
 import net.minecraft.client.AnvilConverterException;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IProgressUpdate;
 import net.minecraft.util.datafix.DataFixer;
+import net.minecraft.util.datafix.DataFixesManager;
 import net.minecraft.util.datafix.FixTypes;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,21 +21,20 @@ public class SaveFormatOld implements ISaveFormat
     private static final Logger LOGGER = LogManager.getLogger();
 
     /**
-     * Reference to the File object representing the directory for the world saves
+     * Reference to the VFile2 object representing the directory for the world saves
      */
-    protected final File savesDirectory;
+    protected final VFile2 savesDirectory;
     protected final DataFixer dataFixer;
 
-    public SaveFormatOld(File savesDirectoryIn, DataFixer dataFixerIn)
+    public SaveFormatOld(VFile2 savesDirectoryIn, DataFixer dataFixerIn)
     {
         this.dataFixer = dataFixerIn;
-
-        if (!savesDirectoryIn.exists())
-        {
-            savesDirectoryIn.mkdirs();
-        }
-
         this.savesDirectory = savesDirectoryIn;
+    }
+
+    public SaveFormatOld(VFile2 savesDirectoryIn)
+    {
+        this(savesDirectoryIn, DataFixesManager.createFixer());
     }
 
     /**
@@ -72,7 +72,7 @@ public class SaveFormatOld implements ISaveFormat
      */
     public WorldInfo getWorldInfo(String saveName)
     {
-        File file1 = new File(this.savesDirectory, saveName);
+        VFile2 file1 = new VFile2(this.savesDirectory, saveName);
 
         if (!file1.exists())
         {
@@ -80,7 +80,7 @@ public class SaveFormatOld implements ISaveFormat
         }
         else
         {
-            File file2 = new File(file1, "level.dat");
+            VFile2 file2 = new VFile2(file1, "level.dat");
 
             if (file2.exists())
             {
@@ -92,8 +92,35 @@ public class SaveFormatOld implements ISaveFormat
                 }
             }
 
-            file2 = new File(file1, "level.dat_old");
+            file2 = new VFile2(file1, "level.dat_old");
             return file2.exists() ? getWorldData(file2, this.dataFixer) : null;
+        }
+    }
+
+    @Nullable
+    public static WorldInfo getWorldData(VFile2 fileIn, DataFixer dataFixerIn)
+    {
+        try
+        {
+            java.io.InputStream inputstream = fileIn.getInputStream();
+            NBTTagCompound nbttagcompound;
+
+            try
+            {
+                nbttagcompound = CompressedStreamTools.readCompressed(inputstream);
+            }
+            finally
+            {
+                inputstream.close();
+            }
+
+            NBTTagCompound nbttagcompound1 = nbttagcompound.getCompoundTag("Data");
+            return new WorldInfo(dataFixerIn.process(FixTypes.LEVEL, nbttagcompound1));
+        }
+        catch (Exception exception)
+        {
+            LOGGER.error("Exception reading {}", new Object[] {fileIn, exception});
+            return null;
         }
     }
 
@@ -119,20 +146,31 @@ public class SaveFormatOld implements ISaveFormat
      */
     public void renameWorld(String dirName, String newName)
     {
-        File file1 = new File(this.savesDirectory, dirName);
+        VFile2 file1 = new VFile2(this.savesDirectory, dirName);
 
         if (file1.exists())
         {
-            File file2 = new File(file1, "level.dat");
+            VFile2 file2 = new VFile2(file1, "level.dat");
 
             if (file2.exists())
             {
                 try
                 {
-                    NBTTagCompound nbttagcompound = CompressedStreamTools.readCompressed(new FileInputStream(file2));
+                    java.io.InputStream inputstream = file2.getInputStream();
+                    NBTTagCompound nbttagcompound;
+
+                    try
+                    {
+                        nbttagcompound = CompressedStreamTools.readCompressed(inputstream);
+                    }
+                    finally
+                    {
+                        inputstream.close();
+                    }
+
                     NBTTagCompound nbttagcompound1 = nbttagcompound.getCompoundTag("Data");
                     nbttagcompound1.setString("LevelName", newName);
-                    CompressedStreamTools.writeCompressed(nbttagcompound, new FileOutputStream(file2));
+                    CompressedStreamTools.writeCompressed(nbttagcompound, file2.getOutputStream());
                 }
                 catch (Exception exception)
                 {
@@ -144,26 +182,8 @@ public class SaveFormatOld implements ISaveFormat
 
     public boolean isNewLevelIdAcceptable(String saveName)
     {
-        File file1 = new File(this.savesDirectory, saveName);
-
-        if (file1.exists())
-        {
-            return false;
-        }
-        else
-        {
-            try
-            {
-                file1.mkdir();
-                file1.delete();
-                return true;
-            }
-            catch (Throwable throwable)
-            {
-                LOGGER.warn("Couldn\'t make new level", throwable);
-                return false;
-            }
-        }
+        VFile2 file1 = new VFile2(this.savesDirectory, saveName);
+        return !file1.exists();
     }
 
     /**
@@ -171,7 +191,7 @@ public class SaveFormatOld implements ISaveFormat
      */
     public boolean deleteWorldDirectory(String saveName)
     {
-        File file1 = new File(this.savesDirectory, saveName);
+        VFile2 file1 = new VFile2(this.savesDirectory, saveName);
 
         if (!file1.exists())
         {
@@ -185,7 +205,7 @@ public class SaveFormatOld implements ISaveFormat
             {
                 LOGGER.info("Attempt {}...", new Object[] {Integer.valueOf(i)});
 
-                if (deleteFiles(file1.listFiles()))
+                if (deleteFiles(file1.listFiles(true)))
                 {
                     break;
                 }
@@ -212,6 +232,30 @@ public class SaveFormatOld implements ISaveFormat
     /**
      * Deletes a list of files and directories.
      */
+    protected static boolean deleteFiles(List<VFile2> files)
+    {
+        if (files == null)
+        {
+            return true;
+        }
+
+        for (VFile2 file1 : files)
+        {
+            LOGGER.debug("Deleting {}", new Object[] {file1});
+
+            if (!file1.delete())
+            {
+                LOGGER.warn("Couldn't delete file {}", new Object[] {file1});
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Deletes a list of files and directories.
+     */
     protected static boolean deleteFiles(File[] files)
     {
         for (File file1 : files)
@@ -220,13 +264,13 @@ public class SaveFormatOld implements ISaveFormat
 
             if (file1.isDirectory() && !deleteFiles(file1.listFiles()))
             {
-                LOGGER.warn("Couldn\'t delete directory {}", new Object[] {file1});
+                LOGGER.warn("Couldn't delete directory {}", new Object[] {file1});
                 return false;
             }
 
             if (!file1.delete())
             {
-                LOGGER.warn("Couldn\'t delete file {}", new Object[] {file1});
+                LOGGER.warn("Couldn't delete file {}", new Object[] {file1});
                 return false;
             }
         }
@@ -268,12 +312,12 @@ public class SaveFormatOld implements ISaveFormat
      */
     public boolean canLoadWorld(String saveName)
     {
-        File file1 = new File(this.savesDirectory, saveName);
-        return file1.isDirectory();
+        VFile2 file1 = new VFile2(this.savesDirectory, saveName);
+        return file1.exists();
     }
 
-    public File getFile(String p_186352_1_, String p_186352_2_)
+    public VFile2 getFile(String p_186352_1_, String p_186352_2_)
     {
-        return new File(new File(this.savesDirectory, p_186352_1_), p_186352_2_);
+        return new VFile2(new VFile2(this.savesDirectory, p_186352_1_), p_186352_2_);
     }
 }

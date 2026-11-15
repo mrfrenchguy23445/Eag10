@@ -54,6 +54,12 @@ public class Potion
     /**
      * Gets the numeric Id associated with a potion.
      */
+    /** 1.8 accessors used by the OptiFine code. */
+    public int getId()
+    {
+        return getIdFromPotion(this);
+    }
+
     public static int getIdFromPotion(Potion potionIn)
     {
         return REGISTRY.getIDForObject(potionIn);

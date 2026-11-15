@@ -77,6 +77,9 @@ import net.minecraft.world.World;
 public class EntityPlayerSP extends AbstractClientPlayer
 {
     public final NetHandlerPlayClient connection;
+
+    /** 1.8 field name used by the Eaglercraft code. */
+    public final NetHandlerPlayClient sendQueue;
     private final StatisticsManager statWriter;
     private int permissionLevel = 0;
 
@@ -159,6 +162,7 @@ public class EntityPlayerSP extends AbstractClientPlayer
     {
         super(worldIn, netHandler.getGameProfile());
         this.connection = netHandler;
+        this.sendQueue = netHandler;
         this.statWriter = statFile;
         this.mc = mcIn;
         this.dimension = 0;

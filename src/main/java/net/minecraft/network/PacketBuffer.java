@@ -59,6 +59,16 @@ public class PacketBuffer extends ByteBuf
         return this;
     }
 
+    /**
+     * 1.8 overload: read a raw byte array of the given length.
+     */
+    public byte[] readByteArray(int length)
+    {
+        byte[] abyte = new byte[length];
+        this.readBytes(abyte);
+        return abyte;
+    }
+
     public byte[] readByteArray()
     {
         return this.func_189425_b(this.readableBytes());

@@ -56,5 +56,5 @@ public interface ISaveFormat
      */
     boolean canLoadWorld(String saveName);
 
-    File getFile(String p_186352_1_, String p_186352_2_);
+    net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 getFile(String p_186352_1_, String p_186352_2_);
 }

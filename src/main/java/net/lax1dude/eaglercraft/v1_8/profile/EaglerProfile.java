@@ -149,7 +149,7 @@ public class EaglerProfile {
 	}
 
 	public static EaglercraftUUID getPlayerUUID() {
-		return Minecraft.getMinecraft().getSession().getProfile().getId();
+		return EaglercraftUUID.fromUUID(Minecraft.getMinecraft().getSession().getProfile().getId());
 	}
 
 	public static String getName() {

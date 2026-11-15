@@ -4,13 +4,12 @@ import com.google.common.base.Charsets;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.google.common.io.Files;
 import com.google.common.io.Resources;
 import eag.shaded.gson.Gson;
 import eag.shaded.gson.GsonBuilder;
 import eag.shaded.gson.JsonParseException;
-import java.io.File;
 import java.io.IOException;
+import net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2;
 import java.net.URL;
 import javax.annotation.Nullable;
 import net.minecraft.util.ResourceLocation;
@@ -26,9 +25,9 @@ public class LootTableManager
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON_INSTANCE = (new GsonBuilder()).registerTypeAdapter(RandomValueRange.class, new RandomValueRange.Serializer()).registerTypeAdapter(LootPool.class, new LootPool.Serializer()).registerTypeAdapter(LootTable.class, new LootTable.Serializer()).registerTypeHierarchyAdapter(LootEntry.class, new LootEntry.Serializer()).registerTypeHierarchyAdapter(LootFunction.class, new LootFunctionManager.Serializer()).registerTypeHierarchyAdapter(LootCondition.class, new LootConditionManager.Serializer()).registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer()).create();
     private final LoadingCache<ResourceLocation, LootTable> registeredLootTables = CacheBuilder.newBuilder().<ResourceLocation, LootTable>build(new LootTableManager.Loader());
-    private final File baseFolder;
+    private final VFile2 baseFolder;
 
-    public LootTableManager(File folder)
+    public LootTableManager(VFile2 folder)
     {
         this.baseFolder = folder;
         this.reloadLootTables();
@@ -84,37 +83,29 @@ public class LootTableManager
         @Nullable
         private LootTable loadLootTable(ResourceLocation resource)
         {
-            File file1 = new File(new File(LootTableManager.this.baseFolder, resource.getResourceDomain()), resource.getResourcePath() + ".json");
+            VFile2 file1 = new VFile2(new VFile2(LootTableManager.this.baseFolder, resource.getResourceDomain()), resource.getResourcePath() + ".json");
 
             if (file1.exists())
             {
-                if (file1.isFile())
+                String s;
+
+                try
                 {
-                    String s;
-
-                    try
-                    {
-                        s = Files.toString(file1, Charsets.UTF_8);
-                    }
-                    catch (IOException ioexception)
-                    {
-                        LootTableManager.LOGGER.warn("Couldn\'t load loot table {} from {}", new Object[] {resource, file1, ioexception});
-                        return LootTable.EMPTY_LOOT_TABLE;
-                    }
-
-                    try
-                    {
-                        return (LootTable)LootTableManager.GSON_INSTANCE.fromJson(s, LootTable.class);
-                    }
-                    catch (JsonParseException jsonparseexception)
-                    {
-                        LootTableManager.LOGGER.error("Couldn\'t load loot table {} from {}", new Object[] {resource, file1, jsonparseexception});
-                        return LootTable.EMPTY_LOOT_TABLE;
-                    }
+                    s = file1.getAllChars();
                 }
-                else
+                catch (Exception ioexception)
                 {
-                    LootTableManager.LOGGER.warn("Expected to find loot table {} at {} but it was a folder.", new Object[] {resource, file1});
+                    LootTableManager.LOGGER.warn("Couldn\'t load loot table {} from {}", new Object[] {resource, file1, ioexception});
+                    return LootTable.EMPTY_LOOT_TABLE;
+                }
+
+                try
+                {
+                    return (LootTable)LootTableManager.GSON_INSTANCE.fromJson(s, LootTable.class);
+                }
+                catch (JsonParseException jsonparseexception)
+                {
+                    LootTableManager.LOGGER.error("Couldn\'t load loot table {} from {}", new Object[] {resource, file1, jsonparseexception});
                     return LootTable.EMPTY_LOOT_TABLE;
                 }
             }

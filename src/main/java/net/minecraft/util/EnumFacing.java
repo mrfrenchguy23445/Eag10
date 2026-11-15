@@ -486,4 +486,7 @@ public enum EnumFacing implements IStringSerializable
             return Iterators.<EnumFacing>forArray(this.facings());
         }
     }
+
+    /** 1.8 values array used by the Eaglercraft/OptiFine code. */
+    public static final EnumFacing[] _VALUES = values();
 }

@@ -10,6 +10,17 @@ public interface IBakedModel
 {
     List<BakedQuad> getQuads(IBlockState state, EnumFacing side, long rand);
 
+    /* 1.8 accessors used by the Eaglercraft/OptiFine code */
+    default List<BakedQuad> getFaceQuads(EnumFacing side)
+    {
+        return this.getQuads((IBlockState)null, side, 0L);
+    }
+
+    default List<BakedQuad> getGeneralQuads()
+    {
+        return this.getQuads((IBlockState)null, (EnumFacing)null, 0L);
+    }
+
     boolean isAmbientOcclusion();
 
     boolean isGui3d();

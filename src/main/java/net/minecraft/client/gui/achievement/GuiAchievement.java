@@ -16,6 +16,12 @@ public class GuiAchievement extends Gui
     private final Minecraft mc;
     private int width;
     private int height;
+
+    /** Eaglercraft: height of the achievement box, to place server notifications below it. */
+    public int getHeight()
+    {
+        return this.height;
+    }
     private String achievementTitle;
     private String achievementDescription;
     private Achievement theAchievement;

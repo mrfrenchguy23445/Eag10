@@ -20,6 +20,43 @@ public class CPacketLoginStart implements Packet<INetHandlerLoginServer>
         this.profile = profileIn;
     }
 
+    /* Eaglercraft additions: the integrated/LAN login carries the client's skin and
+     * cape data, its handshake protocol data and the client brand UUID. */
+    private byte[] skinPacket;
+    private byte[] capePacket;
+    private byte[] handshakeProtocolData;
+    private net.lax1dude.eaglercraft.v1_8.EaglercraftUUID clientBrandUUID;
+
+    public CPacketLoginStart(GameProfile profileIn, byte[] skinPacketIn, byte[] capePacketIn,
+            byte[] handshakeProtocolDataIn, net.lax1dude.eaglercraft.v1_8.EaglercraftUUID clientBrandUUIDIn)
+    {
+        this.profile = profileIn;
+        this.skinPacket = skinPacketIn;
+        this.capePacket = capePacketIn;
+        this.handshakeProtocolData = handshakeProtocolDataIn;
+        this.clientBrandUUID = clientBrandUUIDIn;
+    }
+
+    public byte[] getSkinPacket()
+    {
+        return this.skinPacket;
+    }
+
+    public byte[] getCapePacket()
+    {
+        return this.capePacket;
+    }
+
+    public byte[] getHandshakeProtocolData()
+    {
+        return this.handshakeProtocolData;
+    }
+
+    public net.lax1dude.eaglercraft.v1_8.EaglercraftUUID getClientBrandUUID()
+    {
+        return this.clientBrandUUID;
+    }
+
     /**
      * Reads the raw packet data from the data stream.
      */

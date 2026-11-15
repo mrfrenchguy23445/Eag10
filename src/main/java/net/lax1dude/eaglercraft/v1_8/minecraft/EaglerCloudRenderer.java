@@ -22,6 +22,7 @@ import java.util.BitSet;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.v1_8.opengl.VertexFormat;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
 import net.lax1dude.eaglercraft.v1_8.opengl.ext.deferred.BetterFrustum;
 import net.lax1dude.eaglercraft.v1_8.vector.Matrix4f;
@@ -243,7 +244,7 @@ public class EaglerCloudRenderer {
 				if(renderListFancy[i] == -1) {
 					renderListFancy[i] = EaglercraftGPU.glGenLists();
 				}
-				worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
+				worldrenderer.begin(7, VertexFormat.POSITION_TEX_COLOR);
 				generateFancyClouds(worldrenderer, i, newState != RENDER_STATE_FANCY_BELOW, newState != RENDER_STATE_FANCY_ABOVE);
 				tessellator.uploadDisplayList(renderListFancy[i]);
 			}
@@ -257,7 +258,7 @@ public class EaglerCloudRenderer {
 					renderListFancy[i] = -1;
 				}
 			}
-			worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
+			worldrenderer.begin(7, VertexFormat.POSITION_TEX);
 			final double d = 4.8828125E-4;
 			worldrenderer.pos(-256.0f, 0.0f, 256.0f).tex(-256.0f * d, 256.0f * d).endVertex();
 			worldrenderer.pos(256.0f, 0.0f, 256.0f).tex(256.0f * d, 256.0f * d).endVertex();

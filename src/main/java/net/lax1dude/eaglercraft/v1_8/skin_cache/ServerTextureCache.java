@@ -88,7 +88,7 @@ public abstract class ServerTextureCache {
 		this.protocolVers = netHandler.getEaglerMessageProtocol().ver;
 		this.netHandler = netHandler;
 		this.textureManager = textureManager;
-		this.self = netHandler.getGameProfile().getId();
+		this.self = EaglercraftUUID.fromUUID(netHandler.getGameProfile().getId());
 	}
 
 	private PlayerTextureEntry loadPlayer(EaglercraftUUID uuid) {

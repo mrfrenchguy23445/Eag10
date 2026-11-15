@@ -27,6 +27,8 @@ import net.lax1dude.eaglercraft.v1_8.socket.protocol.message.InjectedMessageCont
 import net.minecraft.network.EnumConnectionState;
 import net.minecraft.network.INetHandler;
 import net.minecraft.network.Packet;
+import net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol;
+import net.lax1dude.eaglercraft.v1_8.socket.protocol.pkt.GameMessagePacket;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.text.ITextComponent;
 
@@ -78,6 +80,24 @@ public abstract class EaglercraftNetworkManager {
 	public void setInjectedMessageController(InjectedMessageController controller) {
 		injectedController = controller;
 	}
+
+	protected GamePluginMessageProtocol eaglerProtocol = GamePluginMessageProtocol.V3;
+
+	public GamePluginMessageProtocol getEaglerMessageProtocol() {
+		return eaglerProtocol;
+	}
+
+	public void setEaglerMessageProtocol(GamePluginMessageProtocol protocol) {
+		eaglerProtocol = protocol;
+	}
+
+	public void sendEaglerMessage(GameMessagePacket pkt) {
+		if (injectedController != null) {
+			injectedController.sendPacket(pkt);
+		} else {
+			throw new IllegalStateException("Eaglercraft message sent before the message controller was installed!");
+		}
+	}
 	
 	public abstract void connect();
 	
@@ -111,6 +131,11 @@ public abstract class EaglercraftNetworkManager {
 
 	public boolean getIsencrypted() {
 		return false;
+	}
+
+	/** 1.8 name used by vanilla callers. */
+	public boolean isEncrypted() {
+		return getIsencrypted();
 	}
 
 	public void setCompressionTreshold(int compressionTreshold) {

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Properties;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.v1_8.opengl.VertexFormat;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
@@ -385,7 +386,7 @@ public class CustomSkyLayer {
 		WorldRenderer worldrenderer = tess.getWorldRenderer();
 		double d0 = (double) (side % 3) / 3.0D;
 		double d1 = (double) (side / 3) / 2.0D;
-		worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX);
+		worldrenderer.begin(7, VertexFormat.POSITION_TEX);
 		worldrenderer.pos(-100.0D, -100.0D, -100.0D).tex(d0, d1).endVertex();
 		worldrenderer.pos(-100.0D, -100.0D, 100.0D).tex(d0, d1 + 0.5D).endVertex();
 		worldrenderer.pos(100.0D, -100.0D, 100.0D).tex(d0 + 0.3333333333333333D, d1 + 0.5D).endVertex();

@@ -109,6 +109,17 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener
     private static final Logger LOGGER = LogManager.getLogger();
     private String language = "en_US";
 
+    /** 1.8 name used by the Eaglercraft code. */
+    public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound compound)
+    {
+        return this.func_189511_e(compound);
+    }
+
+    /* Eaglercraft additions */
+    public java.util.Set<net.minecraft.util.math.ChunkPos> loadedChunks = new java.util.HashSet<>();
+    public net.lax1dude.eaglercraft.v1_8.sp.server.skins.PlayerTextureData textureData;
+    public net.lax1dude.eaglercraft.v1_8.EaglercraftUUID clientBrandUUID;
+
     /**
      * The NetServerHandler assigned to this player by the ServerConfigurationManager.
      */

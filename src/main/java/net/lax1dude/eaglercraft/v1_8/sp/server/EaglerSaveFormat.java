@@ -25,7 +25,7 @@ import com.google.common.collect.Lists;
 
 import net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2;
 import net.minecraft.world.storage.ISaveHandler;
-import net.minecraft.world.storage.SaveFormatComparator;
+import net.minecraft.world.storage.WorldSummary;
 import net.minecraft.world.storage.SaveFormatOld;
 import net.minecraft.world.storage.WorldInfo;
 
@@ -46,8 +46,8 @@ public class EaglerSaveFormat extends SaveFormatOld {
 		return new EaglerSaveHandler(this.savesDirectory, s);
 	}
 
-	public List<SaveFormatComparator> getSaveList() {
-		ArrayList<SaveFormatComparator> arraylist = Lists.newArrayList();
+	public List<WorldSummary> getSaveList() {
+		ArrayList<WorldSummary> arraylist = Lists.newArrayList();
 		if(worldsList.exists()) {
 			String[] lines = worldsList.getAllLines();
 			for (int i = 0; i < lines.length; ++i) {
@@ -61,9 +61,7 @@ public class EaglerSaveFormat extends SaveFormatOld {
 						s1 = s;
 					}
 
-					arraylist.add(new SaveFormatComparator(s, s1, worldinfo.getLastTimePlayed(), 0l,
-							worldinfo.getGameType(), flag, worldinfo.isHardcoreModeEnabled(),
-							worldinfo.areCommandsAllowed(), null));
+					arraylist.add(new WorldSummary(worldinfo, s, s1, 0L, flag));
 				}
 			}
 		}
@@ -72,7 +70,7 @@ public class EaglerSaveFormat extends SaveFormatOld {
 
 	public void clearPlayers(String worldFolder) {
 		VFile2 file1 = WorldsDB.newVFile(this.savesDirectory, worldFolder, "player");
-		deleteFiles(file1.listFiles(true), null);
+		deleteFiles(file1.listFiles(true));
 	}
 
 	protected int getSaveVersion() {
@@ -111,6 +109,7 @@ public class EaglerSaveFormat extends SaveFormatOld {
 			worldsTxt[worldsTxt.length - 1] = newFolderName;
 		}
 		worldsList.setAllChars(String.join("\n", worldsTxt));
-		return renameWorld(newFolderName, displayName);
+		renameWorld(newFolderName, displayName);
+		return true;
 	}
 }

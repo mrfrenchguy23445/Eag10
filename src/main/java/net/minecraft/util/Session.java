@@ -9,9 +9,9 @@ import javax.annotation.Nullable;
 
 public class Session
 {
-    private final String username;
-    private final String playerID;
-    private final String token;
+    private String username;
+    private String playerID;
+    private String token;
     private final Session.Type sessionType;
 
     public Session(String usernameIn, String playerIDIn, String tokenIn, String sessionTypeIn)
@@ -20,6 +20,21 @@ public class Session
         this.playerID = playerIDIn;
         this.token = tokenIn;
         this.sessionType = Session.Type.setSessionType(sessionTypeIn);
+    }
+
+    /** Eaglercraft: drop the current identity, e.g. after logging out. */
+    public void reset()
+    {
+        this.username = "Player";
+        this.playerID = "";
+        this.token = "";
+    }
+
+    /** Eaglercraft: apply the identity the server assigned during the handshake. */
+    public void update(String usernameIn, net.lax1dude.eaglercraft.v1_8.EaglercraftUUID uuidIn)
+    {
+        this.username = usernameIn;
+        this.playerID = uuidIn.toString();
     }
 
     public String getSessionID()

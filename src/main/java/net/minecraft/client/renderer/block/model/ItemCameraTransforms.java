@@ -138,7 +138,7 @@ public class ItemCameraTransforms
         return this.getTransform(type) != ItemTransformVec3f.DEFAULT;
     }
 
-    static class Deserializer implements JsonDeserializer<ItemCameraTransforms>
+    public static class Deserializer implements JsonDeserializer<ItemCameraTransforms>
     {
         public ItemCameraTransforms deserialize(JsonElement p_deserialize_1_, Type p_deserialize_2_, JsonDeserializationContext p_deserialize_3_) throws JsonParseException
         {
@@ -183,5 +183,9 @@ public class ItemCameraTransforms
         GUI,
         GROUND,
         FIXED;
+
+        /** 1.8 names used by the Eaglercraft/OptiFine code. */
+        public static final TransformType THIRD_PERSON = THIRD_PERSON_RIGHT_HAND;
+        public static final TransformType FIRST_PERSON = FIRST_PERSON_RIGHT_HAND;
     }
 }

@@ -59,7 +59,7 @@ public class WorldRenderer {
 	public RenderEnv renderEnv = null;
 
 	public WorldRenderer(int bufferSizeIn) {
-		this.byteBuffer = GLAllocation.createDirectByteBuffer(bufferSizeIn << 2);
+		this.byteBuffer = EagRuntime.allocateByteBuffer(bufferSizeIn << 2);
 		this.intBuffer = this.byteBuffer.asIntBuffer();
 		this.floatBuffer = this.byteBuffer.asFloatBuffer();
 	}
@@ -82,7 +82,7 @@ public class WorldRenderer {
 			int k = (((pos + parInt1 + (parInt1 >> 1)) >> 16) + 1) << 16;
 			logger.warn("Needed to grow BufferBuilder buffer: Old size " + (i << 2) +
 					" bytes, new size " + (k << 2) + " bytes.");
-			ByteBuffer bytebuffer = GLAllocation.createDirectByteBuffer(k << 2);
+			ByteBuffer bytebuffer = EagRuntime.allocateByteBuffer(k << 2);
 			this.byteBuffer.position(0);
 			bytebuffer.put(this.byteBuffer);
 			bytebuffer.rewind();

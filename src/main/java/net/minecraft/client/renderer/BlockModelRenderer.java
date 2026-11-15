@@ -368,7 +368,7 @@ public class BlockModelRenderer
         }
     }
 
-    class AmbientOcclusionFace
+    public class AmbientOcclusionFace
     {
         private final float[] vertexColorMultiplier = new float[4];
         private final int[] vertexBrightness = new int[4];
