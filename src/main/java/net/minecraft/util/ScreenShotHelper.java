@@ -1,12 +1,12 @@
 package net.minecraft.util;
 
-import java.awt.image.BufferedImage;
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import java.io.File;
 import java.nio.IntBuffer;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import javax.imageio.ImageIO;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.texture.TextureUtil;
@@ -15,8 +15,8 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.event.ClickEvent;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import org.lwjgl.BufferUtils;
 
 public class ScreenShotHelper
@@ -33,50 +33,21 @@ public class ScreenShotHelper
     private static int[] pixelValues;
 
     /**
-     * Saves a screenshot in the game directory with a time-stamped filename.
-     * Returns an ITextComponent indicating the success/failure of the saving.
+     * Eaglercraft: the browser has no writable screenshots folder, so the player is told
+     * that saving is unsupported and the framebuffer can still be captured as ImageData.
      */
     public static ITextComponent saveScreenshot(File gameDirectory, int width, int height, Framebuffer buffer)
     {
         return saveScreenshot(gameDirectory, (String)null, width, height, buffer);
     }
 
-    /**
-     * Saves a screenshot in the game directory with the given file name (or null to generate a time-stamped name).
-     * Returns an ITextComponent indicating the success/failure of the saving.
-     */
     public static ITextComponent saveScreenshot(File gameDirectory, String screenshotName, int width, int height, Framebuffer buffer)
     {
-        try
-        {
-            File file1 = new File(gameDirectory, "screenshots");
-            file1.mkdir();
-            BufferedImage bufferedimage = createScreenshot(width, height, buffer);
-            File file2;
-
-            if (screenshotName == null)
-            {
-                file2 = getTimestampedPNGFileForDirectory(file1);
-            }
-            else
-            {
-                file2 = new File(file1, screenshotName);
-            }
-
-            ImageIO.write(bufferedimage, "png", (File)file2);
-            ITextComponent itextcomponent = new TextComponentString(file2.getName());
-            itextcomponent.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath()));
-            itextcomponent.getStyle().setUnderlined(Boolean.valueOf(true));
-            return new TextComponentTranslation("screenshot.success", new Object[] {itextcomponent});
-        }
-        catch (Exception exception)
-        {
-            LOGGER.warn((String)"Couldn\'t save screenshot", (Throwable)exception);
-            return new TextComponentTranslation("screenshot.failure", new Object[] {exception.getMessage()});
-        }
+        LOGGER.warn("Screenshots are not supported in the browser");
+        return new TextComponentTranslation("screenshot.failure", new Object[] {"not supported in the browser"});
     }
 
-    public static BufferedImage createScreenshot(int width, int height, Framebuffer framebufferIn)
+    public static ImageData createScreenshot(int width, int height, Framebuffer framebufferIn)
     {
         if (OpenGlHelper.isFramebufferEnabled())
         {
@@ -108,28 +79,28 @@ public class ScreenShotHelper
 
         pixelBuffer.get(pixelValues);
         TextureUtil.processPixelValues(pixelValues, width, height);
-        BufferedImage bufferedimage;
+        ImageData imagedata;
 
         if (OpenGlHelper.isFramebufferEnabled())
         {
-            bufferedimage = new BufferedImage(framebufferIn.framebufferWidth, framebufferIn.framebufferHeight, 1);
+            imagedata = new ImageData(framebufferIn.framebufferWidth, framebufferIn.framebufferHeight, true);
             int j = framebufferIn.framebufferTextureHeight - framebufferIn.framebufferHeight;
 
             for (int k = j; k < framebufferIn.framebufferTextureHeight; ++k)
             {
                 for (int l = 0; l < framebufferIn.framebufferWidth; ++l)
                 {
-                    bufferedimage.setRGB(l, k - j, pixelValues[k * framebufferIn.framebufferTextureWidth + l]);
+                    imagedata.pixels[(k - j) * imagedata.width + l] = pixelValues[k * framebufferIn.framebufferTextureWidth + l];
                 }
             }
         }
         else
         {
-            bufferedimage = new BufferedImage(width, height, 1);
-            bufferedimage.setRGB(0, 0, width, height, pixelValues, 0, width);
+            imagedata = new ImageData(width, height, true);
+            System.arraycopy(pixelValues, 0, imagedata.pixels, 0, imagedata.pixels.length);
         }
 
-        return bufferedimage;
+        return imagedata;
     }
 
     /**

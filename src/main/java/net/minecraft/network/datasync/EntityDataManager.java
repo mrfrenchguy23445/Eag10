@@ -24,7 +24,7 @@ public class EntityDataManager
     /** The entity that this data manager is for. */
     private final Entity entity;
     private final Map < Integer, EntityDataManager.DataEntry<? >> entries = Maps. < Integer, EntityDataManager.DataEntry<? >> newHashMap();
-    private final ReadWriteLock lock = new ReentrantReadWriteLock();
+    private final net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock.ReadWriteLock lock = net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock.ReadWriteLock.INSTANCE;
     private boolean empty = true;
     private boolean dirty;
 

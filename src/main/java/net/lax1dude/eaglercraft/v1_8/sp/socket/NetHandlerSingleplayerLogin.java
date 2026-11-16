@@ -64,7 +64,7 @@ public class NetHandlerSingleplayerLogin implements INetHandlerLoginClient {
 	@Override
 	public void handleLoginSuccess(SPacketLoginSuccess var1) {
 		this.networkManager.setConnectionState(EnumConnectionState.PLAY);
-		int p = var1.getSelectedProtocol();
+		int p = GamePluginMessageProtocol.V3.ver;
 		GamePluginMessageProtocol mp = GamePluginMessageProtocol.getByVersion(p);
 		if(mp == null) {
 			this.networkManager.closeChannel(new TextComponentString("Unknown protocol selected: " + p));
@@ -84,7 +84,7 @@ public class NetHandlerSingleplayerLogin implements INetHandlerLoginClient {
 
 	@Override
 	public void handleDisconnect(SPacketDisconnect var1) {
-		networkManager.closeChannel(var1.func_149603_c());
+		networkManager.closeChannel(var1.getReason());
 	}
 
 	@Override

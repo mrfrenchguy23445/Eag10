@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
-import java.awt.image.BufferedImage;
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import java.io.Closeable;
 import java.io.IOException;
 import net.minecraft.client.resources.IResource;
@@ -8,8 +9,8 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class SimpleTexture extends AbstractTexture
 {
@@ -29,7 +30,7 @@ public class SimpleTexture extends AbstractTexture
         try
         {
             iresource = resourceManager.getResource(this.textureLocation);
-            BufferedImage bufferedimage = TextureUtil.readBufferedImage(iresource.getInputStream());
+            ImageData bufferedimage = TextureUtil.readImageData(iresource.getInputStream());
             boolean flag = false;
             boolean flag1 = false;
 

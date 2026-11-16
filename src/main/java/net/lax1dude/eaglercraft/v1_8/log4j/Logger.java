@@ -173,6 +173,94 @@ public class Logger {
 		}
 	}
 
+	public void trace(Marker marker, String msg) {
+		log(Level.TRACE, msg);
+	}
+
+	public void debug(Marker marker, String msg) {
+		log(Level.DEBUG, msg);
+	}
+
+	public void debug(Marker marker, String msg, Object... args) {
+		log(Level.DEBUG, msg, args);
+	}
+
+	public void debug(Marker marker, String msg, Throwable t) {
+		log(Level.DEBUG, msg, t);
+	}
+
+	public void info(Marker marker, String msg) {
+		log(Level.INFO, msg);
+	}
+
+	public void info(Marker marker, String msg, Object... args) {
+		log(Level.INFO, msg, args);
+	}
+
+	public void info(Marker marker, String msg, Throwable t) {
+		log(Level.INFO, msg, t);
+	}
+
+	public void warn(Marker marker, String msg) {
+		log(Level.WARN, msg);
+	}
+
+	public void warn(Marker marker, String msg, Object... args) {
+		log(Level.WARN, msg, args);
+	}
+
+	public void warn(Marker marker, String msg, Throwable t) {
+		log(Level.WARN, msg, t);
+	}
+
+	public void error(Marker marker, String msg) {
+		log(Level.ERROR, msg);
+	}
+
+	public void error(Marker marker, String msg, Object... args) {
+		log(Level.ERROR, msg, args);
+	}
+
+	public void error(Marker marker, String msg, Throwable t) {
+		log(Level.ERROR, msg, t);
+	}
+
+	public void log(Marker marker, Level level, String msg, Object... args) {
+		log(level, msg, args);
+	}
+
+	public void log(Marker marker, Level level, String msg, Throwable t) {
+		log(level, msg, t);
+	}
+
+	public void trace(Object msg) {
+		log(Level.TRACE, msg);
+	}
+
+	public void debug(Object msg) {
+		log(Level.DEBUG, msg);
+	}
+
+	public void info(Object msg) {
+		log(Level.INFO, msg);
+	}
+
+	public void warn(Object msg) {
+		log(Level.WARN, msg);
+	}
+
+	public void error(Object msg) {
+		log(Level.ERROR, msg);
+	}
+
+	public void fatal(Object msg) {
+		log(Level.ERROR, msg);
+	}
+
+	public void log(Level level, Object msg) {
+		log(level, String.valueOf(msg));
+	}
+
 	public boolean isDebugEnabled() {
 		return LogManager.logLevel.levelInt <= Level.DEBUG.levelInt;
 	}

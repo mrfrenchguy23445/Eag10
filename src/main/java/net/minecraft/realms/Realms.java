@@ -6,7 +6,6 @@ import com.mojang.util.UUIDTypeAdapter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.net.Proxy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.settings.GameSettings;
@@ -20,11 +19,6 @@ public class Realms
     public static boolean isTouchScreen()
     {
         return Minecraft.getMinecraft().gameSettings.touchscreen;
-    }
-
-    public static Proxy getProxy()
-    {
-        return Minecraft.getMinecraft().getProxy();
     }
 
     public static String sessionId()

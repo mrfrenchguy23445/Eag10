@@ -1,5 +1,7 @@
 package net.optifine;
 
+import net.minecraft.client.resources.IResourcePack;
+
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -107,7 +109,7 @@ public class SmartLeaves {
 		} else {
 			ResourceLocation resourcelocation = new ResourceLocation("blockstates/" + type + "_leaves.json");
 
-			DefaultResourcePack res = Minecraft.getMinecraft().getDefaultResourcePack();
+			IResourcePack res = Minecraft.getMinecraft().getDefaultResourcePack();
 			if (Config.getDefiningResourcePack(resourcelocation) != res) {
 				return null;
 			} else {

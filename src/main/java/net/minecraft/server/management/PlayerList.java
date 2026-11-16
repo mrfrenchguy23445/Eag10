@@ -60,8 +60,8 @@ import net.minecraft.world.chunk.storage.AnvilChunkLoader;
 import net.minecraft.world.demo.DemoWorldManager;
 import net.minecraft.world.storage.IPlayerFileData;
 import net.minecraft.world.storage.WorldInfo;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public abstract class PlayerList
 {
@@ -120,7 +120,7 @@ public abstract class PlayerList
         this.maxPlayers = 8;
     }
 
-    public void initializeConnectionToPlayer(NetworkManager netManager, EntityPlayerMP playerIn)
+    public void initializeConnectionToPlayer(net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager netManager, EntityPlayerMP playerIn)
     {
         GameProfile gameprofile = playerIn.getGameProfile();
         PlayerProfileCache playerprofilecache = this.mcServer.getPlayerProfileCache();
@@ -1158,7 +1158,7 @@ public abstract class PlayerList
         {
             WorldInfo worldinfo = worldserver.getWorldInfo();
             worldinfo.setGameType(gametype);
-            worldinfo.setCommandsAllowed(allowCommands);
+            worldinfo.setAllowCommands(allowCommands);
         }
     }
 

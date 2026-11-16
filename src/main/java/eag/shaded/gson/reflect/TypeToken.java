@@ -79,12 +79,8 @@ public class TypeToken<T> {
    * canonical form}.
    */
   static Type getSuperclassTypeParameter(Class<?> subclass) {
-    Type superclass = subclass.getGenericSuperclass();
-    if (superclass instanceof Class) {
-      throw new RuntimeException("Missing type parameter.");
-    }
-    ParameterizedType parameterized = (ParameterizedType) superclass;
-    return $Gson$Types.canonicalize(parameterized.getActualTypeArguments()[0]);
+    // Eaglercraft: java.lang.reflect generic type information is unavailable in the browser
+    throw new RuntimeException("Missing type parameter.");
   }
 
   /**

@@ -10,9 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.Util;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.Sys;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -28,8 +27,6 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLContext;
-import oshi.SystemInfo;
-import oshi.hardware.CentralProcessor;
 
 public class OpenGlHelper
 {
@@ -302,15 +299,7 @@ public class OpenGlHelper
             }
         }
 
-        try
-        {
-            CentralProcessor aprocessor = (new SystemInfo()).getHardware().getProcessor();
-            cpu = String.format("%dx %s", new Object[] {Integer.valueOf(aprocessor.getLogicalProcessorCount()), aprocessor}).replaceAll("\\s+", " ");
-        }
-        catch (Throwable var3)
-        {
-            ;
-        }
+        cpu = "EaglercraftX";
     }
 
     public static boolean areShadersSupported()
@@ -963,56 +952,10 @@ public class OpenGlHelper
 
     public static void openFile(File fileIn)
     {
-        String s = fileIn.getAbsolutePath();
-
-        if (Util.getOSType() == Util.EnumOS.OSX)
-        {
-            try
-            {
-                LOGGER.info(s);
-                Runtime.getRuntime().exec(new String[] {"/usr/bin/open", s});
-                return;
-            }
-            catch (IOException ioexception1)
-            {
-                LOGGER.error((String)"Couldn\'t open file", (Throwable)ioexception1);
-            }
-        }
-        else if (Util.getOSType() == Util.EnumOS.WINDOWS)
-        {
-            String s1 = String.format("cmd.exe /C start \"Open file\" \"%s\"", new Object[] {s});
-
-            try
-            {
-                Runtime.getRuntime().exec(s1);
-                return;
-            }
-            catch (IOException ioexception)
-            {
-                LOGGER.error((String)"Couldn\'t open file", (Throwable)ioexception);
-            }
-        }
-
-        boolean flag = false;
-
-        try
-        {
-            Class<?> oclass = Class.forName("java.awt.Desktop");
-            Object object = oclass.getMethod("getDesktop", new Class[0]).invoke((Object)null, new Object[0]);
-            oclass.getMethod("browse", new Class[] {URI.class}).invoke(object, new Object[] {fileIn.toURI()});
-        }
-        catch (Throwable throwable)
-        {
-            LOGGER.error("Couldn\'t open link", throwable);
-            flag = true;
-        }
-
-        if (flag)
-        {
-            LOGGER.info("Opening via system class!");
-            Sys.openURL("file://" + s);
-        }
+        // Eaglercraft: files are opened through the browser
+        net.lax1dude.eaglercraft.v1_8.EagRuntime.openLink(fileIn.toURI().toString());
     }
+
 
     static enum FboMode
     {

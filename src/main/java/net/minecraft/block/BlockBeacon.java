@@ -116,7 +116,8 @@ public class BlockBeacon extends BlockContainer
 
     public static void updateColorAsync(final World worldIn, final BlockPos glassPos)
     {
-        HttpUtil.DOWNLOADER_EXECUTOR.submit(new Runnable()
+        // Eaglercraft: no thread pool, run inline
+        new Runnable()
         {
             public void run()
             {
@@ -151,6 +152,6 @@ public class BlockBeacon extends BlockContainer
                     }
                 }
             }
-        });
+        }.run();
     }
 }

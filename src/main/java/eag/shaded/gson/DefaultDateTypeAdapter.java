@@ -17,7 +17,6 @@
 package eag.shaded.gson;
 
 import java.lang.reflect.Type;
-import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -82,10 +81,6 @@ final class DefaultDateTypeAdapter implements JsonSerializer<Date>, JsonDeserial
     Date date = deserializeToDate(json);
     if (typeOfT == Date.class) {
       return date;
-    } else if (typeOfT == Timestamp.class) {
-      return new Timestamp(date.getTime());
-    } else if (typeOfT == java.sql.Date.class) {
-      return new java.sql.Date(date.getTime());
     } else {
       throw new IllegalArgumentException(getClass() + " cannot deserialize to " + typeOfT);
     }

@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class ServerList
 {
@@ -70,6 +70,24 @@ public class ServerList
      * Runs getNBTCompound on each ServerData instance, puts everything into a "servers" NBT list and writes it to
      * servers.dat.
      */
+    /** 1.8 helper used by the Eaglercraft profile exporter. */
+    public byte[] writeServerList()
+    {
+        return ServerList.getServerList() == this ? readStorage("s") : null;
+    }
+
+    /** 1.8 helper used by the Eaglercraft profile importer. */
+    public void loadServerList(byte[] data)
+    {
+        net.lax1dude.eaglercraft.v1_8.EagRuntime.setStorage("s", data);
+        this.loadServerList();
+    }
+
+    private static byte[] readStorage(String name)
+    {
+        return net.lax1dude.eaglercraft.v1_8.EagRuntime.getStorage(name);
+    }
+
     public void saveServerList()
     {
         try

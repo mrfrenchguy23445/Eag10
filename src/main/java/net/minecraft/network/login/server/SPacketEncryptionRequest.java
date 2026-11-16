@@ -1,7 +1,8 @@
 package net.minecraft.network.login.server;
 
+import net.minecraft.util.EaglerCrypto;
+
 import java.io.IOException;
-import java.security.PublicKey;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.login.INetHandlerLoginClient;
@@ -10,14 +11,14 @@ import net.minecraft.util.CryptManager;
 public class SPacketEncryptionRequest implements Packet<INetHandlerLoginClient>
 {
     private String hashedServerId;
-    private PublicKey publicKey;
+    private EaglerCrypto.PublicKey publicKey;
     private byte[] verifyToken;
 
     public SPacketEncryptionRequest()
     {
     }
 
-    public SPacketEncryptionRequest(String serverIdIn, PublicKey publicKeyIn, byte[] verifyTokenIn)
+    public SPacketEncryptionRequest(String serverIdIn, EaglerCrypto.PublicKey publicKeyIn, byte[] verifyTokenIn)
     {
         this.hashedServerId = serverIdIn;
         this.publicKey = publicKeyIn;
@@ -57,7 +58,7 @@ public class SPacketEncryptionRequest implements Packet<INetHandlerLoginClient>
         return this.hashedServerId;
     }
 
-    public PublicKey getPublicKey()
+    public EaglerCrypto.PublicKey getPublicKey()
     {
         return this.publicKey;
     }

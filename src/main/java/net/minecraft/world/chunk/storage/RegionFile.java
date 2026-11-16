@@ -29,6 +29,76 @@ public class RegionFile
     private int sizeDelta;
     private long lastModified;
 
+    /** Eaglercraft: build a region file from an in-memory buffer (world conversion). */
+    public RegionFile(net.lax1dude.eaglercraft.v1_8.sp.server.export.RandomAccessMemoryFile memoryFileIn)
+    {
+        this(createTempFile(memoryFileIn));
+    }
+
+    private static File createTempFile(net.lax1dude.eaglercraft.v1_8.sp.server.export.RandomAccessMemoryFile memoryFileIn)
+    {
+        try
+        {
+            File file1 = File.createTempFile("eagler-region", ".mca");
+            file1.deleteOnExit();
+
+            try (java.io.FileOutputStream fileoutputstream = new java.io.FileOutputStream(file1))
+            {
+                byte[] abyte = memoryFileIn.getByteArray();
+                fileoutputstream.write(abyte, 0, abyte.length);
+            }
+
+            return file1;
+        }
+        catch (java.io.IOException ioexception)
+        {
+            throw new RuntimeException(ioexception);
+        }
+    }
+
+    /** Eaglercraft: read the whole region file back into memory. */
+    public net.lax1dude.eaglercraft.v1_8.sp.server.export.RandomAccessMemoryFile getFile()
+    {
+        try
+        {
+            if (this.dataFile != null)
+            {
+                this.dataFile.close();
+                this.dataFile = null;
+            }
+
+            byte[] abyte = new byte[(int)this.fileName.length()];
+            java.io.FileInputStream fileinputstream = new java.io.FileInputStream(this.fileName);
+
+            try
+            {
+                int i = 0;
+
+                while (i < abyte.length)
+                {
+                    int j = fileinputstream.read(abyte, i, abyte.length - i);
+
+                    if (j < 0)
+                    {
+                        break;
+                    }
+
+                    i += j;
+                }
+            }
+            finally
+            {
+                fileinputstream.close();
+            }
+
+            return new net.lax1dude.eaglercraft.v1_8.sp.server.export.RandomAccessMemoryFile(abyte, abyte.length);
+        }
+        catch (java.io.IOException ioexception)
+        {
+            return new net.lax1dude.eaglercraft.v1_8.sp.server.export.RandomAccessMemoryFile(new byte[0], 0);
+        }
+    }
+
     public RegionFile(File fileNameIn)
     {
         this.fileName = fileNameIn;

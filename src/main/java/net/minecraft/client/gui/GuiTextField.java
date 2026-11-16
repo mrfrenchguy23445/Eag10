@@ -87,6 +87,11 @@ public class GuiTextField extends Gui
     /**
      * Sets the text of the textbox, and moves the cursor to the end.
      */
+    public void updateText(String textIn)
+    {
+        this.setText(textIn);
+    }
+
     public void setText(String textIn)
     {
         if (this.validator.apply(textIn))

@@ -2,7 +2,7 @@ package net.minecraft.tileentity;
 
 import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
+import net.minecraft.client.network.ISessionService;
 import com.mojang.authlib.properties.Property;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -25,14 +25,14 @@ public class TileEntitySkull extends TileEntity implements ITickable
     private int dragonAnimatedTicks;
     private boolean dragonAnimated;
     private static PlayerProfileCache profileCache;
-    private static MinecraftSessionService sessionService;
+    private static ISessionService sessionService;
 
     public static void setProfileCache(PlayerProfileCache profileCacheIn)
     {
         profileCache = profileCacheIn;
     }
 
-    public static void setSessionService(MinecraftSessionService sessionServiceIn)
+    public static void setSessionService(ISessionService sessionServiceIn)
     {
         sessionService = sessionServiceIn;
     }

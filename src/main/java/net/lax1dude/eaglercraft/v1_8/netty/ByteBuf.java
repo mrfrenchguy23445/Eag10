@@ -1792,8 +1792,12 @@ public abstract class ByteBuf implements Comparable<ByteBuf> {
 		int i = index;
 		int j = index + length;
 		while (i < j) {
-			if (!processor.process(getByte(i))) {
-				return i;
+			try {
+				if (!processor.process(getByte(i))) {
+					return i;
+				}
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
 			}
 			++i;
 		}
@@ -1807,8 +1811,12 @@ public abstract class ByteBuf implements Comparable<ByteBuf> {
 	public int forEachByteDesc(int index, int length, io.netty.buffer.ByteBufProcessor processor) {
 		int i = index + length - 1;
 		while (i >= index) {
-			if (!processor.process(getByte(i))) {
-				return i;
+			try {
+				if (!processor.process(getByte(i))) {
+					return i;
+				}
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
 			}
 			--i;
 		}

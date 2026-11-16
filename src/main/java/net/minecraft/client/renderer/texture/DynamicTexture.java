@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 import net.minecraft.client.resources.IResourceManager;
 
 public class DynamicTexture extends AbstractTexture
@@ -14,10 +14,10 @@ public class DynamicTexture extends AbstractTexture
     /** height of this icon in pixels */
     private final int height;
 
-    public DynamicTexture(BufferedImage bufferedImage)
+    public DynamicTexture(ImageData imageData)
     {
-        this(bufferedImage.getWidth(), bufferedImage.getHeight());
-        bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.dynamicTextureData, 0, bufferedImage.getWidth());
+        this(imageData.width, imageData.height);
+        System.arraycopy(imageData.pixels, 0, this.dynamicTextureData, 0, this.dynamicTextureData.length);
         this.updateDynamicTexture();
     }
 

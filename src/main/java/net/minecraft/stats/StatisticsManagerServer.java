@@ -20,8 +20,8 @@ import net.minecraft.util.IJsonSerializable;
 import net.minecraft.util.TupleIntJsonSerializable;
 import net.minecraft.util.text.TextComponentTranslation;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class StatisticsManagerServer extends StatisticsManager
 {
@@ -47,13 +47,13 @@ public class StatisticsManagerServer extends StatisticsManager
                 this.statsData.clear();
                 this.statsData.putAll(this.parseJson(this.statsFile.getAllChars()));
             }
-            catch (IOException ioexception)
-            {
-                LOGGER.error("Couldn\'t read statistics file {}", new Object[] {this.statsFile, ioexception});
-            }
             catch (JsonParseException jsonparseexception)
             {
                 LOGGER.error("Couldn\'t parse statistics file {}", new Object[] {this.statsFile, jsonparseexception});
+            }
+            catch (Exception ioexception)
+            {
+                LOGGER.error("Couldn\'t read statistics file {}", new Object[] {this.statsFile, ioexception});
             }
         }
     }
@@ -64,7 +64,7 @@ public class StatisticsManagerServer extends StatisticsManager
         {
             this.statsFile.setAllChars(dumpJson(this.statsData));
         }
-        catch (IOException ioexception)
+        catch (Exception ioexception)
         {
             LOGGER.error((String)"Couldn\'t save stats", (Throwable)ioexception);
         }

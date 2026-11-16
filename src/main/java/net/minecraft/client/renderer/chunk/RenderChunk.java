@@ -35,8 +35,8 @@ public class RenderChunk
     private final RenderGlobal renderGlobal;
     public static int renderChunksUpdated;
     public CompiledChunk compiledChunk = CompiledChunk.DUMMY;
-    private final ReentrantLock lockCompileTask = new ReentrantLock();
-    private final ReentrantLock lockCompiledChunk = new ReentrantLock();
+    private final net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock lockCompileTask = net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock.INSTANCE;
+    private final net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock lockCompiledChunk = net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock.INSTANCE;
     private ChunkCompileTaskGenerator compileTask;
     private final Set<TileEntity> setTileEntities = Sets.<TileEntity>newHashSet();
     private final int index;
@@ -246,7 +246,7 @@ public class RenderChunk
         }
     }
 
-    public ReentrantLock getLockCompileTask()
+    public net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock getLockCompileTask()
     {
         return this.lockCompileTask;
     }

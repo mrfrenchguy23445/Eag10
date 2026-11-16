@@ -32,6 +32,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer>
     public RenderPlayer(RenderManager renderManager, net.minecraft.client.model.ModelBase modelBaseIn, float shadowSizeIn)
     {
         super(renderManager, modelBaseIn, shadowSizeIn);
+        this.smallArms = false;
     }
 
     public RenderPlayer(RenderManager renderManager)

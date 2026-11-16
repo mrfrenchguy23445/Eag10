@@ -1,7 +1,8 @@
 package net.minecraft.client.resources;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.google.common.collect.ImmutableSet;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -86,9 +87,9 @@ public class DefaultResourcePack implements IResourcePack
         }
     }
 
-    public BufferedImage getPackImage() throws IOException
+    public ImageData getPackImage() throws IOException
     {
-        return TextureUtil.readBufferedImage(DefaultResourcePack.class.getResourceAsStream("/" + (new ResourceLocation("pack.png")).getResourcePath()));
+        return TextureUtil.readImageData(DefaultResourcePack.class.getResourceAsStream("/" + (new ResourceLocation("pack.png")).getResourcePath()));
     }
 
     public String getPackName()

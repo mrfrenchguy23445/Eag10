@@ -1,5 +1,7 @@
 package net.optifine;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -738,19 +740,19 @@ public class CustomItemProperties {
 					String s = "leather";
 					String s1 = "helmet";
 
-					if (itemarmor.armorType == 0) {
+					if (itemarmor.armorType == net.minecraft.inventory.EntityEquipmentSlot.HEAD) {
 						s1 = "helmet";
 					}
 
-					if (itemarmor.armorType == 1) {
+					if (itemarmor.armorType == net.minecraft.inventory.EntityEquipmentSlot.CHEST) {
 						s1 = "chestplate";
 					}
 
-					if (itemarmor.armorType == 2) {
+					if (itemarmor.armorType == net.minecraft.inventory.EntityEquipmentSlot.LEGS) {
 						s1 = "leggings";
 					}
 
-					if (itemarmor.armorType == 3) {
+					if (itemarmor.armorType == net.minecraft.inventory.EntityEquipmentSlot.FEET) {
 						s1 = "boots";
 					}
 
@@ -799,7 +801,7 @@ public class CustomItemProperties {
 		ModelRotation modelrotation = ModelRotation.X0_Y0;
 		boolean flag = false;
 		String s = modelBlockIn.resolveTextureName("particle");
-		EaglerTextureAtlasSprite textureatlassprite = textureMap.getAtlasSprite((new ResourceLocation(s)).toString());
+		net.minecraft.client.renderer.texture.TextureAtlasSprite textureatlassprite = textureMap.getAtlasSprite((new ResourceLocation(s)).toString());
 		SimpleBakedModel.Builder simplebakedmodel$builder = (new SimpleBakedModel.Builder(modelBlockIn))
 				.setTexture(textureatlassprite);
 
@@ -815,8 +817,9 @@ public class CustomItemProperties {
 				String s1 = modelBlockIn.resolveTextureName(blockpartface.texture);
 				EaglerTextureAtlasSprite textureatlassprite1 = textureMap
 						.getAtlasSprite((new ResourceLocation(s1)).toString());
-				BakedQuad bakedquad = makeBakedQuad(blockpart, blockpartface, textureatlassprite1, enumfacing,
-						modelrotation, flag);
+				BakedQuad bakedquad = makeBakedQuad(blockpart, blockpartface,
+						(net.minecraft.client.renderer.texture.TextureAtlasSprite)textureatlassprite1, enumfacing, modelrotation,
+						flag);
 
 				if (blockpartface.cullFace == null) {
 					simplebakedmodel$builder.addGeneralQuad(bakedquad);
@@ -830,7 +833,7 @@ public class CustomItemProperties {
 	}
 
 	private static BakedQuad makeBakedQuad(BlockPart blockPart, BlockPartFace blockPartFace,
-			EaglerTextureAtlasSprite textureAtlasSprite, EnumFacing enumFacing, ModelRotation modelRotation,
+			TextureAtlasSprite textureAtlasSprite, EnumFacing enumFacing, ModelRotation modelRotation,
 			boolean uvLocked) {
 		FaceBakery facebakery = new FaceBakery();
 		return facebakery.makeBakedQuad(blockPart.positionFrom, blockPart.positionTo, blockPartFace, textureAtlasSprite,
@@ -955,7 +958,7 @@ public class CustomItemProperties {
 		}
 	}
 
-	private static void loadItemModel(ModelBakery modelBakery, String model) {
+	public static void loadItemModel(ModelBakery modelBakery, String model) {
 		ResourceLocation resourcelocation = getModelLocation(model);
 		ModelResourceLocation modelresourcelocation = new ModelResourceLocation(resourcelocation, "inventory");
 		modelBakery.loadItemModel(resourcelocation.toString(), modelresourcelocation, resourcelocation);

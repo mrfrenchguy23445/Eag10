@@ -16,8 +16,8 @@ import net.minecraft.network.handshake.client.C00Handshake;
 import net.minecraft.network.login.client.CPacketLoginStart;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class GuiConnecting extends GuiScreen
 {
@@ -54,6 +54,45 @@ public class GuiConnecting extends GuiScreen
         this.previousGuiScreen = parent;
         mcIn.loadWorld((WorldClient)null);
         this.connect(hostName, port);
+    }
+
+    /** Eaglercraft: retry a failed connection with the relay password supplied. */
+    public GuiConnecting(GuiConnecting retry, String password, boolean allowPlaintext)
+    {
+        this.mc = retry.mc;
+        this.previousGuiScreen = retry.previousGuiScreen;
+        this.mc.loadWorld((WorldClient)null);
+        ServerData serverdata = this.mc.getCurrentServerData();
+
+        if (serverdata != null)
+        {
+            ServerAddress serveraddress = ServerAddress.fromString(serverdata.serverIP);
+            this.connect(serveraddress.getIP(), serveraddress.getPort());
+        }
+        else
+        {
+            this.mc.displayGuiScreen(new GuiDisconnected(this.previousGuiScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {"No server to reconnect to"})));
+        }
+    }
+
+    /** Eaglercraft: connect to a server uri after the relay password screen. */
+    public GuiConnecting(GuiScreen parent, String uri, String password, boolean allowPlaintext)
+    {
+        this(parent, Minecraft.getMinecraft(), uri, password, allowPlaintext);
+    }
+
+    public GuiConnecting(String uri, String password, boolean allowPlaintext)
+    {
+        this(Minecraft.getMinecraft().currentScreen, Minecraft.getMinecraft(), uri, password, allowPlaintext);
+    }
+
+    public GuiConnecting(GuiScreen parent, Minecraft mcIn, String uri, String password, boolean allowPlaintext)
+    {
+        this.mc = mcIn;
+        this.previousGuiScreen = parent;
+        mcIn.loadWorld((WorldClient)null);
+        ServerAddress serveraddress = ServerAddress.fromString(uri);
+        this.connect(serveraddress.getIP(), serveraddress.getPort());
     }
 
     private void connect(final String ip, final int port)
@@ -119,7 +158,14 @@ public class GuiConnecting extends GuiScreen
         {
             if (this.networkManager.isChannelOpen())
             {
-                this.networkManager.processReceivedPackets();
+                try
+                {
+                    this.networkManager.processReceivedPackets();
+                }
+                catch (java.io.IOException ioexception)
+                {
+                    this.networkManager.closeChannel(new net.minecraft.util.text.TextComponentString(ioexception.toString()));
+                }
             }
             else
             {

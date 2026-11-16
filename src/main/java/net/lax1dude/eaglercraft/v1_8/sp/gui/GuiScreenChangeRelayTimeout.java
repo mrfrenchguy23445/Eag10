@@ -72,7 +72,11 @@ public class GuiScreenChangeRelayTimeout extends GuiScreen {
 
 	public void mouseClicked(int mx, int my, int button) {
 		slider.mousePressed(mc, mx, my);
-		super.mouseClicked(mx, my, button);
+		try {
+			super.mouseClicked(mx, my, button);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 	}
 
 	public void mouseReleased(int par1, int par2, int par3) {

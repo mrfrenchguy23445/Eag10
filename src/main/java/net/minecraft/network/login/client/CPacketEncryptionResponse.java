@@ -1,9 +1,8 @@
 package net.minecraft.network.login.client;
 
+import net.minecraft.util.EaglerCrypto;
+
 import java.io.IOException;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import javax.crypto.SecretKey;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.login.INetHandlerLoginServer;
@@ -18,7 +17,7 @@ public class CPacketEncryptionResponse implements Packet<INetHandlerLoginServer>
     {
     }
 
-    public CPacketEncryptionResponse(SecretKey secret, PublicKey key, byte[] verifyToken)
+    public CPacketEncryptionResponse(EaglerCrypto.SecretKey secret, EaglerCrypto.PublicKey key, byte[] verifyToken)
     {
         this.secretKeyEncrypted = CryptManager.encryptData(key, secret.getEncoded());
         this.verifyTokenEncrypted = CryptManager.encryptData(key, verifyToken);
@@ -50,12 +49,12 @@ public class CPacketEncryptionResponse implements Packet<INetHandlerLoginServer>
         handler.processEncryptionResponse(this);
     }
 
-    public SecretKey getSecretKey(PrivateKey key)
+    public EaglerCrypto.SecretKey getSecretKey(EaglerCrypto.PrivateKey key)
     {
         return CryptManager.decryptSharedKey(key, this.secretKeyEncrypted);
     }
 
-    public byte[] getVerifyToken(PrivateKey key)
+    public byte[] getVerifyToken(EaglerCrypto.PrivateKey key)
     {
         return key == null ? this.verifyTokenEncrypted : CryptManager.decryptData(key, this.verifyTokenEncrypted);
     }

@@ -43,8 +43,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.IRegistry;
 import net.minecraft.util.registry.RegistrySimple;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class ModelBakery
 {
@@ -348,7 +348,7 @@ public class ModelBakery
         }
     }
 
-    private void loadItemModel(String p_188634_1_, ResourceLocation p_188634_2_, ResourceLocation p_188634_3_)
+    public void loadItemModel(String p_188634_1_, ResourceLocation p_188634_2_, ResourceLocation p_188634_3_)
     {
         this.itemLocations.put(p_188634_1_, p_188634_2_);
 
@@ -866,6 +866,12 @@ public class ModelBakery
                 textureatlassprite.clearFramesTextureData();
             }
         }
+    }
+
+    /** Eaglercraft/OptiFine: base texture lookup for connected textures. */
+    public String getBaseTextureForBlockPre(int blockId, int metadata)
+    {
+        return null;
     }
 
     private ModelBlock makeItemModel(ModelBlock p_177582_1_)

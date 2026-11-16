@@ -35,6 +35,9 @@ import net.minecraft.world.World;
 
 public class ParticleManager
 {
+    /** Eaglercraft: accelerated particle renderer attached by the dynamic lights pipeline. */
+    public Object acceleratedParticleRenderer;
+
     private static final ResourceLocation PARTICLE_TEXTURES = new ResourceLocation("textures/particle/particles.png");
 
     /** Reference to the World object. */

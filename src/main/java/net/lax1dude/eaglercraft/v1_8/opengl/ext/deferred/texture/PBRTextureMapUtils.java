@@ -50,7 +50,7 @@ public class PBRTextureMapUtils {
 			for(int k = 0, l = ress.size(); k < l; ++k) {
 				IResource res = ress.get(k);
 				if(res.getResourcePackName().equals(resourcePack)) {
-					ImageData toRet = TextureUtil.readBufferedImage(res.getInputStream());
+					ImageData toRet = toImageData(TextureUtil.readImageData(res.getInputStream()));
 					if(ext.equals("_s")) {
 						for(int i = 0, j, a, b; i < toRet.pixels.length; ++i) {
 							j = toRet.pixels[i];
@@ -72,7 +72,7 @@ public class PBRTextureMapUtils {
 				fname = fname.substring(0, idx);
 			}
 			try {
-				return TextureUtil.readBufferedImage(resMgr.getResource(new ResourceLocation("eagler:glsl/deferred/assets_pbr/" + fname + ".png")).getInputStream());
+				return toImageData(TextureUtil.readImageData(resMgr.getResource(new ResourceLocation("eagler:glsl/deferred/assets_pbr/" + fname + ".png")).getInputStream()));
 			}catch(Throwable t) {
 			}
 			try {
@@ -175,4 +175,8 @@ public class PBRTextureMapUtils {
 		return ret;
 	}
 
+
+	private static ImageData toImageData(ImageData img) {
+		return img;
+	}
 }

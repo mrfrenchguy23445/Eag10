@@ -1,6 +1,5 @@
 package net.minecraft.client.multiplayer;
 
-import java.net.IDN;
 import java.util.Hashtable;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.DirContext;
@@ -19,14 +18,8 @@ public class ServerAddress
 
     public String getIP()
     {
-        try
-        {
-            return IDN.toASCII(this.ipAddress);
-        }
-        catch (IllegalArgumentException var2)
-        {
-            return "";
-        }
+        // Eaglercraft: java.net.IDN is unavailable in the browser
+        return this.ipAddress == null ? "" : this.ipAddress.toLowerCase().trim();
     }
 
     public int getPort()

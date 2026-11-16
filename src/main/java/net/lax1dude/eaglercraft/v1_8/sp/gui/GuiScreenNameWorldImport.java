@@ -54,16 +54,20 @@ public class GuiScreenNameWorldImport extends GuiScreen {
 	/**
 	 * Called from the main game loop to update the screen.
 	 */
-	public void updateScreen() {
-		if(!timeToImport) {
-			this.theGuiTextField.updateCursorCounter();
-		}
-		if(definetlyTimeToImport && !isImporting) {
-			isImporting = true;
-			SingleplayerServerController.importWorld(GuiCreateWorld.func_146317_a(mc.getSaveLoader(), this.theGuiTextField.getText().trim()), world.fileData, importFormat, (byte) ((loadSpawnChunks ? 2 : 0) | (enhancedGameRules ? 1 : 0)));
-			mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(parentGuiScreen, "singleplayer.busy.importing." + (importFormat + 1), "singleplayer.failed.importing." + (importFormat + 1), SingleplayerServerController::isReady));
-		}
+ public void updateScreen() {
+	if(!timeToImport) {
+		this.theGuiTextField.updateCursorCounter();
 	}
+	if(definetlyTimeToImport && !isImporting) {
+		isImporting = true;
+		String folder = this.theGuiTextField.getText().trim().replaceAll("[\\./\"]", "_");
+		while(SingleplayerServerController.saveListMap.containsKey(folder)) {
+			folder += "-";
+		}
+		SingleplayerServerController.importWorld(folder, world.fileData, importFormat, (byte) ((loadSpawnChunks ? 2 : 0) | (enhancedGameRules ? 1 : 0)));
+		mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(parentGuiScreen, "singleplayer.busy.importing." + (importFormat + 1), "singleplayer.failed.importing." + (importFormat + 1), SingleplayerServerController::isReady));
+	}
+}
 
 	/**
 	 * Adds the buttons (and other controls) to the screen in question.
@@ -128,7 +132,11 @@ public class GuiScreenNameWorldImport extends GuiScreen {
 	 * Called when the mouse is clicked.
 	 */
 	protected void mouseClicked(int par1, int par2, int par3) {
-		super.mouseClicked(par1, par2, par3);
+		try {
+			super.mouseClicked(par1, par2, par3);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 		if(!timeToImport) {
 			this.theGuiTextField.mouseClicked(par1, par2, par3);
 		}

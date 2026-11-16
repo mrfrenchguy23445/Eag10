@@ -27,6 +27,7 @@ import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.GameType;
 
 public class GuiShareToLan extends GuiScreen {
 	/**
@@ -154,7 +155,7 @@ public class GuiShareToLan extends GuiScreen {
 			LoadingScreenRenderer ls = mc.loadingScreen;
 			String code = LANServerController.shareToLAN((msg) -> ls.eaglerShow(msg, null), worldName, hiddenToggle);
 			if (code != null) {
-				SingleplayerServerController.configureLAN(WorldSettings.GameType.getByName(this.gameMode), this.allowCommands);
+				SingleplayerServerController.configureLAN(GameType.getByName(this.gameMode), this.allowCommands);
 				this.mc.ingameGUI.getChatGUI().printChatMessage(new TextComponentString(I18n.format("lanServer.opened")
 						.replace("$relay$", LANServerController.getCurrentURI()).replace("$code$", code)));
 			} else {
@@ -182,13 +183,21 @@ public class GuiShareToLan extends GuiScreen {
 	}
 
 	public void mouseClicked(int par1, int par2, int par3) {
-		super.mouseClicked(par1, par2, par3);
+		try {
+			super.mouseClicked(par1, par2, par3);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 		this.relaysButton.mouseClicked(par1, par2, par3);
 		this.codeTextField.mouseClicked(par1, par2, par3);
 	}
 
 	protected void keyTyped(char c, int k) {
-		super.keyTyped(c, k);
+		try {
+			super.keyTyped(c, k);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 		this.codeTextField.textboxKeyTyped(c, k);
 	}
 

@@ -1,5 +1,7 @@
 package net.minecraft.client.resources;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -7,7 +9,6 @@ import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.SettableFuture;
-import java.awt.image.BufferedImage;
 import java.io.Closeable;
 import java.io.File;
 import java.io.FileFilter;
@@ -38,8 +39,8 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.TrueFileFilter;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class ResourcePackRepository
 {
@@ -59,7 +60,7 @@ public class ResourcePackRepository
     private final File dirServerResourcepacks;
     public final MetadataSerializer rprMetadataSerializer;
     private IResourcePack resourcePackInstance;
-    private final ReentrantLock lock = new ReentrantLock();
+    private final net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock lock = net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock.INSTANCE;
     private ListenableFuture<Object> downloadingPacks;
     private List<ResourcePackRepository.Entry> repositoryEntriesAll = Lists.<ResourcePackRepository.Entry>newArrayList();
     private final List<ResourcePackRepository.Entry> repositoryEntries = Lists.<ResourcePackRepository.Entry>newArrayList();
@@ -122,6 +123,12 @@ public class ResourcePackRepository
     private List<File> getResourcePackFiles()
     {
         return this.dirResourcepacks.isDirectory() ? Arrays.asList(this.dirResourcepacks.listFiles(RESOURCE_PACK_FILTER)) : Collections.<File>emptyList();
+    }
+
+    /** 1.8 helper used by the Eaglercraft profile importer. */
+    public void reconstruct(net.minecraft.client.settings.GameSettings settings)
+    {
+        this.updateRepositoryEntriesAll();
     }
 
     public void updateRepositoryEntriesAll()
@@ -242,7 +249,7 @@ public class ResourcePackRepository
                 }
             }));
             final SettableFuture<Object> settablefuture = SettableFuture.<Object>create();
-            this.downloadingPacks = HttpUtil.downloadResourcePack(file1, url, map, 52428800, guiscreenworking, minecraft.getProxy());
+            this.downloadingPacks = HttpUtil.downloadResourcePack(file1, url, map, 52428800, guiscreenworking);
             Futures.addCallback(this.downloadingPacks, new FutureCallback<Object>()
             {
                 public void onSuccess(@Nullable Object p_onSuccess_1_)
@@ -413,7 +420,7 @@ public class ResourcePackRepository
 
         public void bindTexturePackIcon(TextureManager textureManagerIn)
         {
-            BufferedImage bufferedimage = null;
+            ImageData bufferedimage = null;
 
             try
             {

@@ -3,11 +3,10 @@ package net.minecraft.server.integrated;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Futures;
 import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
+import net.minecraft.client.network.ISessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
-import java.net.InetAddress;
 import java.util.concurrent.FutureTask;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
@@ -32,8 +31,8 @@ import net.minecraft.world.WorldType;
 import net.minecraft.world.demo.DemoWorldServer;
 import net.minecraft.world.storage.ISaveHandler;
 import net.minecraft.world.storage.WorldInfo;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class IntegratedServer extends MinecraftServer
 {
@@ -46,9 +45,9 @@ public class IntegratedServer extends MinecraftServer
     private boolean isPublic;
     private ThreadLanServerPing lanServerPing;
 
-    public IntegratedServer(Minecraft clientIn, String folderNameIn, String worldNameIn, WorldSettings worldSettingsIn, YggdrasilAuthenticationService authServiceIn, MinecraftSessionService sessionServiceIn, GameProfileRepository profileRepoIn, PlayerProfileCache profileCacheIn)
+    public IntegratedServer(Minecraft clientIn, String folderNameIn, String worldNameIn, WorldSettings worldSettingsIn, YggdrasilAuthenticationService authServiceIn, ISessionService sessionServiceIn, GameProfileRepository profileRepoIn, PlayerProfileCache profileCacheIn)
     {
-        super(new File(clientIn.mcDataDir, "saves"), clientIn.getProxy(), clientIn.getDataFixer(), authServiceIn, sessionServiceIn, profileRepoIn, profileCacheIn);
+        super(new File(clientIn.mcDataDir, "saves"), null, clientIn.getDataFixer(), authServiceIn, sessionServiceIn, profileRepoIn, profileCacheIn);
         this.setServerOwner(clientIn.getSession().getUsername());
         this.setFolderName(folderNameIn);
         this.setWorldName(worldNameIn);
@@ -167,7 +166,7 @@ public class IntegratedServer extends MinecraftServer
             {
                 while (!this.futureTaskQueue.isEmpty())
                 {
-                    Util.runTask((FutureTask)this.futureTaskQueue.poll(), LOGGER);
+                    ((Runnable)this.futureTaskQueue.poll()).run();
                 }
             }
         }
@@ -346,38 +345,12 @@ public class IntegratedServer extends MinecraftServer
      */
     public String shareToLAN(GameType type, boolean allowCheats)
     {
-        try
-        {
-            int i = -1;
-
-            try
-            {
-                i = HttpUtil.getSuitableLanPort();
-            }
-            catch (IOException var5)
-            {
-                ;
-            }
-
-            if (i <= 0)
-            {
-                i = 25564;
-            }
-
-            this.getNetworkSystem().addLanEndpoint((InetAddress)null, i);
-            LOGGER.info("Started on {}", new Object[] {Integer.valueOf(i)});
-            this.isPublic = true;
-            this.lanServerPing = new ThreadLanServerPing(this.getMOTD(), i + "");
-            this.lanServerPing.start();
-            this.getPlayerList().setGameType(type);
-            this.getPlayerList().setCommandsAllowedForAll(allowCheats);
-            this.mc.thePlayer.setPermissionLevel(allowCheats ? 4 : 0);
-            return i + "";
-        }
-        catch (IOException var6)
-        {
-            return null;
-        }
+        // Eaglercraft: LAN worlds are shared through the Eaglercraft LAN protocol
+        this.isPublic = true;
+        this.getPlayerList().setGameType(type);
+        this.getPlayerList().setCommandsAllowedForAll(allowCheats);
+        this.mc.thePlayer.setPermissionLevel(allowCheats ? 4 : 0);
+        return String.valueOf(25564);
     }
 
     /**

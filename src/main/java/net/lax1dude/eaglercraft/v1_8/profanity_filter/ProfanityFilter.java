@@ -101,7 +101,7 @@ public class ProfanityFilter {
 			boolean flag = false;
 			if(componentIn instanceof TextComponentString) {
 				TextComponentString comp = (TextComponentString)componentIn;
-				String str = comp.getChatComponentText_TextValue();
+				String str = comp.getText();
 				if(StringUtils.isEmpty(str) && componentIn.getSiblings().isEmpty()) {
 					return componentIn;
 				}
@@ -144,7 +144,7 @@ public class ProfanityFilter {
 							flag = true;
 						}
 						Style newStyle = styleOpt.createShallowCopy();
-						newStyle.setChatHoverEvent(filteredHoverEvent);
+						newStyle.setHoverEvent(filteredHoverEvent);
 						componentIn.setChatStyle(newStyle);
 					}
 				}
@@ -196,7 +196,7 @@ public class ProfanityFilter {
 		if(comp instanceof TextComponentBase) {
 			if(comp instanceof TextComponentString) {
 				TextComponentString old = (TextComponentString)comp;
-				ITextComponent ret = new TextComponentString(old.getChatComponentText_TextValue());
+				ITextComponent ret = new TextComponentString(old.getText());
 				ret.setChatStyle(old.getChatStyleIfPresent());
 				ret.getSiblings().addAll(comp.getSiblings());
 				return ret;

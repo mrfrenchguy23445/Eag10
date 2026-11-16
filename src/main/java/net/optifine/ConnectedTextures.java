@@ -266,7 +266,7 @@ public class ConnectedTextures {
 			fixVertex(aint, aint2, i, textureatlassprite, sprite);
 		}
 
-		BakedQuad bakedquad = new BakedQuad(aint, aint2, quad.getTintIndex(), quad.getFace(), sprite);
+		BakedQuad bakedquad = new BakedQuad(aint, aint2, quad.getTintIndex(), quad.getFace(), (net.minecraft.client.renderer.texture.TextureAtlasSprite)sprite);
 		return bakedquad;
 	}
 

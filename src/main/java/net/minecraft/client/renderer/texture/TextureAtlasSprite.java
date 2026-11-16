@@ -1,7 +1,8 @@
 package net.minecraft.client.renderer.texture;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.google.common.collect.Lists;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
@@ -277,11 +278,11 @@ public class TextureAtlasSprite extends EaglerTextureAtlasSprite
 
     public void loadSpriteFrames(IResource resource, int mipmaplevels) throws IOException
     {
-        BufferedImage bufferedimage = TextureUtil.readBufferedImage(resource.getInputStream());
+        ImageData bufferedimage = TextureUtil.readImageData(resource.getInputStream());
         AnimationMetadataSection animationmetadatasection = (AnimationMetadataSection)resource.getMetadata("animation");
         int[][] aint = new int[mipmaplevels][];
-        aint[0] = new int[bufferedimage.getWidth() * bufferedimage.getHeight()];
-        bufferedimage.getRGB(0, 0, bufferedimage.getWidth(), bufferedimage.getHeight(), aint[0], 0, bufferedimage.getWidth());
+        aint[0] = new int[bufferedimage.width * bufferedimage.height];
+        System.arraycopy(bufferedimage.pixels, 0, aint[0], 0, aint[0].length);
 
         if (animationmetadatasection == null)
         {
@@ -289,7 +290,7 @@ public class TextureAtlasSprite extends EaglerTextureAtlasSprite
         }
         else
         {
-            int i = bufferedimage.getHeight() / this.width;
+            int i = bufferedimage.height / this.width;
 
             if (animationmetadatasection.getFrameCount() > 0)
             {

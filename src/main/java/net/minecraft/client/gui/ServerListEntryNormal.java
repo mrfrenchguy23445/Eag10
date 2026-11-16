@@ -1,12 +1,13 @@
 package net.minecraft.client.gui;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.google.common.base.Charsets;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import net.lax1dude.eaglercraft.v1_8.netty.ByteBuf;
 import net.lax1dude.eaglercraft.v1_8.netty.ByteBufInputStream;
 import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import io.netty.handler.codec.base64.Base64;
-import java.awt.image.BufferedImage;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -19,8 +20,8 @@ import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry
 {
@@ -250,16 +251,15 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry
         }
         else
         {
-            ByteBuf bytebuf = Unpooled.copiedBuffer((CharSequence)this.server.getBase64EncodedIconData(), Charsets.UTF_8);
-            ByteBuf bytebuf1 = Base64.decode(bytebuf);
-            BufferedImage bufferedimage;
+            byte[] decodedIcon = net.lax1dude.eaglercraft.v1_8.Base64.decodeBase64(this.server.getBase64EncodedIconData());
+            ImageData bufferedimage;
             label101:
             {
                 try
                 {
-                    bufferedimage = TextureUtil.readBufferedImage(new ByteBufInputStream(bytebuf1));
-                    Validate.validState(bufferedimage.getWidth() == 64, "Must be 64 pixels wide", new Object[0]);
-                    Validate.validState(bufferedimage.getHeight() == 64, "Must be 64 pixels high", new Object[0]);
+                    bufferedimage = TextureUtil.readImageData(new java.io.ByteArrayInputStream(decodedIcon));
+                    Validate.validState(bufferedimage.width == 64, "Must be 64 pixels wide", new Object[0]);
+                    Validate.validState(bufferedimage.height == 64, "Must be 64 pixels high", new Object[0]);
                     break label101;
                 }
                 catch (Throwable throwable)
@@ -267,22 +267,17 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry
                     LOGGER.error("Invalid icon for server {} ({})", new Object[] {this.server.serverName, this.server.serverIP, throwable});
                     this.server.setBase64EncodedIconData((String)null);
                 }
-                finally
-                {
-                    bytebuf.release();
-                    bytebuf1.release();
-                }
 
                 return;
             }
 
             if (this.icon == null)
             {
-                this.icon = new DynamicTexture(bufferedimage.getWidth(), bufferedimage.getHeight());
+                this.icon = new DynamicTexture(bufferedimage.width, bufferedimage.height);
                 this.mc.getTextureManager().loadTexture(this.serverIcon, this.icon);
             }
 
-            bufferedimage.getRGB(0, 0, bufferedimage.getWidth(), bufferedimage.getHeight(), this.icon.getTextureData(), 0, bufferedimage.getWidth());
+            System.arraycopy(bufferedimage.pixels, 0, this.icon.getTextureData(), 0, bufferedimage.pixels.length);
             this.icon.updateDynamicTexture();
         }
     }

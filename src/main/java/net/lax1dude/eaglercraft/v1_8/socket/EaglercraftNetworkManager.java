@@ -16,6 +16,8 @@
 
 package net.lax1dude.eaglercraft.v1_8.socket;
 
+import net.minecraft.util.EaglerCrypto;
+
 import java.io.IOException;
 
 import net.lax1dude.eaglercraft.v1_8.internal.EnumEaglerConnectionState;
@@ -103,6 +105,10 @@ public abstract class EaglercraftNetworkManager {
 	
 	public abstract EnumEaglerConnectionState getConnectStatus();
 	
+	public java.net.SocketAddress getRemoteAddress() {
+		return null;
+	}
+
 	public String getAddress() {
 		return address;
 	}
@@ -140,6 +146,33 @@ public abstract class EaglercraftNetworkManager {
 
 	public void setCompressionTreshold(int compressionTreshold) {
 		throw new CompressionNotSupportedException();
+	}
+
+	public void setCompressionThreshold(int threshold) {
+		this.setCompressionTreshold(threshold);
+	}
+
+	/** Eaglercraft transports are already encrypted at the transport layer. */
+	public void enableEncryption(EaglerCrypto.SecretKey key) {
+	}
+
+	public void sendPacket(Packet pkt, io.netty.util.concurrent.GenericFutureListener listener, io.netty.util.concurrent.GenericFutureListener... listeners) {
+		this.sendPacket(pkt);
+	}
+
+	public void disableAutoRead() {
+	}
+
+	/**
+	 * Legacy 1.8 direct-connect entry points. The real game connects through the
+	 * handshaker, these exist so old call sites keep compiling.
+	 */
+	public static EaglercraftNetworkManager createNetworkManagerAndConnect(java.net.InetAddress address, int port, boolean useNativeTransport) {
+		return new net.lax1dude.eaglercraft.v1_8.sp.server.socket.IntegratedServerPlayerNetworkManager(address.getHostAddress() + ":" + port);
+	}
+
+	public static EaglercraftNetworkManager provideLocalClient(java.net.SocketAddress address) {
+		return new net.lax1dude.eaglercraft.v1_8.sp.server.socket.IntegratedServerPlayerNetworkManager(String.valueOf(address));
 	}
 
 	public abstract boolean checkDisconnected();

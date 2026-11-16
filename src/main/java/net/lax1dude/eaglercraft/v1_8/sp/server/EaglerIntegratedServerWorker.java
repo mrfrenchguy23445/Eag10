@@ -185,7 +185,7 @@ public class EaglerIntegratedServerWorker {
 				tryStopServer();
 				IPCPacket02InitWorld pkt = (IPCPacket02InitWorld)ipc;
 				newWorldSettings = new WorldSettings(pkt.seed, GameType.getByID(pkt.gamemode), pkt.structures,
-						pkt.hardcore, WorldType.worldTypes[pkt.worldType]);
+						pkt.hardcore, WorldType.WORLD_TYPES[pkt.worldType]);
 				newWorldSettings.setWorldName(pkt.worldArgs); // "setWorldName" is actually for setting generator arguments, MCP fucked up
 				if(pkt.bonusChest) {
 					newWorldSettings.enableBonusChest();
@@ -233,17 +233,18 @@ public class EaglerIntegratedServerWorker {
 				tryStopServer();
 				IPCPacket06RenameWorldNBT pkt = (IPCPacket06RenameWorldNBT)ipc;
 				boolean b = false;
-				if(pkt.duplicate) {
-					b = saveFormat.duplicateWorld(pkt.worldName, pkt.displayName);
-				}else {
-					b = saveFormat.renameWorld(pkt.worldName, pkt.displayName);
-				}
-				if(!b) {
-					sendTaskFailed();
-					break;
-				}
-				sendIPCPacket(new IPCPacketFFProcessKeepAlive(IPCPacket06RenameWorldNBT.ID));
-				break;
+             if(pkt.duplicate) {
+            b = saveFormat.duplicateWorld(pkt.worldName, pkt.displayName);
+ }  else   {
+            saveFormat.renameWorld(pkt.worldName, pkt.displayName);
+            b = true;
+      }
+            if(!b) {
+           sendTaskFailed();
+           break;
+      }
+         sendIPCPacket(new IPCPacketFFProcessKeepAlive(IPCPacket06RenameWorldNBT.ID));
+         break;
 			}
 			case IPCPacket07ImportWorld.ID: {
 				tryStopServer();

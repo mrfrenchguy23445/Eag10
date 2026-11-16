@@ -8,6 +8,8 @@ public class ServerData
 {
     public String serverName;
     public String serverIP;
+    /** Eaglercraft: whether this server may set cookies. */
+    public boolean enableCookies = false;
 
     /**
      * the string indicating number of players on and capacity of the server that is shown on the server browser (i.e.

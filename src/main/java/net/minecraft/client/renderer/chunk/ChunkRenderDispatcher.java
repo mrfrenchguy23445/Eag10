@@ -1,17 +1,17 @@
 package net.minecraft.client.renderer.chunk;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Queues;
 import com.google.common.primitives.Doubles;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
-import com.google.common.util.concurrent.ListenableFutureTask;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
+import java.util.PriorityQueue;
 import java.util.Queue;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.PriorityBlockingQueue;
-import java.util.concurrent.ThreadFactory;
+import net.lax1dude.eaglercraft.v1_8.concurrent.EaglerFutureTask;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -20,47 +20,32 @@ import net.minecraft.client.renderer.VertexBuffer;
 import net.minecraft.client.renderer.VertexBufferUploader;
 import net.minecraft.client.renderer.WorldVertexBufferUploader;
 import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.math.MathHelper;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
+/**
+ * Eaglercraft: the browser has no worker threads, so chunk rebuilding always runs
+ * single-threaded on the render thread.
+ */
 public class ChunkRenderDispatcher
 {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final ThreadFactory THREAD_FACTORY = (new ThreadFactoryBuilder()).setNameFormat("Chunk Batcher %d").setDaemon(true).build();
     private final int countRenderBuilders;
-    private final List<Thread> listWorkerThreads = Lists.<Thread>newArrayList();
-    private final List<ChunkRenderWorker> listThreadedWorkers = Lists.<ChunkRenderWorker>newArrayList();
-    private final PriorityBlockingQueue<ChunkCompileTaskGenerator> queueChunkUpdates = Queues.<ChunkCompileTaskGenerator>newPriorityBlockingQueue();
-    private final BlockingQueue<RegionRenderCacheBuilder> queueFreeRenderBuilders;
+    private final Deque<ChunkCompileTaskGenerator> queueChunkUpdates = new ArrayDeque<ChunkCompileTaskGenerator>();
+    private final Deque<RegionRenderCacheBuilder> queueFreeRenderBuilders = new ArrayDeque<RegionRenderCacheBuilder>();
+    private final List<RegionRenderCacheBuilder> listRenderBuilders = Lists.<RegionRenderCacheBuilder>newArrayList();
     private final WorldVertexBufferUploader worldVertexUploader = new WorldVertexBufferUploader();
     private final VertexBufferUploader vertexUploader = new VertexBufferUploader();
-    private final Queue<ChunkRenderDispatcher.PendingUpload> queueChunkUploads = Queues.<ChunkRenderDispatcher.PendingUpload>newPriorityQueue();
+    private final Queue<ChunkRenderDispatcher.PendingUpload> queueChunkUploads = new PriorityQueue<ChunkRenderDispatcher.PendingUpload>();
     private final ChunkRenderWorker renderWorker;
 
     public ChunkRenderDispatcher()
     {
-        int i = Math.max(1, (int)((double)Runtime.getRuntime().maxMemory() * 0.3D) / 10485760);
-        int j = Math.max(1, MathHelper.clamp_int(Runtime.getRuntime().availableProcessors(), 1, i / 5));
-        this.countRenderBuilders = MathHelper.clamp_int(j * 10, 1, i);
-
-        if (j > 1)
-        {
-            for (int k = 0; k < j; ++k)
-            {
-                ChunkRenderWorker chunkrenderworker = new ChunkRenderWorker(this);
-                Thread thread = THREAD_FACTORY.newThread(chunkrenderworker);
-                thread.start();
-                this.listThreadedWorkers.add(chunkrenderworker);
-                this.listWorkerThreads.add(thread);
-            }
-        }
-
-        this.queueFreeRenderBuilders = Queues.<RegionRenderCacheBuilder>newArrayBlockingQueue(this.countRenderBuilders);
+        this.countRenderBuilders = 10;
 
         for (int l = 0; l < this.countRenderBuilders; ++l)
         {
-            this.queueFreeRenderBuilders.add(new RegionRenderCacheBuilder());
+            RegionRenderCacheBuilder regionrendercachebuilder = new RegionRenderCacheBuilder();
+            this.listRenderBuilders.add(regionrendercachebuilder);
+            this.queueFreeRenderBuilders.add(regionrendercachebuilder);
         }
 
         this.renderWorker = new ChunkRenderWorker(this, new RegionRenderCacheBuilder());
@@ -68,7 +53,7 @@ public class ChunkRenderDispatcher
 
     public String getDebugInfo()
     {
-        return this.listWorkerThreads.isEmpty() ? String.format("pC: %03d, single-threaded", new Object[] {Integer.valueOf(this.queueChunkUpdates.size())}): String.format("pC: %03d, pU: %1d, aB: %1d", new Object[] {Integer.valueOf(this.queueChunkUpdates.size()), Integer.valueOf(this.queueChunkUploads.size()), Integer.valueOf(this.queueFreeRenderBuilders.size())});
+        return String.format("pC: %03d, single-threaded", new Object[] {Integer.valueOf(this.queueChunkUpdates.size())});
     }
 
     public boolean runChunkUploads(long p_178516_1_)
@@ -78,33 +63,26 @@ public class ChunkRenderDispatcher
         while (true)
         {
             boolean flag1 = false;
+            ChunkCompileTaskGenerator chunkcompiletaskgenerator = this.queueChunkUpdates.poll();
 
-            if (this.listWorkerThreads.isEmpty())
+            if (chunkcompiletaskgenerator != null)
             {
-                ChunkCompileTaskGenerator chunkcompiletaskgenerator = (ChunkCompileTaskGenerator)this.queueChunkUpdates.poll();
-
-                if (chunkcompiletaskgenerator != null)
+                try
                 {
-                    try
-                    {
-                        this.renderWorker.processTask(chunkcompiletaskgenerator);
-                        flag1 = true;
-                    }
-                    catch (InterruptedException var8)
-                    {
-                        LOGGER.warn("Skipped task due to interrupt");
-                    }
+                    this.renderWorker.processTask(chunkcompiletaskgenerator);
+                    flag1 = true;
+                }
+                catch (InterruptedException var8)
+                {
+                    LOGGER.warn("Skipped task due to interrupt");
                 }
             }
 
-            synchronized (this.queueChunkUploads)
+            if (!this.queueChunkUploads.isEmpty())
             {
-                if (!this.queueChunkUploads.isEmpty())
-                {
-                    ((ChunkRenderDispatcher.PendingUpload)this.queueChunkUploads.poll()).uploadTask.run();
-                    flag1 = true;
-                    flag = true;
-                }
+                ((ChunkRenderDispatcher.PendingUpload)this.queueChunkUploads.poll()).uploadTask.run();
+                flag1 = true;
+                flag = true;
             }
 
             if (p_178516_1_ == 0L || !flag1 || p_178516_1_ < System.nanoTime())
@@ -179,38 +157,33 @@ public class ChunkRenderDispatcher
     public void stopChunkUpdates()
     {
         this.clearChunkUpdates();
-        List<RegionRenderCacheBuilder> list = Lists.<RegionRenderCacheBuilder>newArrayList();
-
-        while (((List)list).size() != this.countRenderBuilders)
-        {
-            this.runChunkUploads(Long.MAX_VALUE);
-
-            try
-            {
-                list.add(this.allocateRenderBuilder());
-            }
-            catch (InterruptedException var3)
-            {
-                ;
-            }
-        }
-
-        this.queueFreeRenderBuilders.addAll(list);
+        this.queueFreeRenderBuilders.clear();
+        this.queueFreeRenderBuilders.addAll(this.listRenderBuilders);
     }
 
     public void freeRenderBuilder(RegionRenderCacheBuilder p_178512_1_)
     {
-        this.queueFreeRenderBuilders.add(p_178512_1_);
+        if (!this.queueFreeRenderBuilders.contains(p_178512_1_))
+        {
+            this.queueFreeRenderBuilders.add(p_178512_1_);
+        }
     }
 
     public RegionRenderCacheBuilder allocateRenderBuilder() throws InterruptedException
     {
-        return (RegionRenderCacheBuilder)this.queueFreeRenderBuilders.take();
+        RegionRenderCacheBuilder regionrendercachebuilder = (RegionRenderCacheBuilder)this.queueFreeRenderBuilders.poll();
+
+        if (regionrendercachebuilder == null)
+        {
+            return new RegionRenderCacheBuilder();
+        }
+
+        return regionrendercachebuilder;
     }
 
     public ChunkCompileTaskGenerator getNextChunkUpdate() throws InterruptedException
     {
-        return (ChunkCompileTaskGenerator)this.queueChunkUpdates.take();
+        return (ChunkCompileTaskGenerator)this.queueChunkUpdates.poll();
     }
 
     public boolean updateTransparencyLater(RenderChunk chunkRenderer)
@@ -263,19 +236,17 @@ public class ChunkRenderDispatcher
         }
         else
         {
-            ListenableFutureTask<Object> listenablefuturetask = ListenableFutureTask.<Object>create(new Runnable()
+            EaglerFutureTask<Object> eaglerfuturetask = EaglerFutureTask.<Object>create(new java.util.concurrent.Callable<Object>()
             {
-                public void run()
+                public Object call()
                 {
                     ChunkRenderDispatcher.this.uploadChunk(p_188245_1_, p_188245_2_, p_188245_3_, p_188245_4_, p_188245_5_);
+                    return null;
                 }
-            }, (Object)null);
+            });
 
-            synchronized (this.queueChunkUploads)
-            {
-                this.queueChunkUploads.add(new ChunkRenderDispatcher.PendingUpload(listenablefuturetask, p_188245_5_));
-                return listenablefuturetask;
-            }
+            this.queueChunkUploads.add(new ChunkRenderDispatcher.PendingUpload(eaglerfuturetask, p_188245_5_));
+            return eaglerfuturetask;
         }
     }
 
@@ -316,39 +287,20 @@ public class ChunkRenderDispatcher
     public void stopWorkerThreads()
     {
         this.clearChunkUpdates();
-
-        for (ChunkRenderWorker chunkrenderworker : this.listThreadedWorkers)
-        {
-            chunkrenderworker.notifyToStop();
-        }
-
-        for (Thread thread : this.listWorkerThreads)
-        {
-            try
-            {
-                thread.interrupt();
-                thread.join();
-            }
-            catch (InterruptedException interruptedexception)
-            {
-                LOGGER.warn((String)"Interrupted whilst waiting for worker to die", (Throwable)interruptedexception);
-            }
-        }
-
         this.queueFreeRenderBuilders.clear();
     }
 
     public boolean hasNoFreeRenderBuilders()
     {
-        return this.queueFreeRenderBuilders.size() == 0;
+        return this.queueFreeRenderBuilders.isEmpty();
     }
 
     class PendingUpload implements Comparable<ChunkRenderDispatcher.PendingUpload>
     {
-        private final ListenableFutureTask<Object> uploadTask;
+        private final EaglerFutureTask<Object> uploadTask;
         private final double distanceSq;
 
-        public PendingUpload(ListenableFutureTask<Object> p_i46994_2_, double p_i46994_3_)
+        public PendingUpload(EaglerFutureTask<Object> p_i46994_2_, double p_i46994_3_)
         {
             this.uploadTask = p_i46994_2_;
             this.distanceSq = p_i46994_3_;

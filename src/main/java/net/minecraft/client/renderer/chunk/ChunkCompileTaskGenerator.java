@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.RegionRenderCacheBuilder;
 public class ChunkCompileTaskGenerator implements Comparable<ChunkCompileTaskGenerator>
 {
     private final RenderChunk renderChunk;
-    private final ReentrantLock lock = new ReentrantLock();
+    private final net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock lock = net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock.INSTANCE;
     private final List<Runnable> listFinishRunnables = Lists.<Runnable>newArrayList();
     private final ChunkCompileTaskGenerator.Type type;
     private final double distanceSq;
@@ -113,7 +113,7 @@ public class ChunkCompileTaskGenerator implements Comparable<ChunkCompileTaskGen
         }
     }
 
-    public ReentrantLock getLock()
+    public net.lax1dude.eaglercraft.v1_8.concurrent.EaglerLock getLock()
     {
         return this.lock;
     }

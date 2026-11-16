@@ -1,15 +1,15 @@
 package net.minecraft.client.network;
 
+import net.minecraft.util.EaglerCrypto;
+
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
+import net.minecraft.client.network.ISessionService;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
-import java.security.PublicKey;
-import javax.crypto.SecretKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiScreen;
@@ -26,8 +26,8 @@ import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.util.CryptManager;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class NetHandlerLoginClient implements INetHandlerLoginClient
 {
@@ -46,44 +46,13 @@ public class NetHandlerLoginClient implements INetHandlerLoginClient
 
     public void handleEncryptionRequest(SPacketEncryptionRequest packetIn)
     {
-        final SecretKey secretkey = CryptManager.createNewSharedKey();
+        final EaglerCrypto.SecretKey secretkey = CryptManager.createNewSharedKey();
         String s = packetIn.getServerId();
-        PublicKey publickey = packetIn.getPublicKey();
+        EaglerCrypto.PublicKey publickey = packetIn.getPublicKey();
         String s1 = (new BigInteger(CryptManager.getServerIdHash(s, publickey, secretkey))).toString(16);
 
-        if (this.mc.getCurrentServerData() != null && this.mc.getCurrentServerData().isOnLAN())
-        {
-            try
-            {
-                this.getSessionService().joinServer(this.mc.getSession().getProfile(), this.mc.getSession().getToken(), s1);
-            }
-            catch (AuthenticationException var10)
-            {
-                LOGGER.warn("Couldn\'t connect to auth servers but will continue to join LAN");
-            }
-        }
-        else
-        {
-            try
-            {
-                this.getSessionService().joinServer(this.mc.getSession().getProfile(), this.mc.getSession().getToken(), s1);
-            }
-            catch (AuthenticationUnavailableException var7)
-            {
-                this.networkManager.closeChannel(new TextComponentTranslation("disconnect.loginFailedInfo", new Object[] {new TextComponentTranslation("disconnect.loginFailedInfo.serversUnavailable", new Object[0])}));
-                return;
-            }
-            catch (InvalidCredentialsException var8)
-            {
-                this.networkManager.closeChannel(new TextComponentTranslation("disconnect.loginFailedInfo", new Object[] {new TextComponentTranslation("disconnect.loginFailedInfo.invalidSession", new Object[0])}));
-                return;
-            }
-            catch (AuthenticationException authenticationexception)
-            {
-                this.networkManager.closeChannel(new TextComponentTranslation("disconnect.loginFailedInfo", new Object[] {authenticationexception.getMessage()}));
-                return;
-            }
-        }
+        // Eaglercraft: sessions are authenticated by the client itself
+        this.getSessionService().joinServer(this.mc.getSession().getProfile(), this.mc.getSession().getToken(), s1);
 
         this.networkManager.sendPacket(new CPacketEncryptionResponse(secretkey, publickey, packetIn.getVerifyToken()), new GenericFutureListener < Future <? super Void >> ()
         {
@@ -94,7 +63,7 @@ public class NetHandlerLoginClient implements INetHandlerLoginClient
         }, new GenericFutureListener[0]);
     }
 
-    private MinecraftSessionService getSessionService()
+    private ISessionService getSessionService()
     {
         return this.mc.getSessionService();
     }

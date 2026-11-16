@@ -115,7 +115,7 @@ import net.minecraft.network.status.client.CPacketPing;
 import net.minecraft.network.status.client.CPacketServerQuery;
 import net.minecraft.network.status.server.SPacketPong;
 import net.minecraft.network.status.server.SPacketServerInfo;
-import org.apache.logging.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 
 public enum EnumConnectionState
 {
@@ -291,6 +291,480 @@ public enum EnumConnectionState
         }
     }
 
+    private static Packet<?> createPacketInstance(Class<? extends Packet<?>> oclass)
+    {
+        if (oclass == C00Handshake.class)
+        {
+            return new C00Handshake();
+        }
+        if (oclass == SPacketSpawnObject.class)
+        {
+            return new SPacketSpawnObject();
+        }
+        if (oclass == SPacketSpawnExperienceOrb.class)
+        {
+            return new SPacketSpawnExperienceOrb();
+        }
+        if (oclass == SPacketSpawnGlobalEntity.class)
+        {
+            return new SPacketSpawnGlobalEntity();
+        }
+        if (oclass == SPacketSpawnMob.class)
+        {
+            return new SPacketSpawnMob();
+        }
+        if (oclass == SPacketSpawnPainting.class)
+        {
+            return new SPacketSpawnPainting();
+        }
+        if (oclass == SPacketSpawnPlayer.class)
+        {
+            return new SPacketSpawnPlayer();
+        }
+        if (oclass == SPacketAnimation.class)
+        {
+            return new SPacketAnimation();
+        }
+        if (oclass == SPacketStatistics.class)
+        {
+            return new SPacketStatistics();
+        }
+        if (oclass == SPacketBlockBreakAnim.class)
+        {
+            return new SPacketBlockBreakAnim();
+        }
+        if (oclass == SPacketUpdateTileEntity.class)
+        {
+            return new SPacketUpdateTileEntity();
+        }
+        if (oclass == SPacketBlockAction.class)
+        {
+            return new SPacketBlockAction();
+        }
+        if (oclass == SPacketBlockChange.class)
+        {
+            return new SPacketBlockChange();
+        }
+        if (oclass == SPacketUpdateBossInfo.class)
+        {
+            return new SPacketUpdateBossInfo();
+        }
+        if (oclass == SPacketServerDifficulty.class)
+        {
+            return new SPacketServerDifficulty();
+        }
+        if (oclass == SPacketTabComplete.class)
+        {
+            return new SPacketTabComplete();
+        }
+        if (oclass == SPacketChat.class)
+        {
+            return new SPacketChat();
+        }
+        if (oclass == SPacketMultiBlockChange.class)
+        {
+            return new SPacketMultiBlockChange();
+        }
+        if (oclass == SPacketConfirmTransaction.class)
+        {
+            return new SPacketConfirmTransaction();
+        }
+        if (oclass == SPacketCloseWindow.class)
+        {
+            return new SPacketCloseWindow();
+        }
+        if (oclass == SPacketOpenWindow.class)
+        {
+            return new SPacketOpenWindow();
+        }
+        if (oclass == SPacketWindowItems.class)
+        {
+            return new SPacketWindowItems();
+        }
+        if (oclass == SPacketWindowProperty.class)
+        {
+            return new SPacketWindowProperty();
+        }
+        if (oclass == SPacketSetSlot.class)
+        {
+            return new SPacketSetSlot();
+        }
+        if (oclass == SPacketCooldown.class)
+        {
+            return new SPacketCooldown();
+        }
+        if (oclass == SPacketCustomPayload.class)
+        {
+            return new SPacketCustomPayload();
+        }
+        if (oclass == SPacketCustomSound.class)
+        {
+            return new SPacketCustomSound();
+        }
+        if (oclass == SPacketDisconnect.class)
+        {
+            return new SPacketDisconnect();
+        }
+        if (oclass == SPacketEntityStatus.class)
+        {
+            return new SPacketEntityStatus();
+        }
+        if (oclass == SPacketExplosion.class)
+        {
+            return new SPacketExplosion();
+        }
+        if (oclass == SPacketUnloadChunk.class)
+        {
+            return new SPacketUnloadChunk();
+        }
+        if (oclass == SPacketChangeGameState.class)
+        {
+            return new SPacketChangeGameState();
+        }
+        if (oclass == SPacketKeepAlive.class)
+        {
+            return new SPacketKeepAlive();
+        }
+        if (oclass == SPacketChunkData.class)
+        {
+            return new SPacketChunkData();
+        }
+        if (oclass == SPacketEffect.class)
+        {
+            return new SPacketEffect();
+        }
+        if (oclass == SPacketParticles.class)
+        {
+            return new SPacketParticles();
+        }
+        if (oclass == SPacketJoinGame.class)
+        {
+            return new SPacketJoinGame();
+        }
+        if (oclass == SPacketMaps.class)
+        {
+            return new SPacketMaps();
+        }
+        if (oclass == SPacketEntity.S15PacketEntityRelMove.class)
+        {
+            return new SPacketEntity.S15PacketEntityRelMove();
+        }
+        if (oclass == SPacketEntity.S17PacketEntityLookMove.class)
+        {
+            return new SPacketEntity.S17PacketEntityLookMove();
+        }
+        if (oclass == SPacketEntity.S16PacketEntityLook.class)
+        {
+            return new SPacketEntity.S16PacketEntityLook();
+        }
+        if (oclass == SPacketEntity.class)
+        {
+            return new SPacketEntity();
+        }
+        if (oclass == SPacketMoveVehicle.class)
+        {
+            return new SPacketMoveVehicle();
+        }
+        if (oclass == SPacketSignEditorOpen.class)
+        {
+            return new SPacketSignEditorOpen();
+        }
+        if (oclass == SPacketPlayerAbilities.class)
+        {
+            return new SPacketPlayerAbilities();
+        }
+        if (oclass == SPacketCombatEvent.class)
+        {
+            return new SPacketCombatEvent();
+        }
+        if (oclass == SPacketPlayerListItem.class)
+        {
+            return new SPacketPlayerListItem();
+        }
+        if (oclass == SPacketPlayerPosLook.class)
+        {
+            return new SPacketPlayerPosLook();
+        }
+        if (oclass == SPacketUseBed.class)
+        {
+            return new SPacketUseBed();
+        }
+        if (oclass == SPacketDestroyEntities.class)
+        {
+            return new SPacketDestroyEntities();
+        }
+        if (oclass == SPacketRemoveEntityEffect.class)
+        {
+            return new SPacketRemoveEntityEffect();
+        }
+        if (oclass == SPacketResourcePackSend.class)
+        {
+            return new SPacketResourcePackSend();
+        }
+        if (oclass == SPacketRespawn.class)
+        {
+            return new SPacketRespawn();
+        }
+        if (oclass == SPacketEntityHeadLook.class)
+        {
+            return new SPacketEntityHeadLook();
+        }
+        if (oclass == SPacketWorldBorder.class)
+        {
+            return new SPacketWorldBorder();
+        }
+        if (oclass == SPacketCamera.class)
+        {
+            return new SPacketCamera();
+        }
+        if (oclass == SPacketHeldItemChange.class)
+        {
+            return new SPacketHeldItemChange();
+        }
+        if (oclass == SPacketDisplayObjective.class)
+        {
+            return new SPacketDisplayObjective();
+        }
+        if (oclass == SPacketEntityMetadata.class)
+        {
+            return new SPacketEntityMetadata();
+        }
+        if (oclass == SPacketEntityAttach.class)
+        {
+            return new SPacketEntityAttach();
+        }
+        if (oclass == SPacketEntityVelocity.class)
+        {
+            return new SPacketEntityVelocity();
+        }
+        if (oclass == SPacketEntityEquipment.class)
+        {
+            return new SPacketEntityEquipment();
+        }
+        if (oclass == SPacketSetExperience.class)
+        {
+            return new SPacketSetExperience();
+        }
+        if (oclass == SPacketUpdateHealth.class)
+        {
+            return new SPacketUpdateHealth();
+        }
+        if (oclass == SPacketScoreboardObjective.class)
+        {
+            return new SPacketScoreboardObjective();
+        }
+        if (oclass == SPacketSetPassengers.class)
+        {
+            return new SPacketSetPassengers();
+        }
+        if (oclass == SPacketTeams.class)
+        {
+            return new SPacketTeams();
+        }
+        if (oclass == SPacketUpdateScore.class)
+        {
+            return new SPacketUpdateScore();
+        }
+        if (oclass == SPacketSpawnPosition.class)
+        {
+            return new SPacketSpawnPosition();
+        }
+        if (oclass == SPacketTimeUpdate.class)
+        {
+            return new SPacketTimeUpdate();
+        }
+        if (oclass == SPacketTitle.class)
+        {
+            return new SPacketTitle();
+        }
+        if (oclass == SPacketSoundEffect.class)
+        {
+            return new SPacketSoundEffect();
+        }
+        if (oclass == SPacketPlayerListHeaderFooter.class)
+        {
+            return new SPacketPlayerListHeaderFooter();
+        }
+        if (oclass == SPacketCollectItem.class)
+        {
+            return new SPacketCollectItem();
+        }
+        if (oclass == SPacketEntityTeleport.class)
+        {
+            return new SPacketEntityTeleport();
+        }
+        if (oclass == SPacketEntityProperties.class)
+        {
+            return new SPacketEntityProperties();
+        }
+        if (oclass == SPacketEntityEffect.class)
+        {
+            return new SPacketEntityEffect();
+        }
+        if (oclass == CPacketConfirmTeleport.class)
+        {
+            return new CPacketConfirmTeleport();
+        }
+        if (oclass == CPacketTabComplete.class)
+        {
+            return new CPacketTabComplete();
+        }
+        if (oclass == CPacketChatMessage.class)
+        {
+            return new CPacketChatMessage();
+        }
+        if (oclass == CPacketClientStatus.class)
+        {
+            return new CPacketClientStatus();
+        }
+        if (oclass == CPacketClientSettings.class)
+        {
+            return new CPacketClientSettings();
+        }
+        if (oclass == CPacketConfirmTransaction.class)
+        {
+            return new CPacketConfirmTransaction();
+        }
+        if (oclass == CPacketEnchantItem.class)
+        {
+            return new CPacketEnchantItem();
+        }
+        if (oclass == CPacketClickWindow.class)
+        {
+            return new CPacketClickWindow();
+        }
+        if (oclass == CPacketCloseWindow.class)
+        {
+            return new CPacketCloseWindow();
+        }
+        if (oclass == CPacketCustomPayload.class)
+        {
+            return new CPacketCustomPayload();
+        }
+        if (oclass == CPacketUseEntity.class)
+        {
+            return new CPacketUseEntity();
+        }
+        if (oclass == CPacketKeepAlive.class)
+        {
+            return new CPacketKeepAlive();
+        }
+        if (oclass == CPacketPlayer.Position.class)
+        {
+            return new CPacketPlayer.Position();
+        }
+        if (oclass == CPacketPlayer.PositionRotation.class)
+        {
+            return new CPacketPlayer.PositionRotation();
+        }
+        if (oclass == CPacketPlayer.Rotation.class)
+        {
+            return new CPacketPlayer.Rotation();
+        }
+        if (oclass == CPacketPlayer.class)
+        {
+            return new CPacketPlayer();
+        }
+        if (oclass == CPacketVehicleMove.class)
+        {
+            return new CPacketVehicleMove();
+        }
+        if (oclass == CPacketSteerBoat.class)
+        {
+            return new CPacketSteerBoat();
+        }
+        if (oclass == CPacketPlayerAbilities.class)
+        {
+            return new CPacketPlayerAbilities();
+        }
+        if (oclass == CPacketPlayerDigging.class)
+        {
+            return new CPacketPlayerDigging();
+        }
+        if (oclass == CPacketEntityAction.class)
+        {
+            return new CPacketEntityAction();
+        }
+        if (oclass == CPacketInput.class)
+        {
+            return new CPacketInput();
+        }
+        if (oclass == CPacketResourcePackStatus.class)
+        {
+            return new CPacketResourcePackStatus();
+        }
+        if (oclass == CPacketHeldItemChange.class)
+        {
+            return new CPacketHeldItemChange();
+        }
+        if (oclass == CPacketCreativeInventoryAction.class)
+        {
+            return new CPacketCreativeInventoryAction();
+        }
+        if (oclass == CPacketUpdateSign.class)
+        {
+            return new CPacketUpdateSign();
+        }
+        if (oclass == CPacketAnimation.class)
+        {
+            return new CPacketAnimation();
+        }
+        if (oclass == CPacketSpectate.class)
+        {
+            return new CPacketSpectate();
+        }
+        if (oclass == CPacketPlayerTryUseItemOnBlock.class)
+        {
+            return new CPacketPlayerTryUseItemOnBlock();
+        }
+        if (oclass == CPacketPlayerTryUseItem.class)
+        {
+            return new CPacketPlayerTryUseItem();
+        }
+        if (oclass == CPacketServerQuery.class)
+        {
+            return new CPacketServerQuery();
+        }
+        if (oclass == SPacketServerInfo.class)
+        {
+            return new SPacketServerInfo();
+        }
+        if (oclass == CPacketPing.class)
+        {
+            return new CPacketPing();
+        }
+        if (oclass == SPacketPong.class)
+        {
+            return new SPacketPong();
+        }
+        if (oclass == net.minecraft.network.login.server.SPacketDisconnect.class)
+        {
+            return new net.minecraft.network.login.server.SPacketDisconnect();
+        }
+        if (oclass == SPacketEncryptionRequest.class)
+        {
+            return new SPacketEncryptionRequest();
+        }
+        if (oclass == SPacketLoginSuccess.class)
+        {
+            return new SPacketLoginSuccess();
+        }
+        if (oclass == SPacketEnableCompression.class)
+        {
+            return new SPacketEnableCompression();
+        }
+        if (oclass == CPacketLoginStart.class)
+        {
+            return new CPacketLoginStart();
+        }
+        if (oclass == CPacketEncryptionResponse.class)
+        {
+            return new CPacketEncryptionResponse();
+        }
+
+        return null;
+    }
+
     public Integer getPacketId(EnumPacketDirection direction, Packet<?> packetIn)
     {
         return (Integer)((BiMap)this.directionMaps.get(direction)).inverse().get(packetIn.getClass());
@@ -299,7 +773,7 @@ public enum EnumConnectionState
     @Nullable
     public Packet<?> getPacket(EnumPacketDirection direction, int packetId) throws InstantiationException, IllegalAccessException {
         Class <? extends Packet<? >> oclass = (Class)((BiMap)this.directionMaps.get(direction)).get(Integer.valueOf(packetId));
-        return oclass == null ? null : (Packet)oclass.newInstance();
+        return oclass == null ? null : createPacketInstance(oclass);
     }
 
     public int getId()
@@ -336,15 +810,6 @@ public enum EnumConnectionState
                     if (STATES_BY_CLASS.containsKey(oclass) && STATES_BY_CLASS.get(oclass) != enumconnectionstate)
                     {
                         throw new Error("Packet " + oclass + " is already assigned to protocol " + STATES_BY_CLASS.get(oclass) + " - can\'t reassign to " + enumconnectionstate);
-                    }
-
-                    try
-                    {
-                        oclass.newInstance();
-                    }
-                    catch (Throwable var10)
-                    {
-                        throw new Error("Packet " + oclass + " fails instantiation checks! " + oclass);
                     }
 
                     STATES_BY_CLASS.put(oclass, enumconnectionstate);

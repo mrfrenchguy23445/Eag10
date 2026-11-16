@@ -2,8 +2,6 @@ package net.minecraft.block.state.pattern;
 
 import com.google.common.base.Objects;
 import com.google.common.base.Predicate;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.LoadingCache;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockWorldState;
 import net.minecraft.util.EnumFacing;
@@ -63,7 +61,7 @@ public class BlockPattern
     /**
      * checks that the given pattern & rotation is at the block co-ordinates.
      */
-    private BlockPattern.PatternHelper checkPatternAt(BlockPos pos, EnumFacing finger, EnumFacing thumb, LoadingCache<BlockPos, BlockWorldState> lcache)
+    private BlockPattern.PatternHelper checkPatternAt(BlockPos pos, EnumFacing finger, EnumFacing thumb, BlockPattern.Cache lcache)
     {
         for (int i = 0; i < this.palmLength; ++i)
         {
@@ -90,7 +88,7 @@ public class BlockPattern
      */
     public BlockPattern.PatternHelper match(World worldIn, BlockPos pos)
     {
-        LoadingCache<BlockPos, BlockWorldState> loadingcache = createLoadingCache(worldIn, false);
+        BlockPattern.Cache loadingcache = createLoadingCache(worldIn, false);
         int i = Math.max(Math.max(this.palmLength, this.thumbLength), this.fingerLength);
 
         for (BlockPos blockpos : BlockPos.getAllInBox(pos, pos.add(i - 1, i - 1, i - 1)))
@@ -115,9 +113,9 @@ public class BlockPattern
         return null;
     }
 
-    public static LoadingCache<BlockPos, BlockWorldState> createLoadingCache(World worldIn, boolean forceLoadIn)
+    public static BlockPattern.Cache createLoadingCache(World worldIn, boolean forceLoadIn)
     {
-        return CacheBuilder.newBuilder().<BlockPos, BlockWorldState>build(new BlockPattern.CacheLoader(worldIn, forceLoadIn));
+        return new BlockPattern.Cache(worldIn, forceLoadIn);
     }
 
     /**
@@ -139,20 +137,32 @@ public class BlockPattern
         }
     }
 
-    static class CacheLoader extends com.google.common.cache.CacheLoader<BlockPos, BlockWorldState>
+    /**
+     * Eaglercraft: replacement for the guava LoadingCache used by the vanilla pattern matcher
+     */
+    public static class Cache
     {
+        private final java.util.Map<BlockPos, BlockWorldState> states = new java.util.HashMap<BlockPos, BlockWorldState>();
         private final World world;
         private final boolean forceLoad;
 
-        public CacheLoader(World worldIn, boolean forceLoadIn)
+        public Cache(World worldIn, boolean forceLoadIn)
         {
             this.world = worldIn;
             this.forceLoad = forceLoadIn;
         }
 
-        public BlockWorldState load(BlockPos p_load_1_) throws Exception
+        public BlockWorldState getUnchecked(BlockPos pos)
         {
-            return new BlockWorldState(this.world, p_load_1_, this.forceLoad);
+            BlockWorldState blockworldstate = this.states.get(pos);
+
+            if (blockworldstate == null)
+            {
+                blockworldstate = new BlockWorldState(this.world, pos, this.forceLoad);
+                this.states.put(pos, blockworldstate);
+            }
+
+            return blockworldstate;
         }
     }
 
@@ -161,12 +171,12 @@ public class BlockPattern
         private final BlockPos frontTopLeft;
         private final EnumFacing forwards;
         private final EnumFacing up;
-        private final LoadingCache<BlockPos, BlockWorldState> lcache;
+        private final BlockPattern.Cache lcache;
         private final int width;
         private final int height;
         private final int depth;
 
-        public PatternHelper(BlockPos posIn, EnumFacing fingerIn, EnumFacing thumbIn, LoadingCache<BlockPos, BlockWorldState> lcacheIn, int p_i46378_5_, int p_i46378_6_, int p_i46378_7_)
+        public PatternHelper(BlockPos posIn, EnumFacing fingerIn, EnumFacing thumbIn, BlockPattern.Cache lcacheIn, int p_i46378_5_, int p_i46378_6_, int p_i46378_7_)
         {
             this.frontTopLeft = posIn;
             this.forwards = fingerIn;

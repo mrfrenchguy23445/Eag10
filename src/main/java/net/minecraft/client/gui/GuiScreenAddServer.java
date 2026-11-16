@@ -2,12 +2,11 @@ package net.minecraft.client.gui;
 
 import com.google.common.base.Predicate;
 import java.io.IOException;
-import java.net.IDN;
 import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.StringUtils;
-import org.lwjgl.input.Keyboard;
+import net.lax1dude.eaglercraft.v1_8.Keyboard;
 
 public class GuiScreenAddServer extends GuiScreen
 {
@@ -34,15 +33,8 @@ public class GuiScreenAddServer extends GuiScreen
                 }
                 else
                 {
-                    try
-                    {
-                        String s = IDN.toASCII(astring[0]);
-                        return true;
-                    }
-                    catch (IllegalArgumentException var4)
-                    {
-                        return false;
-                    }
+                    // Eaglercraft: java.net.IDN is unavailable in the browser
+                    return !astring[0].trim().isEmpty();
                 }
             }
         }

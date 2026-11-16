@@ -1,17 +1,16 @@
 package net.minecraft.client.renderer.texture;
 
 import com.google.common.collect.Lists;
-import java.awt.image.BufferedImage;
-import java.awt.image.ImageObserver;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.List;
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class LayeredTexture extends AbstractTexture
 {
@@ -26,7 +25,7 @@ public class LayeredTexture extends AbstractTexture
     public void loadTexture(IResourceManager resourceManager) throws IOException
     {
         this.deleteGlTexture();
-        BufferedImage bufferedimage = null;
+        ImageData layered = null;
 
         for (String s : this.layeredTextureNames)
         {
@@ -37,14 +36,14 @@ public class LayeredTexture extends AbstractTexture
                 if (s != null)
                 {
                     iresource = resourceManager.getResource(new ResourceLocation(s));
-                    BufferedImage bufferedimage1 = TextureUtil.readBufferedImage(iresource.getInputStream());
+                    ImageData layer = TextureUtil.readImageData(iresource.getInputStream());
 
-                    if (bufferedimage == null)
+                    if (layered == null)
                     {
-                        bufferedimage = new BufferedImage(bufferedimage1.getWidth(), bufferedimage1.getHeight(), 2);
+                        layered = new ImageData(layer.width, layer.height, true);
                     }
 
-                    bufferedimage.getGraphics().drawImage(bufferedimage1, 0, 0, (ImageObserver)null);
+                    layered.drawLayer(layer, 0, 0, layer.width, layer.height, 0, 0, layer.width, layer.height);
                 }
 
                 continue;
@@ -61,6 +60,9 @@ public class LayeredTexture extends AbstractTexture
             return;
         }
 
-        TextureUtil.uploadTextureImage(this.getGlTextureId(), bufferedimage);
+        if (layered != null)
+        {
+            TextureUtil.uploadTextureImage(this.getGlTextureId(), layered);
+        }
     }
 }

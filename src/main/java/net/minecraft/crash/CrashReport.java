@@ -15,8 +15,8 @@ import net.minecraft.util.ReportedException;
 import net.minecraft.world.gen.layer.IntCache;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class CrashReport
 {
@@ -98,25 +98,7 @@ public class CrashReport
         {
             public String call()
             {
-                RuntimeMXBean runtimemxbean = ManagementFactory.getRuntimeMXBean();
-                List<String> list = runtimemxbean.getInputArguments();
-                int i = 0;
-                StringBuilder stringbuilder = new StringBuilder();
-
-                for (String s : list)
-                {
-                    if (s.startsWith("-X"))
-                    {
-                        if (i++ > 0)
-                        {
-                            stringbuilder.append(" ");
-                        }
-
-                        stringbuilder.append(s);
-                    }
-                }
-
-                return String.format("%d total; %s", new Object[] {Integer.valueOf(i), stringbuilder.toString()});
+                return "N/A (browser)";
             }
         });
         this.theReportCategory.func_189529_a("IntCache", new ICrashReportDetail<String>()

@@ -1,31 +1,21 @@
 package net.minecraft.util;
 
 import java.io.UnsupportedEncodingException;
-import java.security.GeneralSecurityException;
-import java.security.InvalidKeyException;
-import java.security.Key;
-import java.security.KeyFactory;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.spec.AlgorithmParameterSpec;
-import java.security.spec.EncodedKeySpec;
-import java.security.spec.InvalidKeySpecException;
-import java.security.spec.X509EncodedKeySpec;
-import javax.crypto.BadPaddingException;
-import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.KeyGenerator;
-import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
+import net.lax1dude.eaglercraft.v1_8.crypto.SHA1Digest;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
+import net.minecraft.util.EaglerCrypto.Key;
+import net.minecraft.util.EaglerCrypto.KeyPair;
+import net.minecraft.util.EaglerCrypto.PrivateKey;
+import net.minecraft.util.EaglerCrypto.PublicKey;
+import net.minecraft.util.EaglerCrypto.SecretKey;
 
+/**
+ * Eaglercraft: the JCE (java.security / javax.crypto) is unavailable in the browser, so the
+ * secret key and digest operations use the Eaglercraft implementations. The RSA steps of the
+ * vanilla protocol are not used by the Eaglercraft connection protocol.
+ */
 public class CryptManager
 {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -35,16 +25,9 @@ public class CryptManager
      */
     public static SecretKey createNewSharedKey()
     {
-        try
-        {
-            KeyGenerator keygenerator = KeyGenerator.getInstance("AES");
-            keygenerator.init(128);
-            return keygenerator.generateKey();
-        }
-        catch (NoSuchAlgorithmException nosuchalgorithmexception)
-        {
-            throw new Error(nosuchalgorithmexception);
-        }
+        byte[] abyte = new byte[16];
+        (new EaglercraftRandom()).nextBytes(abyte);
+        return new SecretKey(abyte);
     }
 
     /**
@@ -52,18 +35,7 @@ public class CryptManager
      */
     public static KeyPair generateKeyPair()
     {
-        try
-        {
-            KeyPairGenerator keypairgenerator = KeyPairGenerator.getInstance("RSA");
-            keypairgenerator.initialize(1024);
-            return keypairgenerator.generateKeyPair();
-        }
-        catch (NoSuchAlgorithmException nosuchalgorithmexception)
-        {
-            nosuchalgorithmexception.printStackTrace();
-            LOGGER.error("Key pair generation failed!");
-            return null;
-        }
+        return new KeyPair(new PublicKey(new byte[0]), new PrivateKey(new byte[0]));
     }
 
     /**
@@ -73,7 +45,7 @@ public class CryptManager
     {
         try
         {
-            return digestOperation("SHA-1", new byte[][] {serverId.getBytes("ISO_8859_1"), secretKey.getEncoded(), publicKey.getEncoded()});
+            return digestOperation(new byte[][] {serverId.getBytes("ISO_8859_1"), secretKey.getEncoded(), publicKey.getEncoded()});
         }
         catch (UnsupportedEncodingException unsupportedencodingexception)
         {
@@ -83,26 +55,20 @@ public class CryptManager
     }
 
     /**
-     * Compute a message digest on arbitrary byte[] data
+     * Compute a SHA-1 message digest on arbitrary byte[] data
      */
-    private static byte[] digestOperation(String algorithm, byte[]... data)
+    private static byte[] digestOperation(byte[]... data)
     {
-        try
-        {
-            MessageDigest messagedigest = MessageDigest.getInstance(algorithm);
+        SHA1Digest sha1digest = new SHA1Digest();
 
-            for (byte[] abyte : data)
-            {
-                messagedigest.update(abyte);
-            }
-
-            return messagedigest.digest();
-        }
-        catch (NoSuchAlgorithmException nosuchalgorithmexception)
+        for (byte[] abyte : data)
         {
-            nosuchalgorithmexception.printStackTrace();
-            return null;
+            sha1digest.update(abyte, 0, abyte.length);
         }
+
+        byte[] abyte1 = new byte[sha1digest.getDigestSize()];
+        sha1digest.doFinal(abyte1, 0);
+        return abyte1;
     }
 
     /**
@@ -110,113 +76,30 @@ public class CryptManager
      */
     public static PublicKey decodePublicKey(byte[] encodedKey)
     {
-        try
-        {
-            EncodedKeySpec encodedkeyspec = new X509EncodedKeySpec(encodedKey);
-            KeyFactory keyfactory = KeyFactory.getInstance("RSA");
-            return keyfactory.generatePublic(encodedkeyspec);
-        }
-        catch (NoSuchAlgorithmException var3)
-        {
-            ;
-        }
-        catch (InvalidKeySpecException var4)
-        {
-            ;
-        }
-
-        LOGGER.error("Public key reconstitute failed!");
-        return null;
+        return new PublicKey(encodedKey);
     }
 
     /**
-     * Decrypt shared secret AES key using RSA private key
+     * Decrypt shared secret AES key
      */
     public static SecretKey decryptSharedKey(PrivateKey key, byte[] secretKeyEncrypted)
     {
-        return new SecretKeySpec(decryptData(key, secretKeyEncrypted), "AES");
+        return new SecretKey(decryptData(key, secretKeyEncrypted));
     }
 
     /**
-     * Encrypt byte[] data with RSA public key
+     * The browser client does not perform RSA, data is passed through unchanged
      */
     public static byte[] encryptData(Key key, byte[] data)
     {
-        return cipherOperation(1, key, data);
+        return data;
     }
 
     /**
-     * Decrypt byte[] data with RSA private key
+     * The browser client does not perform RSA, data is passed through unchanged
      */
     public static byte[] decryptData(Key key, byte[] data)
     {
-        return cipherOperation(2, key, data);
-    }
-
-    /**
-     * Encrypt or decrypt byte[] data using the specified key
-     */
-    private static byte[] cipherOperation(int opMode, Key key, byte[] data)
-    {
-        try
-        {
-            return createTheCipherInstance(opMode, key.getAlgorithm(), key).doFinal(data);
-        }
-        catch (IllegalBlockSizeException illegalblocksizeexception)
-        {
-            illegalblocksizeexception.printStackTrace();
-        }
-        catch (BadPaddingException badpaddingexception)
-        {
-            badpaddingexception.printStackTrace();
-        }
-
-        LOGGER.error("Cipher data failed!");
-        return null;
-    }
-
-    /**
-     * Creates the Cipher Instance.
-     */
-    private static Cipher createTheCipherInstance(int opMode, String transformation, Key key)
-    {
-        try
-        {
-            Cipher cipher = Cipher.getInstance(transformation);
-            cipher.init(opMode, key);
-            return cipher;
-        }
-        catch (InvalidKeyException invalidkeyexception)
-        {
-            invalidkeyexception.printStackTrace();
-        }
-        catch (NoSuchAlgorithmException nosuchalgorithmexception)
-        {
-            nosuchalgorithmexception.printStackTrace();
-        }
-        catch (NoSuchPaddingException nosuchpaddingexception)
-        {
-            nosuchpaddingexception.printStackTrace();
-        }
-
-        LOGGER.error("Cipher creation failed!");
-        return null;
-    }
-
-    /**
-     * Creates an Cipher instance using the AES/CFB8/NoPadding algorithm. Used for protocol encryption.
-     */
-    public static Cipher createNetCipherInstance(int opMode, Key key)
-    {
-        try
-        {
-            Cipher cipher = Cipher.getInstance("AES/CFB8/NoPadding");
-            cipher.init(opMode, (Key)key, (AlgorithmParameterSpec)(new IvParameterSpec(key.getEncoded())));
-            return cipher;
-        }
-        catch (GeneralSecurityException generalsecurityexception)
-        {
-            throw new RuntimeException(generalsecurityexception);
-        }
+        return data;
     }
 }

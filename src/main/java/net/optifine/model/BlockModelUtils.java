@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite;
-import net.lax1dude.eaglercraft.v1_8.vector.Vector3f;
+import org.lwjgl.util.vector.Vector3f;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -83,7 +83,8 @@ public class BlockModelUtils {
 		boolean flag = false;
 		boolean flag1 = true;
 		FaceBakery facebakery = new FaceBakery();
-		BakedQuad bakedquad = facebakery.makeBakedQuad(vector3f, vector3f1, blockpartface, sprite, facing,
+		BakedQuad bakedquad = facebakery.makeBakedQuad(vector3f, vector3f1, blockpartface,
+				(net.minecraft.client.renderer.texture.TextureAtlasSprite)sprite, facing,
 				modelrotation, blockpartrotation, flag, flag1);
 		return bakedquad;
 	}
@@ -134,7 +135,7 @@ public class BlockModelUtils {
 
 		for (BakedQuad bakedquad : quads) {
 			if (bakedquad.getSprite() == spriteOld) {
-				bakedquad = new BreakingFour(bakedquad, spriteNew);
+				bakedquad = new BreakingFour(bakedquad, (net.minecraft.client.renderer.texture.TextureAtlasSprite)spriteNew);
 			}
 
 			list.add(bakedquad);

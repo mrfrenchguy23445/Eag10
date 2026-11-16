@@ -3,21 +3,17 @@ package net.minecraft.client;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
-import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
+import net.minecraft.client.network.ISessionService;
 import com.mojang.authlib.properties.PropertyMap;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -36,7 +32,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
 import javax.annotation.Nullable;
-import javax.imageio.ImageIO;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -60,6 +55,7 @@ import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.achievement.GuiAchievement;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.main.GameConfiguration;
+import net.lax1dude.eaglercraft.v1_8.Display;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.client.multiplayer.ServerData;
@@ -185,15 +181,12 @@ import net.minecraft.world.storage.WorldInfo;
 import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import org.lwjgl.LWJGLException;
-import org.lwjgl.Sys;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
+import net.lax1dude.eaglercraft.v1_8.Keyboard;
+import net.lax1dude.eaglercraft.v1_8.Mouse;
 import org.lwjgl.opengl.ContextCapabilities;
-import org.lwjgl.opengl.Display;
-import org.lwjgl.opengl.DisplayMode;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.opengl.OpenGLException;
 import org.lwjgl.opengl.PixelFormat;
@@ -207,7 +200,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
 
     /** A 10MiB preallocation to ensure the heap is reasonably sized. */
     public static byte[] memoryReserve = new byte[10485760];
-    private static final List<DisplayMode> MAC_DISPLAY_MODES = Lists.newArrayList(new DisplayMode[] {new DisplayMode(2560, 1600), new DisplayMode(2880, 1800)});
     private final File fileResourcepacks;
     private final PropertyMap twitchDetails;
 
@@ -299,7 +291,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     private final File fileAssets;
     private final String launchedVersion;
     private final String versionType;
-    private final Proxy proxy;
     private ISaveFormat saveLoader;
 
     /**
@@ -361,10 +352,10 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     private SoundHandler mcSoundHandler;
     private MusicTicker mcMusicTicker;
     private ResourceLocation mojangLogo;
-    private final MinecraftSessionService sessionService;
+    private final ISessionService sessionService;
     private SkinManager skinManager;
     private final Queue < FutureTask<? >> scheduledTasks = Queues. < FutureTask<? >> newArrayDeque();
-    private final Thread mcThread = Thread.currentThread();
+
     private ModelManager modelManager;
 
     /* Eaglercraft additions */
@@ -433,8 +424,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         this.twitchDetails = gameConfig.userInfo.userProperties;
         this.profileProperties = gameConfig.userInfo.profileProperties;
         this.mcDefaultResourcePack = new DefaultResourcePack(gameConfig.folderInfo.getAssetsIndex());
-        this.proxy = gameConfig.userInfo.proxy == null ? Proxy.NO_PROXY : gameConfig.userInfo.proxy;
-        this.sessionService = (new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString())).createMinecraftSessionService();
+        this.sessionService = new net.minecraft.client.network.EaglerSessionService();
         this.session = gameConfig.userInfo.session;
         LOGGER.info("Setting user: {}", new Object[] {this.session.getUsername()});
         LOGGER.debug("(Session ID is {})", new Object[] {this.session.getSessionID()});
@@ -453,7 +443,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
             this.serverPort = gameConfig.serverInfo.serverPort;
         }
 
-        ImageIO.setUseCache(false);
         Bootstrap.register();
         this.dataFixer = DataFixesManager.createFixer();
     }
@@ -543,7 +532,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
             this.displayHeight = this.gameSettings.overrideHeight;
         }
 
-        LOGGER.info("LWJGL Version: {}", new Object[] {Sys.getVersion()});
+        LOGGER.info("LWJGL Version: {}", new Object[] {"EaglercraftX"});
         this.setWindowIcon();
         this.setInitialDisplayMode();
         this.createDisplay();
@@ -650,16 +639,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
             this.toggleFullscreen();
         }
 
-        try
-        {
-            Display.setVSyncEnabled(this.gameSettings.enableVsync);
-        }
-        catch (OpenGLException var2)
-        {
-            this.gameSettings.enableVsync = false;
-            this.gameSettings.saveOptions();
-        }
-
         this.renderGlobal.makeEntityOutlineShader();
     }
 
@@ -674,79 +653,19 @@ public class Minecraft implements IThreadListener, ISnooperInfo
 
     private void createDisplay() throws LWJGLException
     {
-        Display.setResizable(true);
-        Display.setTitle("Minecraft 1.10");
-
-        try
-        {
-            Display.create((new PixelFormat()).withDepthBits(24));
-        }
-        catch (LWJGLException lwjglexception)
-        {
-            LOGGER.error((String)"Couldn\'t set pixel format", (Throwable)lwjglexception);
-
-            try
-            {
-                Thread.sleep(1000L);
-            }
-            catch (InterruptedException var3)
-            {
-                ;
-            }
-
-            if (this.fullscreen)
-            {
-                this.updateDisplayMode();
-            }
-
-            Display.create();
-        }
+        // Eaglercraft: the canvas is created and sized by the browser
+        this.displayWidth = Math.max(1, net.lax1dude.eaglercraft.v1_8.Display.getWidth());
+        this.displayHeight = Math.max(1, net.lax1dude.eaglercraft.v1_8.Display.getHeight());
     }
 
     private void setInitialDisplayMode() throws LWJGLException
     {
-        if (this.fullscreen)
-        {
-            Display.setFullscreen(true);
-            DisplayMode displaymode = Display.getDisplayMode();
-            this.displayWidth = Math.max(1, displaymode.getWidth());
-            this.displayHeight = Math.max(1, displaymode.getHeight());
-        }
-        else
-        {
-            Display.setDisplayMode(new DisplayMode(this.displayWidth, this.displayHeight));
-        }
+        // Eaglercraft: display mode is controlled by the browser canvas
     }
 
     private void setWindowIcon()
     {
-        Util.EnumOS util$enumos = Util.getOSType();
-
-        if (util$enumos != Util.EnumOS.OSX)
-        {
-            InputStream inputstream = null;
-            InputStream inputstream1 = null;
-
-            try
-            {
-                inputstream = this.mcDefaultResourcePack.getInputStreamAssets(new ResourceLocation("icons/icon_16x16.png"));
-                inputstream1 = this.mcDefaultResourcePack.getInputStreamAssets(new ResourceLocation("icons/icon_32x32.png"));
-
-                if (inputstream != null && inputstream1 != null)
-                {
-                    Display.setIcon(new ByteBuffer[] {this.readImageToBuffer(inputstream), this.readImageToBuffer(inputstream1)});
-                }
-            }
-            catch (IOException ioexception)
-            {
-                LOGGER.error((String)"Couldn\'t set icon", (Throwable)ioexception);
-            }
-            finally
-            {
-                IOUtils.closeQuietly(inputstream);
-                IOUtils.closeQuietly(inputstream1);
-            }
-        }
+        // Eaglercraft: the browser uses the page favicon
     }
 
     private static boolean isJvm64bit()
@@ -815,25 +734,8 @@ public class Minecraft implements IThreadListener, ISnooperInfo
      */
     public void displayCrashReport(CrashReport crashReportIn)
     {
-        File file1 = new File(getMinecraft().mcDataDir, "crash-reports");
-        File file2 = new File(file1, "crash-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + "-client.txt");
-        Bootstrap.printToSYSOUT(crashReportIn.getCompleteReport());
-
-        if (crashReportIn.getFile() != null)
-        {
-            Bootstrap.printToSYSOUT("#@!@# Game crashed! Crash report saved to: #@!@# " + crashReportIn.getFile());
-            System.exit(-1);
-        }
-        else if (crashReportIn.saveToFile(file2))
-        {
-            Bootstrap.printToSYSOUT("#@!@# Game crashed! Crash report saved to: #@!@# " + file2.getAbsolutePath());
-            System.exit(-1);
-        }
-        else
-        {
-            Bootstrap.printToSYSOUT("#@?@# Game crashed! Crash report could not be saved. #@?@#");
-            System.exit(-2);
-        }
+        // Eaglercraft: no JVM exit in the browser, the report is logged and shown in-game
+        LOGGER.error(crashReportIn.getCompleteReport());
     }
 
     public boolean isUnicode()
@@ -886,8 +788,8 @@ public class Minecraft implements IThreadListener, ISnooperInfo
 
     private ByteBuffer readImageToBuffer(InputStream imageStream) throws IOException
     {
-        BufferedImage bufferedimage = ImageIO.read(imageStream);
-        int[] aint = bufferedimage.getRGB(0, 0, bufferedimage.getWidth(), bufferedimage.getHeight(), (int[])null, 0, bufferedimage.getWidth());
+        net.lax1dude.eaglercraft.v1_8.opengl.ImageData imagedata = net.lax1dude.eaglercraft.v1_8.opengl.ImageData.loadImageFile(imageStream);
+        int[] aint = imagedata.pixels;
         ByteBuffer bytebuffer = ByteBuffer.allocate(4 * aint.length);
 
         for (int i : aint)
@@ -901,55 +803,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
 
     private void updateDisplayMode() throws LWJGLException
     {
-        Set<DisplayMode> set = Sets.<DisplayMode>newHashSet();
-        Collections.addAll(set, Display.getAvailableDisplayModes());
-        DisplayMode displaymode = Display.getDesktopDisplayMode();
-
-        if (!set.contains(displaymode) && Util.getOSType() == Util.EnumOS.OSX)
-        {
-            label53:
-
-            for (DisplayMode displaymode1 : MAC_DISPLAY_MODES)
-            {
-                boolean flag = true;
-
-                for (DisplayMode displaymode2 : set)
-                {
-                    if (displaymode2.getBitsPerPixel() == 32 && displaymode2.getWidth() == displaymode1.getWidth() && displaymode2.getHeight() == displaymode1.getHeight())
-                    {
-                        flag = false;
-                        break;
-                    }
-                }
-
-                if (!flag)
-                {
-                    Iterator iterator = set.iterator();
-                    DisplayMode displaymode3;
-
-                    while (true)
-                    {
-                        if (!iterator.hasNext())
-                        {
-                            continue label53;
-                        }
-
-                        displaymode3 = (DisplayMode)iterator.next();
-
-                        if (displaymode3.getBitsPerPixel() == 32 && displaymode3.getWidth() == displaymode1.getWidth() / 2 && displaymode3.getHeight() == displaymode1.getHeight() / 2)
-                        {
-                            break;
-                        }
-                    }
-
-                    displaymode = displaymode3;
-                }
-            }
-        }
-
-        Display.setDisplayMode(displaymode);
-        this.displayWidth = displaymode.getWidth();
-        this.displayHeight = displaymode.getHeight();
+        // Eaglercraft: resolution is managed by the browser canvas
     }
 
     private void drawSplashScreen(TextureManager textureManagerInstance) throws LWJGLException
@@ -973,7 +827,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         try
         {
             inputstream = this.mcDefaultResourcePack.getInputStream(LOCATION_MOJANG_PNG);
-            this.mojangLogo = textureManagerInstance.getDynamicTextureLocation("logo", new DynamicTexture(ImageIO.read(inputstream)));
+            this.mojangLogo = textureManagerInstance.getDynamicTextureLocation("logo", new DynamicTexture(net.lax1dude.eaglercraft.v1_8.opengl.ImageData.loadImageFile(inputstream)));
             textureManagerInstance.bindTexture(this.mojangLogo);
         }
         catch (IOException ioexception)
@@ -1124,15 +978,10 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         }
         finally
         {
-            Display.destroy();
+            // Eaglercraft: the canvas is owned by the browser
 
-            if (!this.hasCrashed)
-            {
-                System.exit(0);
-            }
+            // Eaglercraft: no JVM to exit in the browser
         }
-
-        System.gc();
     }
 
     /**
@@ -1143,7 +992,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         long i = System.nanoTime();
         this.mcProfiler.startSection("root");
 
-        if (Display.isCreated() && Display.isCloseRequested())
+        if (Display.isCloseRequested())
         {
             this.shutdown();
         }
@@ -1254,7 +1103,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         if (this.isFramerateLimitBelowMax())
         {
             this.mcProfiler.startSection("fpslimit_wait");
-            Display.sync(this.getLimitFramerate());
+            Display.update(this.getLimitFramerate());
             this.mcProfiler.endSection();
         }
 
@@ -1326,8 +1175,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         {
             ;
         }
-
-        System.gc();
     }
 
     /**
@@ -1700,66 +1547,21 @@ public class Minecraft implements IThreadListener, ISnooperInfo
      */
     public void toggleFullscreen()
     {
-        try
+        // Eaglercraft: fullscreen is handled by the browser
+        net.lax1dude.eaglercraft.v1_8.Display.toggleFullscreen();
+        this.fullscreen = net.lax1dude.eaglercraft.v1_8.Display.isFullscreen();
+        this.gameSettings.fullScreen = this.fullscreen;
+
+        if (this.currentScreen != null)
         {
-            this.fullscreen = !this.fullscreen;
-            this.gameSettings.fullScreen = this.fullscreen;
-
-            if (this.fullscreen)
-            {
-                this.updateDisplayMode();
-                this.displayWidth = Display.getDisplayMode().getWidth();
-                this.displayHeight = Display.getDisplayMode().getHeight();
-
-                if (this.displayWidth <= 0)
-                {
-                    this.displayWidth = 1;
-                }
-
-                if (this.displayHeight <= 0)
-                {
-                    this.displayHeight = 1;
-                }
-            }
-            else
-            {
-                Display.setDisplayMode(new DisplayMode(this.tempDisplayWidth, this.tempDisplayHeight));
-                this.displayWidth = this.tempDisplayWidth;
-                this.displayHeight = this.tempDisplayHeight;
-
-                if (this.displayWidth <= 0)
-                {
-                    this.displayWidth = 1;
-                }
-
-                if (this.displayHeight <= 0)
-                {
-                    this.displayHeight = 1;
-                }
-            }
-
-            if (this.currentScreen != null)
-            {
-                this.resize(this.displayWidth, this.displayHeight);
-            }
-            else
-            {
-                this.updateFramebufferSize();
-            }
-
-            Display.setFullscreen(this.fullscreen);
-            Display.setVSyncEnabled(this.gameSettings.enableVsync);
-            this.updateDisplay();
+            this.resize(this.displayWidth, this.displayHeight);
         }
-        catch (Exception exception)
+        else
         {
-            LOGGER.error((String)"Couldn\'t toggle fullscreen", (Throwable)exception);
+            this.updateFramebufferSize();
         }
     }
 
-    /**
-     * Called to resize the current screen.
-     */
     private void resize(int width, int height)
     {
         this.displayWidth = Math.max(1, width);
@@ -2440,14 +2242,10 @@ public class Minecraft implements IThreadListener, ISnooperInfo
 
         try
         {
-            YggdrasilAuthenticationService yggdrasilauthenticationservice = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
-            MinecraftSessionService minecraftsessionservice = yggdrasilauthenticationservice.createMinecraftSessionService();
-            GameProfileRepository gameprofilerepository = yggdrasilauthenticationservice.createProfileRepository();
-            PlayerProfileCache playerprofilecache = new PlayerProfileCache(gameprofilerepository, new File(this.mcDataDir, MinecraftServer.USER_CACHE_FILE.getName()));
-            TileEntitySkull.setProfileCache(playerprofilecache);
+            ISessionService minecraftsessionservice = new net.minecraft.client.network.EaglerSessionService();
+            TileEntitySkull.setProfileCache(null);
             TileEntitySkull.setSessionService(minecraftsessionservice);
-            PlayerProfileCache.setOnlineMode(false);
-            this.theIntegratedServer = new IntegratedServer(this, folderName, worldName, worldSettingsIn, yggdrasilauthenticationservice, minecraftsessionservice, gameprofilerepository, playerprofilecache);
+            this.theIntegratedServer = new IntegratedServer(this, folderName, worldName, worldSettingsIn, null, minecraftsessionservice, null, null);
             this.theIntegratedServer.startServerThread();
             this.integratedServerIsRunning = true;
         }
@@ -2563,13 +2361,9 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         {
             if (!this.integratedServerIsRunning)
             {
-                AuthenticationService authenticationservice = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
-                MinecraftSessionService minecraftsessionservice = authenticationservice.createMinecraftSessionService();
-                GameProfileRepository gameprofilerepository = authenticationservice.createProfileRepository();
-                PlayerProfileCache playerprofilecache = new PlayerProfileCache(gameprofilerepository, new File(this.mcDataDir, MinecraftServer.USER_CACHE_FILE.getName()));
-                TileEntitySkull.setProfileCache(playerprofilecache);
+                ISessionService minecraftsessionservice = new net.minecraft.client.network.EaglerSessionService();
+                TileEntitySkull.setProfileCache(null);
                 TileEntitySkull.setSessionService(minecraftsessionservice);
-                PlayerProfileCache.setOnlineMode(false);
             }
 
             if (this.thePlayer == null)
@@ -2589,8 +2383,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
             this.saveLoader.flushCache();
             this.thePlayer = null;
         }
-
-        System.gc();
         this.systemTime = 0L;
     }
 
@@ -2874,7 +2666,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         {
             public String call()
             {
-                return Sys.getVersion();
+                return "EaglercraftX";
             }
         });
         theCrash.getCategory().func_189529_a("OpenGL", new ICrashReportDetail<String>()
@@ -2990,7 +2782,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     {
         playerSnooper.addClientStat("fps", Integer.valueOf(debugFPS));
         playerSnooper.addClientStat("vsync_enabled", Boolean.valueOf(this.gameSettings.enableVsync));
-        playerSnooper.addClientStat("display_frequency", Integer.valueOf(Display.getDisplayMode().getFrequency()));
         playerSnooper.addClientStat("display_type", this.fullscreen ? "fullscreen" : "windowed");
         playerSnooper.addClientStat("run_time", Long.valueOf((MinecraftServer.getCurrentTimeMillis() - playerSnooper.getMinecraftStartTimeMillis()) / 60L * 1000L));
         playerSnooper.addClientStat("current_action", this.getCurrentAction());
@@ -3135,7 +2926,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
 
         if (gameprofile != null && gameprofile.getId() != null)
         {
-            playerSnooper.addStatToSnooper("uuid", Hashing.sha1().hashBytes(gameprofile.getId().toString().getBytes(Charsets.ISO_8859_1)).toString());
+            playerSnooper.addStatToSnooper("uuid", gameprofile.getId().toString());
         }
     }
 
@@ -3240,7 +3031,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
      */
     public static long getSystemTime()
     {
-        return Sys.getTime() * 1000L / Sys.getTimerResolution();
+        return net.lax1dude.eaglercraft.v1_8.EagRuntime.steadyTimeMillis();
     }
 
     /**
@@ -3268,11 +3059,6 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         }
 
         return this.profileProperties;
-    }
-
-    public Proxy getProxy()
-    {
-        return this.proxy;
     }
 
     public TextureManager getTextureManager()
@@ -3343,7 +3129,7 @@ public class Minecraft implements IThreadListener, ISnooperInfo
         }
     }
 
-    public MinecraftSessionService getSessionService()
+    public ISessionService getSessionService()
     {
         return this.sessionService;
     }
@@ -3395,12 +3181,19 @@ public class Minecraft implements IThreadListener, ISnooperInfo
     public ListenableFuture<Object> addScheduledTask(Runnable runnableToSchedule)
     {
         Validate.notNull(runnableToSchedule);
-        return this.<Object>addScheduledTask(Executors.callable(runnableToSchedule));
+        return this.<Object>addScheduledTask(new java.util.concurrent.Callable<Object>()
+        {
+            public Object call()
+            {
+                runnableToSchedule.run();
+                return null;
+            }
+        });
     }
 
     public boolean isCallingFromMinecraftThread()
     {
-        return Thread.currentThread() == this.mcThread;
+        return true;
     }
 
     public BlockRendererDispatcher getBlockRendererDispatcher()

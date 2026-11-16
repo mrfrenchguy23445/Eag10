@@ -5,8 +5,8 @@ import com.google.common.collect.Lists;
 import java.io.IOException;
 import javax.annotation.Nullable;
 import net.minecraft.client.resources.I18n;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class GuiWorldSelection extends GuiScreen implements GuiYesNoCallback
 {

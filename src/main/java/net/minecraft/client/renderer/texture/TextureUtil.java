@@ -1,11 +1,11 @@
 package net.minecraft.client.renderer.texture;
 
-import java.awt.image.BufferedImage;
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.IntBuffer;
-import javax.imageio.ImageIO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
@@ -13,8 +13,8 @@ import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class TextureUtil
 {
@@ -40,7 +40,7 @@ public class TextureUtil
         GlStateManager.deleteTexture(textureId);
     }
 
-    public static int uploadTextureImage(int p_110987_0_, BufferedImage p_110987_1_)
+    public static int uploadTextureImage(int p_110987_0_, ImageData p_110987_1_)
     {
         return uploadTextureImageAllocate(p_110987_0_, p_110987_1_, false, false);
     }
@@ -186,9 +186,9 @@ public class TextureUtil
         }
     }
 
-    public static int uploadTextureImageAllocate(int p_110989_0_, BufferedImage p_110989_1_, boolean blur, boolean clamp)
+    public static int uploadTextureImageAllocate(int p_110989_0_, ImageData p_110989_1_, boolean blur, boolean clamp)
     {
-        allocateTexture(p_110989_0_, p_110989_1_.getWidth(), p_110989_1_.getHeight());
+        allocateTexture(p_110989_0_, p_110989_1_.width, p_110989_1_.height);
         return uploadTextureImageSub(p_110989_0_, p_110989_1_, 0, 0, blur, clamp);
     }
 
@@ -216,17 +216,17 @@ public class TextureUtil
         }
     }
 
-    public static int uploadTextureImageSub(int textureId, BufferedImage p_110995_1_, int p_110995_2_, int p_110995_3_, boolean p_110995_4_, boolean p_110995_5_)
+    public static int uploadTextureImageSub(int textureId, ImageData p_110995_1_, int p_110995_2_, int p_110995_3_, boolean p_110995_4_, boolean p_110995_5_)
     {
         bindTexture(textureId);
         uploadTextureImageSubImpl(p_110995_1_, p_110995_2_, p_110995_3_, p_110995_4_, p_110995_5_);
         return textureId;
     }
 
-    private static void uploadTextureImageSubImpl(BufferedImage p_110993_0_, int p_110993_1_, int p_110993_2_, boolean p_110993_3_, boolean p_110993_4_)
+    private static void uploadTextureImageSubImpl(ImageData p_110993_0_, int p_110993_1_, int p_110993_2_, boolean p_110993_3_, boolean p_110993_4_)
     {
-        int i = p_110993_0_.getWidth();
-        int j = p_110993_0_.getHeight();
+        int i = p_110993_0_.width;
+        int j = p_110993_0_.height;
         int k = 4194304 / i;
         int[] aint = new int[k * i];
         setTextureBlurred(p_110993_3_);
@@ -237,7 +237,7 @@ public class TextureUtil
             int i1 = l / i;
             int j1 = Math.min(k, j - i1);
             int k1 = i * j1;
-            p_110993_0_.getRGB(0, i1, i, j1, aint, 0, i);
+            System.arraycopy(p_110993_0_.pixels, i1 * i, aint, 0, i * j1);
             copyToBuffer(aint, k1);
             GlStateManager.glTexSubImage2D(3553, 0, p_110993_1_, p_110993_2_ + i1, i, j1, 32993, 33639, DATA_BUFFER);
         }
@@ -308,12 +308,8 @@ public class TextureUtil
         try
         {
             iresource = resourceManager.getResource(imageLocation);
-            BufferedImage bufferedimage = readBufferedImage(iresource.getInputStream());
-            int i = bufferedimage.getWidth();
-            int j = bufferedimage.getHeight();
-            int[] aint = new int[i * j];
-            bufferedimage.getRGB(0, 0, i, j, aint, 0, i);
-            aint1 = aint;
+            ImageData imagedata = readImageData(iresource.getInputStream());
+            aint1 = imagedata.pixels;
         }
         finally
         {
@@ -323,20 +319,28 @@ public class TextureUtil
         return aint1;
     }
 
-    public static BufferedImage readBufferedImage(InputStream imageStream) throws IOException
+    /**
+     * Eaglercraft: image decoding goes through the browser image decoder instead of javax.imageio
+     */
+    public static ImageData readImageData(InputStream imageStream) throws IOException
     {
-        BufferedImage bufferedimage;
+        ImageData imagedata;
 
         try
         {
-            bufferedimage = ImageIO.read(imageStream);
+            imagedata = ImageData.loadImageFile(imageStream);
+
+            if (imagedata == null)
+            {
+                throw new IOException("Could not decode image");
+            }
         }
         finally
         {
             IOUtils.closeQuietly(imageStream);
         }
 
-        return bufferedimage;
+        return imagedata;
     }
 
     public static int[] updateAnaglyph(int[] p_110985_0_)

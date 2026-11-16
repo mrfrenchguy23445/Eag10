@@ -33,11 +33,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.EnumDifficulty;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.Display;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.Keyboard;
+import net.lax1dude.eaglercraft.v1_8.Mouse;
+import net.lax1dude.eaglercraft.v1_8.Display;
 
 public class GameSettings
 {
@@ -111,6 +111,8 @@ public class GameSettings
     public int ambientOcclusion = 2;
     public List<String> resourcePacks = Lists.<String>newArrayList();
     public List<String> incompatibleResourcePacks = Lists.<String>newArrayList();
+    /** 1.8 name for incompatibleResourcePacks. */
+    public List<String> field_183018_l = this.incompatibleResourcePacks;
     public EntityPlayer.EnumChatVisibility chatVisibility = EntityPlayer.EnumChatVisibility.FULL;
     public boolean chatColours = true;
     public boolean chatLinks = true;
@@ -449,7 +451,7 @@ public class GameSettings
         if (settingsOption == GameSettings.Options.ENABLE_VSYNC)
         {
             this.enableVsync = !this.enableVsync;
-            Display.setVSyncEnabled(this.enableVsync);
+            Display.setVSync(this.enableVsync);
         }
 
         if (settingsOption == GameSettings.Options.USE_VBO)
@@ -1041,6 +1043,48 @@ public class GameSettings
     /**
      * Saves the options to the options file.
      */
+    /** Eaglercraft: serialize the options file to bytes for profile export. */
+    public byte[] writeOptions()
+    {
+        this.saveOptions();
+
+        try
+        {
+            if (this.optionsFile != null && this.optionsFile.exists())
+            {
+                return java.nio.file.Files.readAllBytes(this.optionsFile.toPath());
+            }
+        }
+        catch (java.io.IOException ioexception)
+        {
+        }
+
+        return net.lax1dude.eaglercraft.v1_8.EagRuntime.getStorage("g");
+    }
+
+    /** Eaglercraft: restore the options file from bytes and reload it. */
+    public void loadOptions(byte[] data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (this.optionsFile != null)
+            {
+                java.nio.file.Files.write(this.optionsFile.toPath(), data);
+            }
+        }
+        catch (java.io.IOException ioexception)
+        {
+        }
+
+        net.lax1dude.eaglercraft.v1_8.EagRuntime.setStorage("g", data);
+        this.loadOptions();
+    }
+
     public void saveOptions()
     {
         PrintWriter printwriter = null;

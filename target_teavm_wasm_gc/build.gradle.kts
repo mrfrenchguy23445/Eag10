@@ -45,6 +45,17 @@ dependencies {
 	implementation(libs.bundles.common)
 }
 
+
+// Eaglercraft: libraries that only the desktop vanilla client needs, excluded from the
+// wasm-gc link so TeaVM never tries to compile their JVM-only implementations
+configurations.all {
+	exclude(group = "org.apache.logging.log4j")
+	exclude(group = "org.slf4j")
+	exclude(group = "io.netty")
+	exclude(group = "net.sf.jopt-simple")
+	exclude(group = "com.github.dblock")
+}
+
 val wasmFolder = "javascript"
 val wasmOutputFileName = "classes.wasm"
 
@@ -57,9 +68,10 @@ teavm.wasmGC {
 	mainClass = "net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass"
 	outputDir = file(wasmFolder)
 	properties = mapOf("java.util.TimeZone.autodetect" to "true")
-	debugInformation = true
+	debugInformation = false
 	debugInfoLocation = WasmDebugInfoLocation.EXTERNAL;
-	debugInfoLevel = WasmDebugInfoLevel.DEOBFUSCATION;
+	debugInfoLevel = WasmDebugInfoLevel.FULL;
+    obfuscated = false;
 	minDirectBuffersSize = 32
 	maxDirectBuffersSize = 512
 	disassembly = true

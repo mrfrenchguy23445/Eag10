@@ -278,7 +278,7 @@ public class Config {
 				}
 			}
 
-			DefaultResourcePack res = mc.getDefaultResourcePack();
+			IResourcePack res = mc.getDefaultResourcePack();
 			if (res.resourceExists(p_getDefiningResourcePack_0_)) {
 				return res;
 			} else {

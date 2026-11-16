@@ -31,8 +31,8 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.NibbleArray;
 import net.minecraft.world.storage.IThreadedFileIO;
 import net.minecraft.world.storage.ThreadedFileIOBase;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO
 {
@@ -49,6 +49,13 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO
     {
         this.chunkSaveLocation = chunkSaveLocationIn;
         this.dataFixer = dataFixerIn;
+    }
+
+    /** Eaglercraft: subclasses that read/write through the virtual filesystem use this. */
+    protected AnvilChunkLoader()
+    {
+        this.chunkSaveLocation = null;
+        this.dataFixer = net.minecraft.util.datafix.DataFixesManager.createFixer();
     }
 
     @Nullable
@@ -268,7 +275,7 @@ public class AnvilChunkLoader implements IChunkLoader, IThreadedFileIO
      * Writes the Chunk passed as an argument to the NBTTagCompound also passed, using the World argument to retrieve
      * the Chunk's last update time.
      */
-    private void writeChunkToNBT(Chunk chunkIn, World worldIn, NBTTagCompound compound)
+    protected void writeChunkToNBT(Chunk chunkIn, World worldIn, NBTTagCompound compound)
     {
         compound.setInteger("xPos", chunkIn.xPosition);
         compound.setInteger("zPos", chunkIn.zPosition);

@@ -1,6 +1,8 @@
 package net.minecraft.client.multiplayer;
 
+import java.io.IOException;
 import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
+import net.minecraft.util.text.TextComponentString;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockCommandBlock;
@@ -364,7 +366,14 @@ public class PlayerControllerMP
 
         if (this.connection.getNetworkManager().isChannelOpen())
         {
-            this.connection.getNetworkManager().processReceivedPackets();
+            try
+            {
+                this.connection.getNetworkManager().processReceivedPackets();
+            }
+            catch (IOException ioexception)
+            {
+                this.connection.getNetworkManager().closeChannel(new TextComponentString(ioexception.toString()));
+            }
         }
         else
         {

@@ -9,15 +9,15 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.handshake.client.C00Handshake;
 import net.minecraft.network.login.client.CPacketLoginStart;
 import net.minecraft.util.text.TextComponentTranslation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class RealmsConnect
 {
     private static final Logger LOGGER = LogManager.getLogger();
     private final RealmsScreen onlineScreen;
     private volatile boolean aborted;
-    private NetworkManager connection;
+    private net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager connection;
 
     public RealmsConnect(RealmsScreen onlineScreenIn)
     {
@@ -42,7 +42,7 @@ public class RealmsConnect
                         return;
                     }
 
-                    RealmsConnect.this.connection = NetworkManager.createNetworkManagerAndConnect(inetaddress, p_connect_2_, Minecraft.getMinecraft().gameSettings.isUsingNativeTransport());
+                    RealmsConnect.this.connection = net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager.createNetworkManagerAndConnect(inetaddress, p_connect_2_, Minecraft.getMinecraft().gameSettings.isUsingNativeTransport());
 
                     if (RealmsConnect.this.aborted)
                     {
@@ -118,7 +118,14 @@ public class RealmsConnect
         {
             if (this.connection.isChannelOpen())
             {
-                this.connection.processReceivedPackets();
+                try
+                {
+                    this.connection.processReceivedPackets();
+                }
+                catch (java.io.IOException ioexception)
+                {
+                    this.connection.closeChannel(new net.minecraft.util.text.TextComponentString(ioexception.toString()));
+                }
             }
             else
             {

@@ -1,5 +1,7 @@
 package net.minecraft.server;
 
+import net.minecraft.util.EaglerCrypto;
+
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
@@ -8,19 +10,15 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
+import net.minecraft.client.network.ISessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import net.lax1dude.eaglercraft.v1_8.netty.ByteBuf;
 import net.lax1dude.eaglercraft.v1_8.netty.ByteBufOutputStream;
 import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import io.netty.handler.codec.base64.Base64;
-import java.awt.GraphicsEnvironment;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.net.Proxy;
-import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
@@ -33,7 +31,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
 import javax.annotation.Nullable;
-import javax.imageio.ImageIO;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandResultStats;
 import net.minecraft.command.ICommandManager;
@@ -78,8 +75,8 @@ import net.minecraft.world.storage.ISaveFormat;
 import net.minecraft.world.storage.ISaveHandler;
 import net.minecraft.world.storage.WorldInfo;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public abstract class MinecraftServer implements Runnable, ICommandSender, IThreadListener, ISnooperInfo
 {
@@ -117,7 +114,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
     /** Incremented every tick. */
     private int tickCounter;
-    protected final Proxy serverProxy;
+    protected final Object serverProxy;
 
     /**
      * The task the server is currently working on(and will output on outputPercentRemaining).
@@ -150,7 +147,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
     /** Stats are [dimension][tick%100] system.nanoTime is stored. */
     public long[][] timeOfLastDimensionTick;
-    private KeyPair serverKeyPair;
+    private EaglerCrypto.KeyPair serverKeyPair;
 
     /** Username of the server owner (for integrated servers) */
     private String serverOwner;
@@ -172,16 +169,16 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     private boolean startProfiling;
     private boolean isGamemodeForced;
     private final YggdrasilAuthenticationService authService;
-    private final MinecraftSessionService sessionService;
+    private final ISessionService sessionService;
     private final GameProfileRepository profileRepo;
     private final PlayerProfileCache profileCache;
     private long nanoTimeSinceStatusRefresh;
-    public final Queue < FutureTask<? >> futureTaskQueue = Queues. < FutureTask<? >> newArrayDeque();
+    public final Queue < net.lax1dude.eaglercraft.v1_8.concurrent.EaglerFutureTask<? >> futureTaskQueue = new java.util.ArrayDeque<net.lax1dude.eaglercraft.v1_8.concurrent.EaglerFutureTask<? >>();
     private Thread serverThread;
     public long currentTime = getCurrentTimeMillis();
     private boolean worldIconSet;
 
-    public MinecraftServer(File anvilFileIn, Proxy proxyIn, DataFixer dataFixerIn, YggdrasilAuthenticationService authServiceIn, MinecraftSessionService sessionServiceIn, GameProfileRepository profileRepoIn, PlayerProfileCache profileCacheIn)
+    public MinecraftServer(File anvilFileIn, Object proxyIn, DataFixer dataFixerIn, YggdrasilAuthenticationService authServiceIn, ISessionService sessionServiceIn, GameProfileRepository profileRepoIn, PlayerProfileCache profileCacheIn)
     {
         this.serverProxy = proxyIn;
         this.authService = authServiceIn;
@@ -691,12 +688,34 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
             try
             {
-                BufferedImage bufferedimage = ImageIO.read(file1);
-                Validate.validState(bufferedimage.getWidth() == 64, "Must be 64 pixels wide", new Object[0]);
-                Validate.validState(bufferedimage.getHeight() == 64, "Must be 64 pixels high", new Object[0]);
-                ImageIO.write(bufferedimage, "PNG", (OutputStream)(new ByteBufOutputStream(bytebuf)));
-                ByteBuf bytebuf1 = Base64.encode(bytebuf);
-                response.setFavicon("data:image/png;base64," + bytebuf1.toString(Charsets.UTF_8));
+                java.io.FileInputStream fileinputstream = new java.io.FileInputStream(file1);
+                byte[] iconBytes = new byte[(int)file1.length()];
+
+                try
+                {
+                    int i1 = 0;
+
+                    while (i1 < iconBytes.length)
+                    {
+                        int i2 = fileinputstream.read(iconBytes, i1, iconBytes.length - i1);
+
+                        if (i2 < 0)
+                        {
+                            break;
+                        }
+
+                        i1 += i2;
+                    }
+                }
+                finally
+                {
+                    fileinputstream.close();
+                }
+
+                net.lax1dude.eaglercraft.v1_8.opengl.ImageData imagedata = net.lax1dude.eaglercraft.v1_8.opengl.ImageData.loadImageFile(iconBytes);
+                Validate.validState(imagedata != null && imagedata.width == 64, "Must be 64 pixels wide", new Object[0]);
+                Validate.validState(imagedata.height == 64, "Must be 64 pixels high", new Object[0]);
+                response.setFavicon("data:image/png;base64," + net.lax1dude.eaglercraft.v1_8.Base64.encodeBase64String(iconBytes));
             }
             catch (Exception exception)
             {
@@ -808,7 +827,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         {
             while (!this.futureTaskQueue.isEmpty())
             {
-                Util.runTask((FutureTask)this.futureTaskQueue.poll(), LOG);
+                ((Runnable)this.futureTaskQueue.poll()).run();
             }
         }
 
@@ -885,8 +904,8 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
     public void startServerThread()
     {
-        this.serverThread = new Thread(this, "Server thread");
-        this.serverThread.start();
+        // Eaglercraft: the integrated server is driven by its worker, there are no Java threads
+        this.run();
     }
 
     /**
@@ -1069,9 +1088,9 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     }
 
     /**
-     * Gets KeyPair instanced in MinecraftServer.
+     * Gets EaglerCrypto.KeyPair instanced in MinecraftServer.
      */
-    public KeyPair getKeyPair()
+    public EaglerCrypto.KeyPair getKeyPair()
     {
         return this.serverKeyPair;
     }
@@ -1117,7 +1136,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         return this.worldName;
     }
 
-    public void setKeyPair(KeyPair keyPair)
+    public void setKeyPair(EaglerCrypto.KeyPair keyPair)
     {
         this.serverKeyPair = keyPair;
     }
@@ -1239,7 +1258,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     {
         playerSnooper.addStatToSnooper("singleplayer", Boolean.valueOf(this.isSinglePlayer()));
         playerSnooper.addStatToSnooper("server_brand", this.getServerModName());
-        playerSnooper.addStatToSnooper("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
+        playerSnooper.addStatToSnooper("gui_supported", "browser");
         playerSnooper.addStatToSnooper("dedicated", Boolean.valueOf(this.isDedicatedServer()));
     }
 
@@ -1460,7 +1479,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         return this.isGamemodeForced;
     }
 
-    public Proxy getServerProxy()
+    public Object getServerProxy()
     {
         return this.serverProxy;
     }
@@ -1493,7 +1512,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         return true;
     }
 
-    public MinecraftSessionService getMinecraftSessionService()
+    public ISessionService getISessionService()
     {
         return this.sessionService;
     }
@@ -1568,12 +1587,12 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 
         if (!this.isCallingFromMinecraftThread() && !this.isServerStopped())
         {
-            ListenableFutureTask<V> listenablefuturetask = ListenableFutureTask.<V>create(callable);
+            net.lax1dude.eaglercraft.v1_8.concurrent.EaglerFutureTask<V> eaglerfuturetask = net.lax1dude.eaglercraft.v1_8.concurrent.EaglerFutureTask.<V>create(callable);
 
             synchronized (this.futureTaskQueue)
             {
-                this.futureTaskQueue.add(listenablefuturetask);
-                return listenablefuturetask;
+                this.futureTaskQueue.add(eaglerfuturetask);
+                return eaglerfuturetask;
             }
         }
         else
@@ -1592,12 +1611,19 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
     public ListenableFuture<Object> addScheduledTask(Runnable runnableToSchedule)
     {
         Validate.notNull(runnableToSchedule);
-        return this.<Object>callFromMainThread(Executors.callable(runnableToSchedule));
+        return this.<Object>callFromMainThread(new java.util.concurrent.Callable<Object>()
+        {
+            public Object call()
+            {
+                runnableToSchedule.run();
+                return null;
+            }
+        });
     }
 
     public boolean isCallingFromMinecraftThread()
     {
-        return Thread.currentThread() == this.serverThread;
+        return true;
     }
 
     /**

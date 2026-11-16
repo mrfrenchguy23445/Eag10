@@ -42,6 +42,22 @@ public class Unpooled {
 		return ByteBuf.allocate(ByteBuffer.wrap(data), maxLength);
 	}
 
+	public static ByteBuf wrappedBuffer(byte[] array) {
+		return wrappedBuffer(array, 0, array.length);
+	}
+
+	public static ByteBuf wrappedBuffer(byte[] array, int offset, int length) {
+		ByteBuf ret = ByteBuf.allocate(length, length);
+		ret.writeBytes(array, offset, length);
+		ret.readerIndex(0);
+		return ret;
+	}
+
+	public static ByteBuf copiedBuffer(CharSequence str, java.nio.charset.Charset charset) {
+		byte[] b = str.toString().getBytes(charset);
+		return wrappedBuffer(b, 0, b.length);
+	}
+
 	public static ByteBuf wrappedBuffer(ByteBuf buf) {
 		return buf.duplicate();
 	}

@@ -1,5 +1,7 @@
 package net.minecraft.client.entity;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.mojang.authlib.GameProfile;
 import java.io.File;
 import javax.annotation.Nullable;

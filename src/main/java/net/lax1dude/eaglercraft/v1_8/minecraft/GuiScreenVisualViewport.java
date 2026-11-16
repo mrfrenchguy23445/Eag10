@@ -73,7 +73,11 @@ public class GuiScreenVisualViewport extends GuiScreen {
 	}
 
 	protected void mouseClicked0(int parInt1, int parInt2, int parInt3) {
-		super.mouseClicked(parInt1, parInt2, parInt3);
+		try {
+			super.mouseClicked(parInt1, parInt2, parInt3);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 	}
 
 	@Override

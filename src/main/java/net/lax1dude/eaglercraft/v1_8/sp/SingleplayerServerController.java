@@ -594,6 +594,10 @@ public class SingleplayerServerController implements ISaveFormat {
 	}
 
 	@Override
+	public boolean isNewLevelIdAcceptable(String var1) {
+		return !saveListMap.containsKey(var1);
+	}
+
 	public boolean isOldMapFormat(String var1) {
 		return false;
 	}

@@ -62,17 +62,10 @@ public class EaglerMinecraftServer extends MinecraftServer {
 
 	private final List<Runnable> scheduledTasks = new LinkedList<>();
 
-	private static com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService eaglerAuthService() {
-		return new com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService(java.net.Proxy.NO_PROXY,
-				java.util.UUID.randomUUID().toString());
-	}
-
 	public EaglerMinecraftServer(String world, String owner, int viewDistance, WorldSettings currentWorldSettings, boolean demo) {
-		super(new java.io.File(world), java.net.Proxy.NO_PROXY,
-				net.minecraft.util.datafix.DataFixesManager.createFixer(), eaglerAuthService(),
-				eaglerAuthService().createMinecraftSessionService(), eaglerAuthService().createProfileRepository(),
-				new net.minecraft.server.management.PlayerProfileCache(eaglerAuthService().createProfileRepository(),
-						new java.io.File(world, "usercache.json")));
+		super(new java.io.File(world), null,
+				net.minecraft.util.datafix.DataFixesManager.createFixer(), null,
+				new net.minecraft.client.network.EaglerSessionService(), null, null);
 		Bootstrap.register();
 		this.saveHandler = new EaglerSaveHandler(savesDir, world);
 		EaglerPlayerList playerList = new EaglerPlayerList(this, viewDistance);

@@ -344,7 +344,11 @@ public class GuiScreenEditCape extends GuiScreen {
 				}
 			}
 		}
-		super.mouseClicked(mx, my, button);
+		try {
+			super.mouseClicked(mx, my, button);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 	}
 	
 	protected void safeProfile() {

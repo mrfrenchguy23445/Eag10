@@ -21,6 +21,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import net.lax1dude.eaglercraft.v1_8.internal.EnumPlatformType;
+import net.minecraft.client.audio.Sound;
 import net.lax1dude.eaglercraft.v1_8.internal.IAudioCacheLoader;
 import net.lax1dude.eaglercraft.v1_8.internal.IAudioHandle;
 import net.lax1dude.eaglercraft.v1_8.internal.IAudioResource;
@@ -314,9 +315,10 @@ public class EaglercraftSoundManager {
 			if(accessor == null) {
 				logger.warn("Unable to play unknown soundEvent(1): {}", sound.getSoundLocation().toString());
 			}else {
-				SoundPoolEntry etr = accessor.cloneEntry();
-				if (etr == SoundHandler.missing_sound) {
-					logger.warn("Unable to play empty soundEvent(2): {}", etr.getSoundPoolEntryLocation().toString());
+				Sound snd = accessor.cloneEntry();
+				SoundPoolEntry etr = snd == null ? null : new SoundPoolEntry(snd.getSoundLocation(), 1.0D, 1.0D, false);
+				if (etr == null) {
+					logger.warn("Unable to play empty soundEvent(2): {}", sound.getSoundLocation().toString());
 				}else {
 					ResourceLocation lc = etr.getSoundPoolEntryLocation();
 					IAudioResource trk;

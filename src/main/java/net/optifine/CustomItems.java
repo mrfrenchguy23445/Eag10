@@ -655,8 +655,7 @@ public class CustomItems {
 
 	private static int[][] getEnchantmentIdLevels(ItemStack itemStack) {
 		Item item = itemStack.getItem();
-		NBTTagList nbttaglist = item == Items.enchanted_book ? net.minecraft.enchantment.EnchantmentHelper.getEnchantments(itemStack)
-				: itemStack.getEnchantmentTagList();
+		NBTTagList nbttaglist = itemStack.getEnchantmentTagList();
 
 		if (nbttaglist != null && nbttaglist.tagCount() > 0) {
 			int[][] aint = new int[nbttaglist.tagCount()][2];

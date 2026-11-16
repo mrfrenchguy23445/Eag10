@@ -3,9 +3,6 @@ package net.minecraft.client.renderer;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import eag.shaded.gson.JsonSyntaxException;
-import java.awt.Graphics;
-import java.awt.image.BufferedImage;
-import java.awt.image.ImageObserver;
 import java.io.File;
 import java.io.IOException;
 import java.nio.FloatBuffer;
@@ -67,10 +64,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.Display;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.Mouse;
+import net.lax1dude.eaglercraft.v1_8.Display;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
@@ -1210,37 +1207,7 @@ public class EntityRenderer implements IResourceManagerReloadListener
 
     private void createWorldIcon()
     {
-        if (this.mc.renderGlobal.getRenderedChunks() > 10 && this.mc.renderGlobal.hasNoChunkUpdates() && !this.mc.getIntegratedServer().isWorldIconSet())
-        {
-            BufferedImage bufferedimage = ScreenShotHelper.createScreenshot(this.mc.displayWidth, this.mc.displayHeight, this.mc.getFramebuffer());
-            int i = bufferedimage.getWidth();
-            int j = bufferedimage.getHeight();
-            int k = 0;
-            int l = 0;
-
-            if (i > j)
-            {
-                k = (i - j) / 2;
-                i = j;
-            }
-            else
-            {
-                l = (j - i) / 2;
-            }
-
-            try
-            {
-                BufferedImage bufferedimage1 = new BufferedImage(64, 64, 1);
-                Graphics graphics = bufferedimage1.createGraphics();
-                graphics.drawImage(bufferedimage, 0, 0, 64, 64, k, l, k + i, l + i, (ImageObserver)null);
-                graphics.dispose();
-                ImageIO.write(bufferedimage1, "png", (File)this.mc.getIntegratedServer().getWorldIconFile());
-            }
-            catch (IOException ioexception)
-            {
-                LOGGER.warn((String)"Couldn\'t save auto screenshot", (Throwable)ioexception);
-            }
-        }
+        // Eaglercraft: world icons are not stored as files in the browser
     }
 
     public void renderStreamIndicator(float partialTicks)

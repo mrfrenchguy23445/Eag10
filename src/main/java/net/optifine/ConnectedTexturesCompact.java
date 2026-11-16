@@ -322,7 +322,7 @@ public class ConnectedTexturesCompact {
 			fixVertexCompact(aint, aint2, i, textureatlassprite, sprite, side, x1, y1, x2, y2);
 		}
 
-		BakedQuad bakedquad = new BakedQuad(aint, aint2, quad.getTintIndex(), quad.getFace(), sprite);
+		BakedQuad bakedquad = new BakedQuad(aint, aint2, quad.getTintIndex(), quad.getFace(), (net.minecraft.client.renderer.texture.TextureAtlasSprite)sprite);
 		return bakedquad;
 	}
 

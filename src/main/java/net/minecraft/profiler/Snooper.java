@@ -1,8 +1,6 @@
 package net.minecraft.profiler;
 
 import com.google.common.collect.Maps;
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.List;
@@ -79,7 +77,7 @@ public class Snooper
                         }
 
                         MinecraftServer minecraftserver = Snooper.this.playerStatsCollector instanceof MinecraftServer ? (MinecraftServer)Snooper.this.playerStatsCollector : null;
-                        HttpUtil.postMap(Snooper.this.serverUrl, map, true, minecraftserver == null ? null : minecraftserver.getServerProxy());
+                        HttpUtil.postMap(String.valueOf(Snooper.this.serverUrl), map, true);
                     }
                 }
             }, 0L, 900000L);
@@ -104,25 +102,14 @@ public class Snooper
 
     private void addJvmArgsToSnooper()
     {
-        RuntimeMXBean runtimemxbean = ManagementFactory.getRuntimeMXBean();
-        List<String> list = runtimemxbean.getInputArguments();
-        int i = 0;
-
-        for (String s : list)
-        {
-            if (s.startsWith("-X"))
-            {
-                this.addClientStat("jvm_arg[" + i++ + "]", s);
-            }
-        }
-
-        this.addClientStat("jvm_args", Integer.valueOf(i));
+        // Eaglercraft: no JVM in the browser
+        this.addClientStat("jvm_args", Integer.valueOf(0));
     }
 
     public void addMemoryStatsToSnooper()
     {
-        this.addStatToSnooper("memory_total", Long.valueOf(Runtime.getRuntime().totalMemory()));
-        this.addStatToSnooper("memory_max", Long.valueOf(Runtime.getRuntime().maxMemory()));
+        this.addStatToSnooper("memory_total", Long.valueOf(0L));
+        this.addStatToSnooper("memory_max", Long.valueOf(0L));
         this.addStatToSnooper("memory_free", Long.valueOf(Runtime.getRuntime().freeMemory()));
         this.addStatToSnooper("cpu_cores", Integer.valueOf(Runtime.getRuntime().availableProcessors()));
         this.playerStatsCollector.addServerStatsToSnooper(this);

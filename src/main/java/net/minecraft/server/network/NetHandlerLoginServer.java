@@ -1,5 +1,7 @@
 package net.minecraft.server.network;
 
+import net.minecraft.util.EaglerCrypto;
+
 import com.google.common.base.Charsets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
@@ -7,14 +9,13 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
-import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.crypto.SecretKey;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.NetworkManager;
+import net.minecraft.network.NetworkManagerEaglerAdapter;
 import net.minecraft.network.login.INetHandlerLoginServer;
 import net.minecraft.network.login.client.CPacketEncryptionResponse;
 import net.minecraft.network.login.client.CPacketLoginStart;
@@ -28,8 +29,8 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable
 {
@@ -38,17 +39,22 @@ public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable
     private static final Random RANDOM = new Random();
     private final byte[] verifyToken = new byte[4];
     private final MinecraftServer server;
-    public final NetworkManager networkManager;
+    public final net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager networkManager;
     private NetHandlerLoginServer.LoginState currentLoginState = NetHandlerLoginServer.LoginState.HELLO;
 
     /** How long has player been trying to login into the server. */
     private int connectionTimer;
     private GameProfile loginGameProfile;
     private final String serverId = "";
-    private SecretKey secretKey;
+    private EaglerCrypto.SecretKey secretKey;
     private EntityPlayerMP player;
 
     public NetHandlerLoginServer(MinecraftServer serverIn, NetworkManager networkManagerIn)
+    {
+        this(serverIn, new NetworkManagerEaglerAdapter(networkManagerIn));
+    }
+
+    public NetHandlerLoginServer(MinecraftServer serverIn, net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager networkManagerIn)
     {
         this.server = serverIn;
         this.networkManager = networkManagerIn;
@@ -172,7 +178,7 @@ public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable
     public void processEncryptionResponse(CPacketEncryptionResponse packetIn)
     {
         Validate.validState(this.currentLoginState == NetHandlerLoginServer.LoginState.KEY, "Unexpected key packet", new Object[0]);
-        PrivateKey privatekey = this.server.getKeyPair().getPrivate();
+        EaglerCrypto.PrivateKey privatekey = this.server.getKeyPair().getPrivate();
 
         if (!Arrays.equals(this.verifyToken, packetIn.getVerifyToken(privatekey)))
         {
@@ -183,50 +189,24 @@ public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable
             this.secretKey = packetIn.getSecretKey(privatekey);
             this.currentLoginState = NetHandlerLoginServer.LoginState.AUTHENTICATING;
             this.networkManager.enableEncryption(this.secretKey);
-            (new Thread("User Authenticator #" + AUTHENTICATOR_THREAD_ID.incrementAndGet())
+            // Eaglercraft: run the authentication inline, the integrated server has no threads
             {
-                public void run()
+                GameProfile gameprofile = this.loginGameProfile;
+                String s = (new BigInteger(CryptManager.getServerIdHash("", this.server.getKeyPair().getPublic(), this.secretKey))).toString(16);
+                this.loginGameProfile = this.server.getISessionService().hasJoinedServer(new GameProfile((UUID)null, gameprofile.getName()), s);
+
+                if (this.loginGameProfile != null)
                 {
-                    GameProfile gameprofile = NetHandlerLoginServer.this.loginGameProfile;
-
-                    try
-                    {
-                        String s = (new BigInteger(CryptManager.getServerIdHash("", NetHandlerLoginServer.this.server.getKeyPair().getPublic(), NetHandlerLoginServer.this.secretKey))).toString(16);
-                        NetHandlerLoginServer.this.loginGameProfile = NetHandlerLoginServer.this.server.getMinecraftSessionService().hasJoinedServer(new GameProfile((UUID)null, gameprofile.getName()), s);
-
-                        if (NetHandlerLoginServer.this.loginGameProfile != null)
-                        {
-                            NetHandlerLoginServer.LOGGER.info("UUID of player {} is {}", new Object[] {NetHandlerLoginServer.this.loginGameProfile.getName(), NetHandlerLoginServer.this.loginGameProfile.getId()});
-                            NetHandlerLoginServer.this.currentLoginState = NetHandlerLoginServer.LoginState.READY_TO_ACCEPT;
-                        }
-                        else if (NetHandlerLoginServer.this.server.isSinglePlayer())
-                        {
-                            NetHandlerLoginServer.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                            NetHandlerLoginServer.this.loginGameProfile = NetHandlerLoginServer.this.getOfflineProfile(gameprofile);
-                            NetHandlerLoginServer.this.currentLoginState = NetHandlerLoginServer.LoginState.READY_TO_ACCEPT;
-                        }
-                        else
-                        {
-                            NetHandlerLoginServer.this.closeConnection("Failed to verify username!");
-                            NetHandlerLoginServer.LOGGER.error("Username \'{}\' tried to join with an invalid session", new Object[] {gameprofile.getName()});
-                        }
-                    }
-                    catch (AuthenticationUnavailableException var3)
-                    {
-                        if (NetHandlerLoginServer.this.server.isSinglePlayer())
-                        {
-                            NetHandlerLoginServer.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                            NetHandlerLoginServer.this.loginGameProfile = NetHandlerLoginServer.this.getOfflineProfile(gameprofile);
-                            NetHandlerLoginServer.this.currentLoginState = NetHandlerLoginServer.LoginState.READY_TO_ACCEPT;
-                        }
-                        else
-                        {
-                            NetHandlerLoginServer.this.closeConnection("Authentication servers are down. Please try again later, sorry!");
-                            NetHandlerLoginServer.LOGGER.error("Couldn\'t verify username because servers are unavailable");
-                        }
-                    }
+                    LOGGER.info("UUID of player {} is {}", new Object[] {this.loginGameProfile.getName(), this.loginGameProfile.getId()});
+                    this.currentLoginState = NetHandlerLoginServer.LoginState.READY_TO_ACCEPT;
                 }
-            }).start();
+                else
+                {
+                    LOGGER.warn("Failed to verify username but will let them in anyway!");
+                    this.loginGameProfile = this.getOfflineProfile(gameprofile);
+                    this.currentLoginState = NetHandlerLoginServer.LoginState.READY_TO_ACCEPT;
+                }
+            }
         }
     }
 

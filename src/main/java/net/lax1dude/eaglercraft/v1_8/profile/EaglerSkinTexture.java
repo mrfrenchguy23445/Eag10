@@ -70,7 +70,7 @@ public class EaglerSkinTexture implements ITextureObject {
 		}
 		System.arraycopy(pixels, 0, this.pixels, 0, pixels.length);
 		if(textureId != -1) {
-			TextureUtil.uploadTextureImageSub(textureId, new ImageData(width, height, pixels, true), 0, 0, false, false);
+			TextureUtil.uploadTextureImageSub(textureId, toImageData(new ImageData(width, height, pixels, true)), 0, 0, false, false);
 		}
 	}
 
@@ -78,7 +78,7 @@ public class EaglerSkinTexture implements ITextureObject {
 	public void loadTexture(IResourceManager var1) throws IOException {
 		if(textureId == -1) {
 			textureId = GlStateManager.generateTexture();
-			TextureUtil.uploadTextureImageAllocate(textureId, new ImageData(width, height, pixels, true), false, false);
+			TextureUtil.uploadTextureImageAllocate(textureId, toImageData(new ImageData(width, height, pixels, true)), false, false);
 		}
 	}
 
@@ -114,4 +114,8 @@ public class EaglerSkinTexture implements ITextureObject {
 		return pixels;
 	}
 
+
+	private static ImageData toImageData(ImageData data) {
+		return data;
+	}
 }

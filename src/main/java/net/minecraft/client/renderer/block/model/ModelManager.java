@@ -19,9 +19,13 @@ public class ModelManager implements IResourceManagerReloadListener
         this.modelProvider = new BlockModelShapes(this);
     }
 
+    /** Eaglercraft/OptiFine: bakery of the last resource reload. */
+    public ModelBakery modelbakerytmp;
+
     public void onResourceManagerReload(IResourceManager resourceManager)
     {
         ModelBakery modelbakery = new ModelBakery(resourceManager, this.texMap, this.modelProvider);
+        this.modelbakerytmp = modelbakery;
         this.modelRegistry = modelbakery.setupModelRegistry();
         this.defaultModel = (IBakedModel)this.modelRegistry.getObject(ModelBakery.MODEL_MISSING);
         this.modelProvider.reloadModels();

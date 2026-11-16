@@ -1,11 +1,11 @@
 package net.minecraft.client.gui;
 
-import java.awt.image.BufferedImage;
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import javax.imageio.ImageIO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.renderer.GlStateManager;
@@ -21,8 +21,8 @@ import net.minecraft.world.storage.WorldInfo;
 import net.minecraft.world.storage.WorldSummary;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 {
@@ -249,17 +249,17 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 
     private void loadServerIcon()
     {
-        boolean flag = this.iconFile != null && this.iconFile.isFile();
+        boolean flag = this.iconFile != null && this.iconFile.exists();
 
         if (flag)
         {
-            BufferedImage bufferedimage;
+            ImageData bufferedimage;
 
             try
             {
-                bufferedimage = ImageIO.read(this.iconFile);
-                Validate.validState(bufferedimage.getWidth() == 64, "Must be 64 pixels wide", new Object[0]);
-                Validate.validState(bufferedimage.getHeight() == 64, "Must be 64 pixels high", new Object[0]);
+                bufferedimage = ImageData.loadImageFile(this.iconFile.getInputStream());
+                Validate.validState(bufferedimage.width == 64, "Must be 64 pixels wide", new Object[0]);
+                Validate.validState(bufferedimage.height == 64, "Must be 64 pixels high", new Object[0]);
             }
             catch (Throwable throwable)
             {
@@ -270,11 +270,11 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 
             if (this.icon == null)
             {
-                this.icon = new DynamicTexture(bufferedimage.getWidth(), bufferedimage.getHeight());
+                this.icon = new DynamicTexture(bufferedimage.width, bufferedimage.height);
                 this.client.getTextureManager().loadTexture(this.iconLocation, this.icon);
             }
 
-            bufferedimage.getRGB(0, 0, bufferedimage.getWidth(), bufferedimage.getHeight(), this.icon.getTextureData(), 0, bufferedimage.getWidth());
+            System.arraycopy(bufferedimage.pixels, 0, this.icon.getTextureData(), 0, bufferedimage.pixels.length);
             this.icon.updateDynamicTexture();
         }
         else if (!flag)

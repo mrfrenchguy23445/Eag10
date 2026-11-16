@@ -1,10 +1,11 @@
 package net.minecraft.client.resources;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.google.common.base.Charsets;
 import eag.shaded.gson.JsonObject;
 import eag.shaded.gson.JsonParseException;
 import eag.shaded.gson.JsonParser;
-import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -16,8 +17,8 @@ import net.minecraft.client.resources.data.IMetadataSection;
 import net.minecraft.client.resources.data.MetadataSerializer;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public abstract class AbstractResourcePack implements IResourcePack
 {
@@ -85,9 +86,9 @@ public abstract class AbstractResourcePack implements IResourcePack
         return metadataSerializer.parseMetadataSection(sectionName, jsonobject);
     }
 
-    public BufferedImage getPackImage() throws IOException
+    public ImageData getPackImage() throws IOException
     {
-        return TextureUtil.readBufferedImage(this.getInputStreamByName("pack.png"));
+        return TextureUtil.readImageData(this.getInputStreamByName("pack.png"));
     }
 
     public String getPackName()

@@ -165,7 +165,11 @@ public class GuiScreenRelay extends GuiScreen implements GuiYesNoCallback {
 	}
 
 	protected void mouseClicked(int par1, int par2, int par3) {
-		super.mouseClicked(par1, par2, par3);
+		try {
+			super.mouseClicked(par1, par2, par3);
+		} catch (java.io.IOException ex) {
+			throw new RuntimeException(ex);
+		}
 		if(par3 == 0) {
 			String str = I18n.format("networkSettings.relayTimeout") + " " + mc.gameSettings.relayTimeout;
 			int w = fontRendererObj.getStringWidth(str);

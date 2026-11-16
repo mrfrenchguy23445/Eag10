@@ -53,6 +53,11 @@ public class LoadingScreenRenderer implements IProgressUpdate
      * Shows the 'Saving level' string.
      */
     /** Eaglercraft: show a two line progress message on the loading screen. */
+    public void eaglerShowRefreshResources()
+    {
+        this.eaglerShow(net.minecraft.client.resources.I18n.format("resourcePack.load.refresh", new Object[0]), (String)null);
+    }
+
     public void eaglerShow(String message, String secondMessage)
     {
         this.resetProgressAndMessage(message);

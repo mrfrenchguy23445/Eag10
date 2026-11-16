@@ -13,8 +13,8 @@ import net.minecraft.util.IProgressUpdate;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.DataFixesManager;
 import net.minecraft.util.datafix.FixTypes;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class SaveFormatOld implements ISaveFormat
 {
@@ -212,17 +212,6 @@ public class SaveFormatOld implements ISaveFormat
 
                 LOGGER.warn("Unsuccessful in deleting contents.");
 
-                if (i < 5)
-                {
-                    try
-                    {
-                        Thread.sleep(500L);
-                    }
-                    catch (InterruptedException var5)
-                    {
-                        ;
-                    }
-                }
             }
 
             return file1.delete();

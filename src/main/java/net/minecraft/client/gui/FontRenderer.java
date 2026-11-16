@@ -1,9 +1,10 @@
 package net.minecraft.client.gui;
 
+import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
+
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
-import java.awt.image.BufferedImage;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.Arrays;
@@ -156,12 +157,12 @@ public class FontRenderer implements IResourceManagerReloadListener
     private void readFontTexture()
     {
         IResource iresource = null;
-        BufferedImage bufferedimage;
+        ImageData bufferedimage;
 
         try
         {
             iresource = Minecraft.getMinecraft().getResourceManager().getResource(this.locationFontTexture);
-            bufferedimage = TextureUtil.readBufferedImage(iresource.getInputStream());
+            bufferedimage = TextureUtil.readImageData(iresource.getInputStream());
         }
         catch (IOException ioexception)
         {
@@ -172,10 +173,10 @@ public class FontRenderer implements IResourceManagerReloadListener
             IOUtils.closeQuietly((Closeable)iresource);
         }
 
-        int lvt_3_1_ = bufferedimage.getWidth();
-        int lvt_4_1_ = bufferedimage.getHeight();
+        int lvt_3_1_ = bufferedimage.width;
+        int lvt_4_1_ = bufferedimage.height;
         int[] lvt_5_1_ = new int[lvt_3_1_ * lvt_4_1_];
-        bufferedimage.getRGB(0, 0, lvt_3_1_, lvt_4_1_, lvt_5_1_, 0, lvt_3_1_);
+        System.arraycopy(bufferedimage.pixels, 0, lvt_5_1_, 0, lvt_5_1_.length);
         int lvt_6_1_ = lvt_4_1_ / 16;
         int lvt_7_1_ = lvt_3_1_ / 16;
         boolean lvt_8_1_ = true;
@@ -391,7 +392,7 @@ public class FontRenderer implements IResourceManagerReloadListener
     /**
      * Reset all style flag fields in the class to false; called at the start of string rendering
      */
-    private void resetStyles()
+    protected void resetStyles()
     {
         this.randomStyle = false;
         this.boldStyle = false;

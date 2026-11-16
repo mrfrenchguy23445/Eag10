@@ -44,7 +44,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.ITickable;
 import net.lax1dude.eaglercraft.v1_8.sp.server.internal.ServerPlatformSingleplayer;
 
-public class IntegratedServerPlayerNetworkManager {
+public class IntegratedServerPlayerNetworkManager extends net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager {
 
 	private INetHandler nethandler = null;
 	public final String playerChannel;
@@ -66,6 +66,7 @@ public class IntegratedServerPlayerNetworkManager {
 	public static final Logger logger = LogManager.getLogger("NetworkManager");
 
 	public IntegratedServerPlayerNetworkManager(String playerChannel) {
+		super(playerChannel);
 		if(temporaryBuffer == null) {
 			temporaryBuffer = new PacketBuffer(Unpooled.buffer(0x1FFFF));
 		}
@@ -370,4 +371,9 @@ public class IntegratedServerPlayerNetworkManager {
 			((ITickable)nethandler).update();
 		}
 	}
+	@Override
+	public boolean checkDisconnected() {
+		return clientDisconnected;
+	}
+
 }

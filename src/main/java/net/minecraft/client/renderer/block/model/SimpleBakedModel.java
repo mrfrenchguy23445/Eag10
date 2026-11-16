@@ -24,6 +24,26 @@ public class SimpleBakedModel implements IBakedModel
     /**
      * 1.8 overload used by the OptiFine model builders.
      */
+    /** Eaglercraft/OptiFine compatibility: face quads supplied as a list in EnumFacing order. */
+    public SimpleBakedModel(List<BakedQuad> generalQuadsIn, List<List<BakedQuad>> faceQuadsListIn, boolean ambientOcclusionIn, boolean gui3dIn, net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite textureIn, ItemCameraTransforms cameraTransformsIn)
+    {
+        this(generalQuadsIn, toFaceQuadsMap(faceQuadsListIn), ambientOcclusionIn, gui3dIn, (TextureAtlasSprite)textureIn, cameraTransformsIn);
+    }
+
+    private static Map<EnumFacing, List<BakedQuad>> toFaceQuadsMap(List<List<BakedQuad>> faceQuadsListIn)
+    {
+        Map<EnumFacing, List<BakedQuad>> map = new java.util.EnumMap(EnumFacing.class);
+        EnumFacing[] aenumfacing = EnumFacing.values();
+
+        for (int i = 0; i < aenumfacing.length && i < (faceQuadsListIn == null ? 0 : faceQuadsListIn.size()); ++i)
+        {
+            List<BakedQuad> list = faceQuadsListIn.get(i);
+            map.put(aenumfacing[i], list == null ? new java.util.ArrayList<BakedQuad>() : list);
+        }
+
+        return map;
+    }
+
     public SimpleBakedModel(List<BakedQuad> generalQuadsIn, Map<EnumFacing, List<BakedQuad>> faceQuadsIn, boolean ambientOcclusionIn, boolean gui3dIn, TextureAtlasSprite textureIn, ItemCameraTransforms cameraTransformsIn)
     {
         this(generalQuadsIn, faceQuadsIn, ambientOcclusionIn, gui3dIn, textureIn, cameraTransformsIn, net.minecraft.client.renderer.block.model.ItemOverrideList.NONE);
@@ -84,6 +104,12 @@ public class SimpleBakedModel implements IBakedModel
         private TextureAtlasSprite builderTexture;
         private final boolean builderGui3d;
         private final ItemCameraTransforms builderCameraTransforms;
+
+        /** 1.8 overload used by the OptiFine model builders. */
+        public Builder(ModelBlock p_i46988_1_)
+        {
+            this(p_i46988_1_, net.minecraft.client.renderer.block.model.ItemOverrideList.NONE);
+        }
 
         public Builder(ModelBlock p_i46988_1_, ItemOverrideList p_i46988_2_)
         {
