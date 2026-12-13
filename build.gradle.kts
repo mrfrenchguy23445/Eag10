@@ -59,7 +59,7 @@ dependencies {
 	implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
 	implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209")
 	implementation("it.unimi.dsi:fastutil:7.0.12")
-	implementation("net.sf.jopt-simple:jopt-simple:4.6")
+	implementation("net.sf.jopt-simple:jopt-simple:5.0.4")
 	implementation("com.ibm.icu:icu4j:51.2")
 	implementation("com.google.guava:guava:17.0")
 	implementation("com.github.dblock:oshi-core:3.4.0")
