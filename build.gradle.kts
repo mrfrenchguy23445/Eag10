@@ -58,7 +58,7 @@ dependencies {
 	implementation("commons-codec:commons-codec:1.9")
 	implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
 	implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209")
-	implementation("it.unimi.dsi:fastutil:7.0.12")
+	implementation("it.unimi.dsi:fastutil:8.5.19")
 	implementation("net.sf.jopt-simple:jopt-simple:4.6")
 	implementation("com.ibm.icu:icu4j:51.2")
 	implementation("com.google.guava:guava:17.0")
