@@ -69,25 +69,23 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
      */
     private void setSessionLock()
     {
-        try
-        {
-            VFile2 file1 = new VFile2(this.worldDirectory, "session.lock");
-            DataOutputStream dataoutputstream = new DataOutputStream(file1.getOutputStream());
+        /*
+         * Browser VFS files are already byte-buffer backed. Write the lock
+         * through VFile2's native byte API instead of the Java stream adapter:
+         * this avoids depending on stream close/flush behavior in browser builds.
+         * Keep the vanilla 8-byte, big-endian timestamp format.
+         */
+        VFile2 lockFile = new VFile2(this.worldDirectory, "session.lock");
+        long value = this.initializationTime;
+        byte[] lockBytes = new byte[8];
 
-            try
-            {
-                dataoutputstream.writeLong(this.initializationTime);
-            }
-            finally
-            {
-                dataoutputstream.close();
-            }
-        }
-        catch (IOException ioexception)
+        for (int i = 7; i >= 0; --i)
         {
-            ioexception.printStackTrace();
-            throw new RuntimeException("Failed to check session lock, aborting");
+            lockBytes[i] = (byte)(value & 255L);
+            value >>>= 8;
         }
+
+        lockFile.setAllBytes(lockBytes);
     }
 
     /**
@@ -103,26 +101,24 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData
      */
     public void checkSessionLock() throws MinecraftException
     {
-        try
-        {
-            VFile2 file1 = new VFile2(this.worldDirectory, "session.lock");
-            DataInputStream datainputstream = new DataInputStream(file1.getInputStream());
+        VFile2 lockFile = new VFile2(this.worldDirectory, "session.lock");
+        byte[] lockBytes = lockFile.getAllBytes();
 
-            try
-            {
-                if (datainputstream.readLong() != this.initializationTime)
-                {
-                    throw new MinecraftException("The save is being accessed from another location, aborting");
-                }
-            }
-            finally
-            {
-                datainputstream.close();
-            }
-        }
-        catch (IOException var7)
+        if (lockBytes == null || lockBytes.length != 8)
         {
-            throw new MinecraftException("Failed to check session lock, aborting");
+            throw new MinecraftException("Failed to check session lock: missing or invalid browser VFS lock file");
+        }
+
+        long lockValue = 0L;
+
+        for (int i = 0; i < 8; ++i)
+        {
+            lockValue = (lockValue << 8) | ((long)lockBytes[i] & 255L);
+        }
+
+        if (lockValue != this.initializationTime)
+        {
+            throw new MinecraftException("The save is being accessed from another location, aborting");
         }
     }
 
