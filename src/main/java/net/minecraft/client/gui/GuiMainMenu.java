@@ -36,7 +36,6 @@ import net.minecraft.client.renderer.gl.Project;
 
 public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
 {
-    private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
 
@@ -54,7 +53,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
      * Texture allocated for the current viewport of the main menu's panorama background.
      */
     private DynamicTexture viewportTexture;
-    private final boolean mcoEnabled = true;
 
     /**
      * The Object object utilized as a thread lock when performing non thread-safe operations
@@ -203,7 +201,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
             this.splashText = "OOoooOOOoooo! Spooky!";
         }
 
-        int i = 24;
         int j = this.height / 4 + 48;
 
         if (this.mc.isDemo())
@@ -368,7 +365,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         GlStateManager.disableCull();
         GlStateManager.depthMask(false);
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        int i = 8;
 
         for (int j = 0; j < 64; ++j)
         {
@@ -511,7 +507,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         GlStateManager.disableAlpha();
         this.renderSkybox(mouseX, mouseY, partialTicks);
         GlStateManager.enableAlpha();
-        int i = 274;
         int j = this.width / 2 - 137;
         int k = 30;
         this.drawGradientRect(0, 0, this.width, this.height, -2130706433, 16777215);
@@ -541,7 +536,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         GlStateManager.scale(f, f, f);
         this.drawCenteredString(this.fontRendererObj, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String s = "Minecraft 1.10";
+        String s = "Eaglercraft 1.10";
 
         if (this.mc.isDemo())
         {
@@ -553,7 +548,6 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback
         }
 
         this.drawString(this.fontRendererObj, s, 2, this.height - 10, -1);
-        String s1 = "Copyright Mojang AB. Do not distribute!";
         this.drawString(this.fontRendererObj, "Copyright Mojang AB. Do not distribute!", this.width - this.fontRendererObj.getStringWidth("Copyright Mojang AB. Do not distribute!") - 2, this.height - 10, -1);
 
         if (this.openGLWarning1 != null && !this.openGLWarning1.isEmpty())
