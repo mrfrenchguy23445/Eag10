@@ -11,7 +11,7 @@ allprojects {
 		// JVM-only classes that cannot be linked by TeaVM
 		resolutionStrategy.force("com.google.guava:guava:17.0")
 		resolutionStrategy.force("com.google.code.gson:gson:2.6.2")
-		resolutionStrategy.force("commons-codec:commons-codec:1.9")
+		resolutionStrategy.force("commons-codec:commons-codec:1.23.0")
 		resolutionStrategy.force("commons-io:commons-io:2.4")
 	}
 
@@ -65,7 +65,7 @@ dependencies {
 	implementation("com.mojang:authlib:1.5.25")
 	implementation("io.netty:netty-all:4.0.32.Final")
 	implementation("commons-io:commons-io:2.4")
-	implementation("commons-codec:commons-codec:1.9")
+	implementation("commons-codec:commons-codec:1.23.0")
 	implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
 	implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209")
 	implementation("it.unimi.dsi:fastutil:7.0.12")
