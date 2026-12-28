@@ -4,7 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import org.lwjgl.util.glu.GLU;
+import net.minecraft.client.renderer.gl.GLU;
 
 public class GLAllocation
 {

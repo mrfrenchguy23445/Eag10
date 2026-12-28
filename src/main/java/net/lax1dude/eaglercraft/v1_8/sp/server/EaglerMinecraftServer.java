@@ -113,9 +113,9 @@ public class EaglerMinecraftServer extends MinecraftServer {
 	}
 
 	@Override
-	public com.google.common.util.concurrent.ListenableFuture<Object> addScheduledTask(Runnable var1) {
+	public net.lax1dude.eaglercraft.v1_8.futures.ListenableFuture<Object> addScheduledTask(Runnable var1) {
 		scheduledTasks.add(var1);
-		return com.google.common.util.concurrent.Futures.immediateFuture((Object)null);
+		return net.lax1dude.eaglercraft.v1_8.futures.Futures.immediateFuture((Object)null);
 	}
 
 	@Override

@@ -221,6 +221,11 @@ public class ParticleManager
             while (iterator.hasNext())
             {
                 Particle particle = (Particle)iterator.next();
+                if (particle == null)
+                {
+                    iterator.remove();
+                    continue;
+                }
                 this.tickParticle(particle);
 
                 if (!particle.isAlive())
@@ -233,6 +238,10 @@ public class ParticleManager
 
     private void tickParticle(final Particle particle)
     {
+        if (particle == null)
+        {
+            return;
+        }
         try
         {
             particle.onUpdate();
@@ -314,6 +323,10 @@ public class ParticleManager
 
                     for (final Particle particle : this.fxLayers[i][j])
                     {
+                        if (particle == null)
+                        {
+                            continue;
+                        }
                         try
                         {
                             particle.renderParticle(vertexbuffer, entityIn, partialTicks, f, f4, f1, f2, f3);
@@ -370,6 +383,10 @@ public class ParticleManager
 
                 for (Particle particle : queue)
                 {
+                    if (particle == null)
+                    {
+                        continue;
+                    }
                     particle.renderParticle(vertexbuffer, entityIn, partialTick, f1, f5, f2, f3, f4);
                 }
             }

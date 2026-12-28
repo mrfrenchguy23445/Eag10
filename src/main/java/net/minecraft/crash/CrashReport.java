@@ -85,7 +85,7 @@ public class CrashReport
             public String call()
             {
                 Runtime runtime = Runtime.getRuntime();
-                long i = runtime.maxMemory();
+                long i = net.lax1dude.eaglercraft.v1_8.EagRuntime.maxMemory();
                 long j = runtime.totalMemory();
                 long k = runtime.freeMemory();
                 long l = i / 1024L / 1024L;

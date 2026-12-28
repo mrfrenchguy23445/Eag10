@@ -41,6 +41,17 @@ dependencies {
 	implementation(libs.bundles.common)
 }
 
+// Eaglercraft: desktop-only dependencies pull in JVM APIs (Netty's Unsafe/Cleaner,
+// log4j's ClassLoader lookups, etc.) that TeaVM's JavaScript classlib does not provide.
+// The browser runtime supplies replacements, so keep them out of the TeaVM link.
+configurations.all {
+	exclude(group = "org.apache.logging.log4j")
+	exclude(group = "org.slf4j")
+	exclude(group = "io.netty")
+	exclude(group = "net.sf.jopt-simple")
+	exclude(group = "com.github.dblock")
+}
+
 val jsFolder = "javascript"
 val jsFileName = "classes.js"
 
@@ -64,6 +75,11 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.named<GenerateJavaScriptTask>("generateJavaScript") {
+	// Eaglercraft: TeaVM 0.9.2 ships an IDBIndex class whose @JSByRef annotation is
+	// rejected by its own compiler. A corrected copy lives in src/teavm/java; put our
+	// compiled classes ahead of the JSO jars so that copy wins during linking.
+	classpath = files(sourceSets.named("main").get().output.classesDirs) + classpath
+
 	doLast {
 		try {
 			// NOTE: This step may break at any time, and is not required for 99% of browsers

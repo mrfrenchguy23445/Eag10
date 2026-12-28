@@ -1,14 +1,10 @@
 package net.minecraft.client.renderer;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
-import net.lax1dude.eaglercraft.v1_8.opengl.WorldVertexBufferUploader;
 
 public class Tessellator
 {
     private final VertexBuffer worldRenderer;
-    private final WorldVertexBufferUploader vboUploader = new WorldVertexBufferUploader();
-
-    /** Eaglercraft renderer used by the glue code (HUD, notifications, touch GUI, ...). */
     private final WorldRenderer eaglerRenderer = new WorldRenderer(2097152);
 
     /** The static instance of the Tessellator. */
@@ -29,8 +25,26 @@ public class Tessellator
      */
     public void draw()
     {
-        this.worldRenderer.finishDrawing();
-        net.lax1dude.eaglercraft.v1_8.opengl.WorldVertexBufferUploader.func_181679_a(this.eaglerRenderer);
+        // The 1.10 code base builds its vertices into the vanilla VertexBuffer, while the
+        // Eaglercraft glue code (font renderer, notifications, cloud renderer, ...) builds
+        // into the eagler WorldRenderer. Flush whichever buffer actually has vertices.
+        if (this.worldRenderer.getVertexCount() > 0 || this.worldRenderer.isDrawing())
+        {
+            EaglerVertexBufferBridge.draw(this.worldRenderer);
+        }
+
+        if (this.eaglerRenderer.getVertexCount() > 0 || this.eaglerRenderer.isDrawing())
+        {
+            if (this.eaglerRenderer.isDrawing())
+            {
+                this.eaglerRenderer.finishDrawing();
+            }
+
+            if (this.eaglerRenderer.getVertexCount() > 0)
+            {
+                net.lax1dude.eaglercraft.v1_8.opengl.WorldVertexBufferUploader.func_181679_a(this.eaglerRenderer);
+            }
+        }
     }
 
     public VertexBuffer getBuffer()
@@ -47,6 +61,6 @@ public class Tessellator
     /** Eaglercraft: upload the pending vertices into a compiled display list. */
     public void uploadDisplayList(int displayList)
     {
-        WorldVertexBufferUploader.uploadDisplayList(displayList, this.eaglerRenderer);
+        net.lax1dude.eaglercraft.v1_8.opengl.WorldVertexBufferUploader.uploadDisplayList(displayList, this.eaglerRenderer);
     }
 }

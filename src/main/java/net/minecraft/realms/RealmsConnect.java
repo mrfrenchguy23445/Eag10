@@ -1,7 +1,5 @@
 package net.minecraft.realms;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerLoginClient;
 import net.minecraft.network.EnumConnectionState;
@@ -27,22 +25,18 @@ public class RealmsConnect
     public void connect(final String p_connect_1_, final int p_connect_2_)
     {
         Realms.setConnectedToRealms(true);
-        (new Thread("Realms-connect-task")
+        (new Runnable()
         {
             public void run()
             {
-                InetAddress inetaddress = null;
-
                 try
                 {
-                    inetaddress = InetAddress.getByName(p_connect_1_);
-
                     if (RealmsConnect.this.aborted)
                     {
                         return;
                     }
 
-                    RealmsConnect.this.connection = net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager.createNetworkManagerAndConnect(inetaddress, p_connect_2_, Minecraft.getMinecraft().gameSettings.isUsingNativeTransport());
+                    RealmsConnect.this.connection = net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager.createNetworkManagerAndConnect(p_connect_1_, p_connect_2_, Minecraft.getMinecraft().gameSettings.isUsingNativeTransport());
 
                     if (RealmsConnect.this.aborted)
                     {
@@ -65,18 +59,6 @@ public class RealmsConnect
 
                     RealmsConnect.this.connection.sendPacket(new CPacketLoginStart(Minecraft.getMinecraft().getSession().getProfile()));
                 }
-                catch (UnknownHostException unknownhostexception)
-                {
-                    Realms.clearResourcePack();
-
-                    if (RealmsConnect.this.aborted)
-                    {
-                        return;
-                    }
-
-                    RealmsConnect.LOGGER.error((String)"Couldn\'t connect to world", (Throwable)unknownhostexception);
-                    Realms.setScreen(new DisconnectedRealmsScreen(RealmsConnect.this.onlineScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {"Unknown host \'" + p_connect_1_ + "\'"})));
-                }
                 catch (Exception exception)
                 {
                     Realms.clearResourcePack();
@@ -88,17 +70,10 @@ public class RealmsConnect
 
                     RealmsConnect.LOGGER.error((String)"Couldn\'t connect to world", (Throwable)exception);
                     String s = exception.toString();
-
-                    if (inetaddress != null)
-                    {
-                        String s1 = inetaddress + ":" + p_connect_2_;
-                        s = s.replaceAll(s1, "");
-                    }
-
                     Realms.setScreen(new DisconnectedRealmsScreen(RealmsConnect.this.onlineScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {s})));
                 }
             }
-        }).start();
+        }).run();
     }
 
     public void abort()

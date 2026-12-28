@@ -80,12 +80,14 @@ public abstract class PositionedSound implements ISound
 
     public float getVolume()
     {
-        return this.volume * this.sound.getVolume();
+        // the sound is only resolved by createAccessor(); be defensive so a missing
+        // entry degrades to silence instead of crashing the whole game thread
+        return this.volume * (this.sound == null ? 1.0F : this.sound.getVolume());
     }
 
     public float getPitch()
     {
-        return this.pitch * this.sound.getPitch();
+        return this.pitch * (this.sound == null ? 1.0F : this.sound.getPitch());
     }
 
     public float getXPosF()

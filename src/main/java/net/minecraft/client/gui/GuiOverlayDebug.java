@@ -182,7 +182,7 @@ public class GuiOverlayDebug extends Gui
 
     protected <T extends Comparable<T>> List<String> getDebugInfoRight()
     {
-        long i = Runtime.getRuntime().maxMemory();
+        long i = net.lax1dude.eaglercraft.v1_8.EagRuntime.maxMemory();
         long j = Runtime.getRuntime().totalMemory();
         long k = Runtime.getRuntime().freeMemory();
         long l = j - k;

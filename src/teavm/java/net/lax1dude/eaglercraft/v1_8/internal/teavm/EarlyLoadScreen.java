@@ -292,7 +292,11 @@ public class EarlyLoadScreen {
 		_wglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		_wglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		IntBuffer upload = PlatformRuntime.allocateIntBuffer(img.width * img.height);
-		upload.put(img.pixels);
+		// ImageData.pixels is ARGB; WebGL expects RGBA byte order.
+		for(int i = 0; i < img.pixels.length; ++i) {
+			int argb = img.pixels[i];
+			upload.put((argb & 0xFF00FF00) | ((argb & 0x000000FF) << 16) | ((argb & 0x00FF0000) >>> 16));
+		}
 		upload.flip();
 		_wglTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.width, img.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, upload);
 		PlatformRuntime.freeIntBuffer(upload);

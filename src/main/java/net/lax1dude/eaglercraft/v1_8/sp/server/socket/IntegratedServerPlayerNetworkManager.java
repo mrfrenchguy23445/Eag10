@@ -105,6 +105,15 @@ public class IntegratedServerPlayerNetworkManager extends net.lax1dude.eaglercra
 	public void processReceivedPackets() {
 		if(nethandler == null) return;
 
+		if(injectedController != null) {
+			try {
+				injectedController.flush();
+			} catch (Throwable t) {
+				logger.error("Failed to flush Eagler message queue!");
+				logger.error(t);
+			}
+		}
+
 		while(!recievedPacketBuffer.isEmpty()) {
 			byte[] data = recievedPacketBuffer.remove(0);
 			byte[] fullData;

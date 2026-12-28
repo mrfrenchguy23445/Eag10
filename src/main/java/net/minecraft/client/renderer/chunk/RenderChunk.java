@@ -343,7 +343,9 @@ public class RenderChunk
         GlStateManager.translate(-8.0F, -8.0F, -8.0F);
         GlStateManager.scale(1.000001F, 1.000001F, 1.000001F);
         GlStateManager.translate(8.0F, 8.0F, 8.0F);
+        this.modelviewMatrix.clear();
         GlStateManager.getFloat(2982, this.modelviewMatrix);
+        this.modelviewMatrix.flip();
         GlStateManager.popMatrix();
     }
 

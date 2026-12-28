@@ -132,6 +132,281 @@ public class EntityList
     }
 
     @Nullable
+    public static Entity createEntityFromClass(Class <? extends Entity > clazz, World worldIn)
+    {
+        if (clazz == null || worldIn == null)
+        {
+            return null;
+        }
+
+        if (clazz.getName().equals(EntityItem.class.getName()))
+        {
+            return new EntityItem(worldIn);
+        }
+        else if (clazz.getName().equals(EntityXPOrb.class.getName()))
+        {
+            return new EntityXPOrb(worldIn);
+        }
+        else if (clazz.getName().equals(EntityAreaEffectCloud.class.getName()))
+        {
+            return new EntityAreaEffectCloud(worldIn);
+        }
+        else if (clazz.getName().equals(EntityEgg.class.getName()))
+        {
+            return new EntityEgg(worldIn);
+        }
+        else if (clazz.getName().equals(EntityLeashKnot.class.getName()))
+        {
+            return new EntityLeashKnot(worldIn);
+        }
+        else if (clazz.getName().equals(EntityPainting.class.getName()))
+        {
+            return new EntityPainting(worldIn);
+        }
+        else if (clazz.getName().equals(EntityTippedArrow.class.getName()))
+        {
+            return new EntityTippedArrow(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySnowball.class.getName()))
+        {
+            return new EntitySnowball(worldIn);
+        }
+        else if (clazz.getName().equals(EntityLargeFireball.class.getName()))
+        {
+            return new EntityLargeFireball(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySmallFireball.class.getName()))
+        {
+            return new EntitySmallFireball(worldIn);
+        }
+        else if (clazz.getName().equals(EntityEnderPearl.class.getName()))
+        {
+            return new EntityEnderPearl(worldIn);
+        }
+        else if (clazz.getName().equals(EntityEnderEye.class.getName()))
+        {
+            return new EntityEnderEye(worldIn);
+        }
+        else if (clazz.getName().equals(EntityPotion.class.getName()))
+        {
+            return new EntityPotion(worldIn);
+        }
+        else if (clazz.getName().equals(EntityExpBottle.class.getName()))
+        {
+            return new EntityExpBottle(worldIn);
+        }
+        else if (clazz.getName().equals(EntityItemFrame.class.getName()))
+        {
+            return new EntityItemFrame(worldIn);
+        }
+        else if (clazz.getName().equals(EntityWitherSkull.class.getName()))
+        {
+            return new EntityWitherSkull(worldIn);
+        }
+        else if (clazz.getName().equals(EntityTNTPrimed.class.getName()))
+        {
+            return new EntityTNTPrimed(worldIn);
+        }
+        else if (clazz.getName().equals(EntityFallingBlock.class.getName()))
+        {
+            return new EntityFallingBlock(worldIn);
+        }
+        else if (clazz.getName().equals(EntityFireworkRocket.class.getName()))
+        {
+            return new EntityFireworkRocket(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySpectralArrow.class.getName()))
+        {
+            return new EntitySpectralArrow(worldIn);
+        }
+        else if (clazz.getName().equals(EntityShulkerBullet.class.getName()))
+        {
+            return new EntityShulkerBullet(worldIn);
+        }
+        else if (clazz.getName().equals(EntityDragonFireball.class.getName()))
+        {
+            return new EntityDragonFireball(worldIn);
+        }
+        else if (clazz.getName().equals(EntityArmorStand.class.getName()))
+        {
+            return new EntityArmorStand(worldIn);
+        }
+        else if (clazz.getName().equals(EntityBoat.class.getName()))
+        {
+            return new EntityBoat(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartEmpty.class.getName()))
+        {
+            return new EntityMinecartEmpty(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartChest.class.getName()))
+        {
+            return new EntityMinecartChest(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartFurnace.class.getName()))
+        {
+            return new EntityMinecartFurnace(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartTNT.class.getName()))
+        {
+            return new EntityMinecartTNT(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartHopper.class.getName()))
+        {
+            return new EntityMinecartHopper(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartMobSpawner.class.getName()))
+        {
+            return new EntityMinecartMobSpawner(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMinecartCommandBlock.class.getName()))
+        {
+            return new EntityMinecartCommandBlock(worldIn);
+        }
+        else if (clazz.getName().equals(EntityCreeper.class.getName()))
+        {
+            return new EntityCreeper(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySkeleton.class.getName()))
+        {
+            return new EntitySkeleton(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySpider.class.getName()))
+        {
+            return new EntitySpider(worldIn);
+        }
+        else if (clazz.getName().equals(EntityGiantZombie.class.getName()))
+        {
+            return new EntityGiantZombie(worldIn);
+        }
+        else if (clazz.getName().equals(EntityZombie.class.getName()))
+        {
+            return new EntityZombie(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySlime.class.getName()))
+        {
+            return new EntitySlime(worldIn);
+        }
+        else if (clazz.getName().equals(EntityGhast.class.getName()))
+        {
+            return new EntityGhast(worldIn);
+        }
+        else if (clazz.getName().equals(EntityPigZombie.class.getName()))
+        {
+            return new EntityPigZombie(worldIn);
+        }
+        else if (clazz.getName().equals(EntityEnderman.class.getName()))
+        {
+            return new EntityEnderman(worldIn);
+        }
+        else if (clazz.getName().equals(EntityCaveSpider.class.getName()))
+        {
+            return new EntityCaveSpider(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySilverfish.class.getName()))
+        {
+            return new EntitySilverfish(worldIn);
+        }
+        else if (clazz.getName().equals(EntityBlaze.class.getName()))
+        {
+            return new EntityBlaze(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMagmaCube.class.getName()))
+        {
+            return new EntityMagmaCube(worldIn);
+        }
+        else if (clazz.getName().equals(EntityDragon.class.getName()))
+        {
+            return new EntityDragon(worldIn);
+        }
+        else if (clazz.getName().equals(EntityWither.class.getName()))
+        {
+            return new EntityWither(worldIn);
+        }
+        else if (clazz.getName().equals(EntityBat.class.getName()))
+        {
+            return new EntityBat(worldIn);
+        }
+        else if (clazz.getName().equals(EntityWitch.class.getName()))
+        {
+            return new EntityWitch(worldIn);
+        }
+        else if (clazz.getName().equals(EntityEndermite.class.getName()))
+        {
+            return new EntityEndermite(worldIn);
+        }
+        else if (clazz.getName().equals(EntityGuardian.class.getName()))
+        {
+            return new EntityGuardian(worldIn);
+        }
+        else if (clazz.getName().equals(EntityShulker.class.getName()))
+        {
+            return new EntityShulker(worldIn);
+        }
+        else if (clazz.getName().equals(EntityPig.class.getName()))
+        {
+            return new EntityPig(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySheep.class.getName()))
+        {
+            return new EntitySheep(worldIn);
+        }
+        else if (clazz.getName().equals(EntityCow.class.getName()))
+        {
+            return new EntityCow(worldIn);
+        }
+        else if (clazz.getName().equals(EntityChicken.class.getName()))
+        {
+            return new EntityChicken(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySquid.class.getName()))
+        {
+            return new EntitySquid(worldIn);
+        }
+        else if (clazz.getName().equals(EntityWolf.class.getName()))
+        {
+            return new EntityWolf(worldIn);
+        }
+        else if (clazz.getName().equals(EntityMooshroom.class.getName()))
+        {
+            return new EntityMooshroom(worldIn);
+        }
+        else if (clazz.getName().equals(EntitySnowman.class.getName()))
+        {
+            return new EntitySnowman(worldIn);
+        }
+        else if (clazz.getName().equals(EntityOcelot.class.getName()))
+        {
+            return new EntityOcelot(worldIn);
+        }
+        else if (clazz.getName().equals(EntityIronGolem.class.getName()))
+        {
+            return new EntityIronGolem(worldIn);
+        }
+        else if (clazz.getName().equals(EntityHorse.class.getName()))
+        {
+            return new EntityHorse(worldIn);
+        }
+        else if (clazz.getName().equals(EntityRabbit.class.getName()))
+        {
+            return new EntityRabbit(worldIn);
+        }
+        else if (clazz.getName().equals(EntityPolarBear.class.getName()))
+        {
+            return new EntityPolarBear(worldIn);
+        }
+        else if (clazz.getName().equals(EntityVillager.class.getName()))
+        {
+            return new EntityVillager(worldIn);
+        }
+        else if (clazz.getName().equals(EntityEnderCrystal.class.getName()))
+        {
+            return new EntityEnderCrystal(worldIn);
+        }
+        return null;
+    }
+
+    @Nullable
 
     /**
      * Create a new instance of an entity in the world by using the entity name.
@@ -146,7 +421,7 @@ public class EntityList
 
             if (oclass != null)
             {
-                entity = (Entity)oclass.getConstructor(new Class[] {World.class}).newInstance(new Object[] {worldIn});
+                entity = createEntityFromClass(oclass, worldIn);
             }
         }
         catch (Exception exception)
@@ -172,7 +447,7 @@ public class EntityList
 
             if (oclass != null)
             {
-                entity = (Entity)oclass.getConstructor(new Class[] {World.class}).newInstance(new Object[] {worldIn});
+                entity = createEntityFromClass(oclass, worldIn);
             }
         }
         catch (Exception exception)
@@ -207,7 +482,7 @@ public class EntityList
 
             if (oclass != null)
             {
-                entity = (Entity)oclass.getConstructor(new Class[] {World.class}).newInstance(new Object[] {worldIn});
+                entity = createEntityFromClass(oclass, worldIn);
             }
         }
         catch (Exception exception)

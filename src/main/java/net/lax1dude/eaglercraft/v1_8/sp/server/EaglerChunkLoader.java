@@ -89,13 +89,22 @@ public class EaglerChunkLoader extends AnvilChunkLoader {
 
 	@Override
 	public void saveChunk(World var1, Chunk var2) throws IOException {
-		NBTTagCompound chunkData = new NBTTagCompound();
-		this.writeChunkToNBT(var2, var1, chunkData);
-		NBTTagCompound fileData = new NBTTagCompound();
-		fileData.setTag("Level", chunkData);
-		VFile2 file = WorldsDB.newVFile(chunkDirectory, getChunkPath(var2.xPosition, var2.zPosition) + ".dat");
-		try(OutputStream os = file.getOutputStream()) {
-			CompressedStreamTools.writeCompressed(fileData, os);
+		try {
+			NBTTagCompound chunkData = new NBTTagCompound();
+			this.writeChunkToNBT(var2, var1, chunkData);
+			NBTTagCompound fileData = new NBTTagCompound();
+			fileData.setTag("Level", chunkData);
+			VFile2 file = WorldsDB.newVFile(chunkDirectory, getChunkPath(var2.xPosition, var2.zPosition) + ".dat");
+			try(OutputStream os = file.getOutputStream()) {
+				CompressedStreamTools.writeCompressed(fileData, os);
+			}
+		} catch (Throwable t) {
+			logger.error("Failed to save chunk {},{}", Integer.valueOf(var2.xPosition), Integer.valueOf(var2.zPosition));
+			t.printStackTrace();
+			if (t instanceof IOException) {
+				throw (IOException) t;
+			}
+			throw new IOException("Failed to save chunk " + var2.xPosition + "," + var2.zPosition, t);
 		}
 	}
 

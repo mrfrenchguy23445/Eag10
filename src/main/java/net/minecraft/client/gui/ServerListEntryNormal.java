@@ -3,15 +3,10 @@ package net.minecraft.client.gui;
 import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 
 import com.google.common.base.Charsets;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import net.lax1dude.eaglercraft.v1_8.netty.ByteBuf;
 import net.lax1dude.eaglercraft.v1_8.netty.ByteBufInputStream;
 import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
-import io.netty.handler.codec.base64.Base64;
-import java.net.UnknownHostException;
 import java.util.List;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.ThreadPoolExecutor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.GlStateManager;
@@ -26,7 +21,6 @@ import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry
 {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final ThreadPoolExecutor EXECUTOR = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).build());
     private static final ResourceLocation UNKNOWN_SERVER = new ResourceLocation("textures/misc/unknown_server.png");
     private static final ResourceLocation SERVER_SELECTION_BUTTONS = new ResourceLocation("textures/gui/server_selection.png");
     private final GuiMultiplayer owner;
@@ -54,7 +48,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry
             this.server.pingToServer = -2L;
             this.server.serverMOTD = "";
             this.server.populationInfo = "";
-            EXECUTOR.submit(new Runnable()
+            new Runnable()
             {
                 public void run()
                 {
@@ -62,18 +56,13 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry
                     {
                         ServerListEntryNormal.this.owner.getOldServerPinger().ping(ServerListEntryNormal.this.server);
                     }
-                    catch (UnknownHostException var2)
-                    {
-                        ServerListEntryNormal.this.server.pingToServer = -1L;
-                        ServerListEntryNormal.this.server.serverMOTD = TextFormatting.DARK_RED + "Can\'t resolve hostname";
-                    }
                     catch (Exception var3)
                     {
                         ServerListEntryNormal.this.server.pingToServer = -1L;
                         ServerListEntryNormal.this.server.serverMOTD = TextFormatting.DARK_RED + "Can\'t connect to server.";
                     }
                 }
-            });
+            }.run();
         }
 
         boolean flag = this.server.version > 210;

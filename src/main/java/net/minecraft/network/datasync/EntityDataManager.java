@@ -19,7 +19,7 @@ import org.apache.commons.lang3.ObjectUtils;
 
 public class EntityDataManager
 {
-    private static final Map < Class <? extends Entity > , Integer > NEXT_ID_MAP = Maps. < Class <? extends Entity > , Integer > newHashMap();
+    private static final Map<String, Integer> NEXT_ID_MAP = Maps.<String, Integer>newHashMap();
 
     /** The entity that this data manager is for. */
     private final Entity entity;
@@ -36,25 +36,85 @@ public class EntityDataManager
     public static <T> DataParameter<T> createKey(Class <? extends Entity > clazz, DataSerializer<T> serializer)
     {
         int i;
+        String className = clazz.getName();
+        String entityClassName = Entity.class.getName();
 
-        if (NEXT_ID_MAP.containsKey(clazz))
+        Integer existing = NEXT_ID_MAP.get(className);
+        if (existing != null)
         {
-            i = ((Integer)NEXT_ID_MAP.get(clazz)).intValue() + 1;
+            i = existing.intValue() + 1;
         }
         else
         {
-            int j = 0;
-            Class<?> oclass = clazz;
+            int j = -1;
+            Class<?> oclass = clazz.getSuperclass();
 
-            while (oclass != Entity.class)
+            while (oclass != null)
             {
-                oclass = oclass.getSuperclass();
-
-                if (NEXT_ID_MAP.containsKey(oclass))
+                String superName = oclass.getName();
+                Integer found = NEXT_ID_MAP.get(superName);
+                if (found != null)
                 {
-                    j = ((Integer)NEXT_ID_MAP.get(oclass)).intValue() + 1;
+                    int candidate = found.intValue() + 1;
+                    if (candidate > j)
+                    {
+                        j = candidate;
+                    }
+                }
+                if (entityClassName.equals(superName) || "java.lang.Object".equals(superName))
+                {
                     break;
                 }
+                oclass = oclass.getSuperclass();
+            }
+
+            // WASM-GC/TeaVM: superclass map lookup can miss during static init ordering.
+            // If this is an Entity subclass but no parent id was found, pick a safe floor
+            // so we never collide on id 0 (which crashes SPacketJoinGame player creation).
+            if (j < 0 && !entityClassName.equals(className))
+            {
+                String directSuper = (clazz.getSuperclass() != null) ? clazz.getSuperclass().getName() : "";
+                Integer entityMax = NEXT_ID_MAP.get(entityClassName);
+                int entityFloor = (entityMax != null) ? (entityMax.intValue() + 1) : 6; // Entity uses 0-5
+
+                if (entityClassName.equals(directSuper))
+                {
+                    j = entityFloor;
+                }
+                else if ("net.minecraft.entity.EntityLivingBase".equals(directSuper))
+                {
+                    j = Math.max(entityFloor, 11); // EntityLivingBase uses 6-10
+                }
+                else if ("net.minecraft.entity.player.EntityPlayer".equals(directSuper))
+                {
+                    j = Math.max(entityFloor, 15); // EntityPlayer uses 11-14
+                }
+                else
+                {
+                    int max = entityFloor - 1;
+                    for (Integer v : NEXT_ID_MAP.values())
+                    {
+                        if (v != null && v.intValue() > max)
+                        {
+                            max = v.intValue();
+                        }
+                    }
+                    j = max + 1;
+                    System.err.println("[EntityDataManager] WARN: missing parent id map for " + className
+                            + " (super=" + directSuper + "), using fallback id " + j);
+                }
+            }
+
+            if (j < 0)
+            {
+                j = 0;
+            }
+
+            // Defensive: avoid collisions when TeaVM static init order causes a parent
+            // class entry to be missing from NEXT_ID_MAP (seen as duplicate IDs in SP).
+            while (idAlreadyUsed(j, className))
+            {
+                j++;
             }
 
             i = j;
@@ -66,9 +126,30 @@ public class EntityDataManager
         }
         else
         {
-            NEXT_ID_MAP.put(clazz, Integer.valueOf(i));
+            NEXT_ID_MAP.put(className, Integer.valueOf(i));
             return serializer.createKey(i);
         }
+    }
+
+    private static boolean idAlreadyUsed(int id, String className)
+    {
+        for (Map.Entry<String, Integer> e : NEXT_ID_MAP.entrySet())
+        {
+            Integer v = e.getValue();
+            if (v != null && v.intValue() == id)
+            {
+                String owner = e.getKey();
+                // Same class is handled by the "existing" branch; any other class
+                // owning this max id means our candidate would collide.
+                if (owner != null && !owner.equals(className))
+                {
+                    System.err.println("[EntityDataManager] WARN: id " + id + " already used by " + owner
+                            + " while creating key for " + className + ", bumping");
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public <T> void register(DataParameter<T> key, T value)

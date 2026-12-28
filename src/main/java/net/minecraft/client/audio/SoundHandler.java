@@ -2,14 +2,16 @@ package net.minecraft.client.audio;
 
 import eag.shaded.gson.Gson;
 import eag.shaded.gson.GsonBuilder;
+import eag.shaded.gson.JsonElement;
+import eag.shaded.gson.JsonObject;
+import eag.shaded.gson.JsonParser;
 import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
@@ -37,21 +39,6 @@ public class SoundHandler implements IResourceManagerReloadListener, ITickable
     public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = (new GsonBuilder()).registerTypeHierarchyAdapter(ITextComponent.class, new ITextComponent.Serializer()).registerTypeAdapter(SoundList.class, new SoundListSerializer()).create();
-    private static final ParameterizedType TYPE = new ParameterizedType()
-    {
-        public Type[] getActualTypeArguments()
-        {
-            return new Type[] {String.class, SoundList.class};
-        }
-        public Type getRawType()
-        {
-            return Map.class;
-        }
-        public Type getOwnerType()
-        {
-            return null;
-        }
-    };
     private final SoundRegistry soundRegistry = new SoundRegistry();
 
     /**
@@ -149,7 +136,18 @@ public class SoundHandler implements IResourceManagerReloadListener, ITickable
 
         try
         {
-            map = (Map)GSON.fromJson((Reader)(new InputStreamReader(stream)), TYPE);
+            map = new LinkedHashMap<String, SoundList>();
+            JsonElement root = (new JsonParser()).parse((Reader)(new InputStreamReader(stream)));
+
+            if (root != null && root.isJsonObject())
+            {
+                JsonObject object = root.getAsJsonObject();
+
+                for (Map.Entry<String, JsonElement> entry : object.entrySet())
+                {
+                    map.put(entry.getKey(), (SoundList)GSON.fromJson(entry.getValue(), SoundList.class));
+                }
+            }
         }
         finally
         {

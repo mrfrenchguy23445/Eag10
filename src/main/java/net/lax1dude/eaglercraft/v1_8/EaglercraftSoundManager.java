@@ -311,12 +311,19 @@ public class EaglercraftSoundManager {
 			return;
 		}
 		if(sound != null && categoryVolumes[SoundCategory.MASTER.getCategoryId()] > 0.0f) {
-			SoundEventAccessor accessor = handler.getSound(sound.getSoundLocation());
+			// Vanilla SoundManager.playSound() calls createAccessor() first, which is
+			// also what resolves ISound.getSound(). PositionedSound.getPitch()/getVolume()
+			// dereference that field, so skipping it throws a NullPointerException the
+			// moment the menu music starts. Call it and use the resolved accessor.
+			SoundEventAccessor accessor = sound.createAccessor(handler);
 			if(accessor == null) {
 				logger.warn("Unable to play unknown soundEvent(1): {}", sound.getSoundLocation().toString());
 			}else {
-				Sound snd = accessor.cloneEntry();
-				SoundPoolEntry etr = snd == null ? null : new SoundPoolEntry(snd.getSoundLocation(), 1.0D, 1.0D, false);
+				Sound snd = sound.getSound();
+				// Sound.getSoundLocation() is the sounds.json entry name ("music/menu/menu1"),
+				// the loadable file is getSoundAsOggLocation() ("sounds/music/menu/menu1.ogg").
+				SoundPoolEntry etr = snd == null ? null
+						: new SoundPoolEntry(snd.getSoundAsOggLocation(), 1.0D, 1.0D, snd.isStreaming());
 				if (etr == null) {
 					logger.warn("Unable to play empty soundEvent(2): {}", sound.getSoundLocation().toString());
 				}else {
@@ -331,11 +338,17 @@ public class EaglercraftSoundManager {
 					if(trk == null) {
 						logger.warn("Unable to play unknown soundEvent(3): {}", sound.getSoundLocation().toString());
 					}else {
+						// 1.10 sound lists don't carry a category, the ISound does. Using the
+						// accessor's bogus MASTER category made every sound ignore its slider.
+						SoundCategory soundCategory = sound.getCategory();
+						if(soundCategory == null) {
+							soundCategory = SoundCategory.MASTER;
+						}
 						
-						ActiveSoundEvent newSound = new ActiveSoundEvent(this, sound, accessor.getSoundCategory(), etr, null);
+						ActiveSoundEvent newSound = new ActiveSoundEvent(this, sound, soundCategory, etr, null);
 
 						float pitch = getNormalizedPitch(sound, etr);
-						float attenuatedGain = getNormalizedVolume(sound, etr, accessor.getSoundCategory());
+						float attenuatedGain = getNormalizedVolume(sound, etr, soundCategory);
 						boolean repeat = sound.canRepeat();
 						
 						AttenuationType tp = sound.getAttenuationType();

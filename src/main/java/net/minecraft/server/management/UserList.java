@@ -17,7 +17,6 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.List;
@@ -33,21 +32,6 @@ public class UserList<K, V extends UserListEntry<K>>
     private final File saveFile;
     private final Map<String, V> values = Maps.<String, V>newHashMap();
     private boolean lanServer = true;
-    private static final ParameterizedType USER_LIST_ENTRY_TYPE = new ParameterizedType()
-    {
-        public Type[] getActualTypeArguments()
-        {
-            return new Type[] {UserListEntry.class};
-        }
-        public Type getRawType()
-        {
-            return List.class;
-        }
-        public Type getOwnerType()
-        {
-            return null;
-        }
-    };
 
     public UserList(File saveFile)
     {

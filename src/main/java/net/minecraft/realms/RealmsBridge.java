@@ -14,46 +14,14 @@ public class RealmsBridge extends RealmsScreen
 
     public void switchToRealms(GuiScreen p_switchToRealms_1_)
     {
+        // Eaglercraft: the Realms module is not part of this port
         this.previousScreen = p_switchToRealms_1_;
-
-        try
-        {
-            Class<?> oclass = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
-            Constructor<?> constructor = oclass.getDeclaredConstructor(new Class[] {RealmsScreen.class});
-            constructor.setAccessible(true);
-            Object object = constructor.newInstance(new Object[] {this});
-            Minecraft.getMinecraft().displayGuiScreen(((RealmsScreen)object).getProxy());
-        }
-        catch (ClassNotFoundException var5)
-        {
-            LOGGER.error("Realms module missing");
-        }
-        catch (Exception exception)
-        {
-            LOGGER.error((String)"Failed to load Realms module", (Throwable)exception);
-        }
+        LOGGER.error("Realms module missing");
     }
 
     public GuiScreenRealmsProxy getNotificationScreen(GuiScreen p_getNotificationScreen_1_)
     {
-        try
-        {
-            this.previousScreen = p_getNotificationScreen_1_;
-            Class<?> oclass = Class.forName("com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen");
-            Constructor<?> constructor = oclass.getDeclaredConstructor(new Class[] {RealmsScreen.class});
-            constructor.setAccessible(true);
-            Object object = constructor.newInstance(new Object[] {this});
-            return ((RealmsScreen)object).getProxy();
-        }
-        catch (ClassNotFoundException var5)
-        {
-            LOGGER.error("Realms module missing");
-        }
-        catch (Exception exception)
-        {
-            LOGGER.error((String)"Failed to load Realms module", (Throwable)exception);
-        }
-
+        this.previousScreen = p_getNotificationScreen_1_;
         return null;
     }
 

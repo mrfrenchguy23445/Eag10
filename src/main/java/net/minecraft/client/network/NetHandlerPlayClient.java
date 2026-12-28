@@ -1,8 +1,8 @@
 package net.minecraft.client.network;
 
 import com.google.common.collect.Maps;
-import com.google.common.util.concurrent.FutureCallback;
-import com.google.common.util.concurrent.Futures;
+import net.lax1dude.eaglercraft.v1_8.futures.FutureCallback;
+import net.lax1dude.eaglercraft.v1_8.futures.Futures;
 import com.mojang.authlib.GameProfile;
 import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
 import java.io.File;
@@ -327,9 +327,44 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     private net.lax1dude.eaglercraft.v1_8.socket.protocol.message.MessageController eaglerMessageController;
 
     public NetHandlerPlayClient(Minecraft mcIn, GuiScreen screenIn, EaglercraftNetworkManager networkManagerIn,
-            GameProfile profileIn, net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol protocolIn)
+            GameProfile profileIn, final net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageProtocol protocolIn)
     {
         this(mcIn, screenIn, networkManagerIn, profileIn);
+
+        if (protocolIn == null)
+        {
+            return;
+        }
+
+        this.netManager.setEaglerMessageProtocol(protocolIn);
+
+        // Only V5 uses the raw 0xEE websocket framing that InjectedMessageController
+        // decodes. V3/V4 messages travel as ordinary plugin channels and calling
+        // readPacketV5() on them would NPE (channelMapV5 is null), so leave those
+        // protocols without a websocket injected controller.
+        if (protocolIn.ver < 5)
+        {
+            return;
+        }
+
+        // EaglercraftXServer multiplexes its own messages into the same websocket as
+        // vanilla packets. Frames beginning with 0xEE are injected Eagler messages;
+        // without this controller they are parsed as huge vanilla packet ids (e.g. 49134).
+        final net.lax1dude.eaglercraft.v1_8.socket.protocol.message.InjectedMessageController controller =
+                new net.lax1dude.eaglercraft.v1_8.socket.protocol.message.InjectedMessageController(
+                        protocolIn,
+                        net.lax1dude.eaglercraft.v1_8.socket.protocol.client.ClientMessageHandler.createClientHandler(protocolIn.ver, this),
+                        net.lax1dude.eaglercraft.v1_8.socket.protocol.GamePluginMessageConstants.CLIENT_TO_SERVER,
+                        new net.lax1dude.eaglercraft.v1_8.socket.protocol.message.InjectedMessageController.IBinarySendFunction()
+                        {
+                            public void sendBinaryFrame(byte[] contents)
+                            {
+                                networkManagerIn.injectRawFrame(contents);
+                            }
+                        });
+
+        this.eaglerMessageController = controller;
+        this.netManager.setInjectedMessageController(controller);
     }
 
     public net.lax1dude.eaglercraft.v1_8.socket.protocol.message.MessageController getEaglerMessageController()
@@ -707,6 +742,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     public void handleHeldItemChange(SPacketHeldItemChange packetIn)
     {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
+
+        if (this.gameController.thePlayer == null)
+        {
+            return;
+        }
 
         if (InventoryPlayer.isHotbar(packetIn.getHeldItemHotbarIndex()))
         {
@@ -1151,6 +1191,12 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     public void handleEntityStatus(SPacketEntityStatus packetIn)
     {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
+
+        if (this.clientWorldController == null)
+        {
+            return;
+        }
+
         Entity entity = packetIn.getEntity(this.clientWorldController);
 
         if (entity != null)
@@ -1550,6 +1596,12 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     public void handleStatistics(SPacketStatistics packetIn)
     {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
+
+        if (this.gameController.thePlayer == null)
+        {
+            return;
+        }
+
         boolean flag = false;
 
         for (Entry<StatBase, Integer> entry : packetIn.getStatisticMap().entrySet())
@@ -1747,6 +1799,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
     {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.gameController);
         EntityPlayer entityplayer = this.gameController.thePlayer;
+        if (entityplayer == null)
+        {
+            return;
+        }
         entityplayer.capabilities.isFlying = packetIn.isFlying();
         entityplayer.capabilities.isCreativeMode = packetIn.isCreativeMode();
         entityplayer.capabilities.disableDamage = packetIn.isInvulnerable();
@@ -1973,7 +2029,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient
         }
         else if ("MC|Brand".equals(packetIn.getChannelName()))
         {
-            this.gameController.thePlayer.setServerBrand(packetIn.getBufferData().readStringFromBuffer(32767));
+            if (this.gameController.thePlayer != null)
+            {
+                this.gameController.thePlayer.setServerBrand(packetIn.getBufferData().readStringFromBuffer(32767));
+            }
         }
         else if ("MC|BOpen".equals(packetIn.getChannelName()))
         {

@@ -288,6 +288,13 @@ public class WorldClient extends World
      */
     public Entity getEntityByID(int id)
     {
+        // During a failed/partial join thePlayer may not exist yet. Fall back to the
+        // world's own entity table instead of throwing an NPE for unrelated packets.
+        if (this.mc.thePlayer == null)
+        {
+            return super.getEntityByID(id);
+        }
+
         return (Entity)(id == this.mc.thePlayer.getEntityId() ? this.mc.thePlayer : super.getEntityByID(id));
     }
 

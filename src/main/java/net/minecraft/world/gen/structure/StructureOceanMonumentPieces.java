@@ -864,7 +864,15 @@ public class StructureOceanMonumentPieces
             }
 
             structureoceanmonumentpieces$roomdefinition.updateOpenings();
-            Collections.shuffle(list, p_175836_1_);
+            // TeaVM/WASM Collections.shuffle can hit unreachable on RandomAccess path in some runtime builds.
+            // Manual Fisher-Yates avoids the runtime Collections.shuffle implementation here.
+            for (int i = list.size() - 1; i > 0; --i)
+            {
+                int j = p_175836_1_.nextInt(i + 1);
+                StructureOceanMonumentPieces.RoomDefinition tmp = list.get(i);
+                list.set(i, list.get(j));
+                list.set(j, tmp);
+            }
             int i5 = 1;
 
             for (StructureOceanMonumentPieces.RoomDefinition structureoceanmonumentpieces$roomdefinition3 : list)

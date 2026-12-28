@@ -4,13 +4,13 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import javax.annotation.Nullable;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL14;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.vector.Quaternion;
+import net.minecraft.client.renderer.gl.BufferUtils;
+import net.minecraft.client.renderer.gl.GL11;
+import net.minecraft.client.renderer.gl.GL13;
+import net.minecraft.client.renderer.gl.GL12;
+import net.minecraft.client.renderer.gl.GL14;
+import net.minecraft.client.renderer.gl.GLContext;
+import net.lax1dude.eaglercraft.v1_8.vector.Quaternion;
 
 public class GlStateManager
 {

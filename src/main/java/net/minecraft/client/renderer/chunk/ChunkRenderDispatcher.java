@@ -2,8 +2,8 @@ package net.minecraft.client.renderer.chunk;
 
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Doubles;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
+import net.lax1dude.eaglercraft.v1_8.futures.Futures;
+import net.lax1dude.eaglercraft.v1_8.futures.ListenableFuture;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;

@@ -97,7 +97,8 @@ public class ModelBiped extends ModelBase
         }
         else
         {
-            if (entityIn.isSneaking())
+            // Eaglercraft: skin previews render the model with a null entity
+            if (entityIn != null && entityIn.isSneaking())
             {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }

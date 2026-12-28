@@ -110,7 +110,14 @@ public class DragonFightManager
         else
         {
             this.gateways.addAll(ContiguousSet.<Integer>create(Range.<Integer>closedOpen(Integer.valueOf(0), Integer.valueOf(20)), DiscreteDomain.integers()));
-            Collections.shuffle(this.gateways, new Random(worldIn.getSeed()));
+            Random rand = new Random(worldIn.getSeed());
+            for (int i = this.gateways.size() - 1; i > 0; --i)
+            {
+                int j = rand.nextInt(i + 1);
+                Integer tmp = this.gateways.get(i);
+                this.gateways.set(i, this.gateways.get(j));
+                this.gateways.set(j, tmp);
+            }
         }
 
         this.portalPattern = FactoryBlockPattern.start().aisle(new String[] {"       ", "       ", "       ", "   #   ", "       ", "       ", "       "}).aisle(new String[] {"       ", "       ", "       ", "   #   ", "       ", "       ", "       "}).aisle(new String[] {"       ", "       ", "       ", "   #   ", "       ", "       ", "       "}).aisle(new String[] {"  ###  ", " #   # ", "#     #", "#  #  #", "#     #", " #   # ", "  ###  "}).aisle(new String[] {"       ", "  ###  ", " ##### ", " ##### ", " ##### ", "  ###  ", "       "}).where('#', BlockWorldState.hasState(BlockMatcher.forBlock(Blocks.BEDROCK))).build();

@@ -623,7 +623,10 @@ public class GlStateManager {
 
 	public static void deleteTexture(int texture) {
 		unbindTextureIfCached(texture);
-		_wglDeleteTextures(EaglercraftGPU.mapTexturesGL.free(texture));
+		ITextureGL glTexture = EaglercraftGPU.mapTexturesGL.free(texture);
+		if(glTexture != null) {
+			_wglDeleteTextures(glTexture);
+		}
 	}
 
 	static void unbindTextureIfCached(int texture) {
@@ -724,6 +727,14 @@ public class GlStateManager {
 	}
 
 	public static void clear(int mask) {
+		if((mask & GL_DEPTH_BUFFER_BIT) != 0 && clearDepth == -999.0f) {
+			// Vanilla's GlStateManager caches a default clear depth of 1.0 and
+			// therefore never forwards its initial clearDepth(1.0) call to us.
+			// This pipeline uses a reversed depth convention (see depthFunc and
+			// clearDepth above), so the untranslated value of 1.0 must become 0.0.
+			clearDepth = 0.0f;
+			_wglClearDepth(clearDepth);
+		}
 		_wglClear(mask);
 	}
 

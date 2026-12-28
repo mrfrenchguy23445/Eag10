@@ -29,7 +29,15 @@ public class LoggingPrintStream extends PrintStream
     private void logString(String string)
     {
         StackTraceElement[] astacktraceelement = Thread.currentThread().getStackTrace();
-        StackTraceElement stacktraceelement = astacktraceelement[Math.min(3, astacktraceelement.length)];
-        LOGGER.info("[{}]@.({}:{}): {}", new Object[] {this.domain, stacktraceelement.getFileName(), Integer.valueOf(stacktraceelement.getLineNumber()), string});
+        // TeaVM/WASM-GC can return a very short (even empty) stack trace. The
+        // original Math.min(3, length) indexed one past the end in that case,
+        // so printing any exception crashed with ArrayIndexOutOfBoundsException.
+        StackTraceElement stacktraceelement = null;
+        if (astacktraceelement.length > 0) {
+            stacktraceelement = astacktraceelement[Math.min(3, astacktraceelement.length - 1)];
+        }
+        String sourceFile = stacktraceelement != null ? stacktraceelement.getFileName() : "unknown";
+        int sourceLine = stacktraceelement != null ? stacktraceelement.getLineNumber() : 0;
+        LOGGER.info("[{}]@.({}:{}): {}", new Object[] {this.domain, sourceFile, Integer.valueOf(sourceLine), string});
     }
 }

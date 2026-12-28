@@ -94,9 +94,22 @@ if(typeof window !== "undefined") {
 				imageLoadingContext = /** @type {CanvasRenderingContext2D} */ (imageLoadingCanvas.getContext("2d", { willReadFrequently: true }));
 				imageLoadingContext.imageSmoothingEnabled = false;
 			}
+			imageLoadingContext.globalCompositeOperation = "copy";
 			imageLoadingContext.clearRect(0, 0, width, height);
 			imageLoadingContext.drawImage(img, 0, 0, width, height);
-			dataDest.set(imageLoadingContext.getImageData(0, 0, width, height).data, 0);
+			const px = imageLoadingContext.getImageData(0, 0, width, height).data;
+			var fnz = -1, falpha = -1, nz = 0, na = 0;
+			for (var i = 0; i < px.length; i += 4) {
+				var r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
+				if ((r | g | b | a) !== 0) { ++nz; if (fnz < 0) fnz = i; }
+				if (a !== 0) { ++na; if (falpha < 0) falpha = i; }
+			}
+			var s0 = [px[0],px[1],px[2],px[3]].join(",");
+			var mid = (width * (height >> 1) + (width >> 1)) * 4;
+			var sm = (px.length > mid + 3) ? [px[mid],px[mid+1],px[mid+2],px[mid+3]].join(",") : "n/a";
+			var sf = fnz >= 0 ? [px[fnz],px[fnz+1],px[fnz+2],px[fnz+3], "@" + (fnz >> 2)].join(",") : "none";
+			console.log("[SkinDiagJS] " + width + "x" + height + " p0=" + s0 + " pmid=" + sm + " fnz=" + sf + " nz=" + nz + " nalpha=" + na);
+			dataDest.set(px, 0);
 		}
 	};
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.resources;
 
+import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 
 import com.google.common.collect.ImmutableSet;
@@ -17,7 +18,9 @@ import net.minecraft.util.ResourceLocation;
 
 public class DefaultResourcePack implements IResourcePack
 {
-    public static final Set<String> DEFAULT_RESOURCE_DOMAINS = ImmutableSet.<String>of("minecraft", "realms");
+    // "eagler" is served from the same EPK by EagRuntime.getResourceStream, so it
+    // must be a registered domain or those textures silently fail to load.
+    public static final Set<String> DEFAULT_RESOURCE_DOMAINS = ImmutableSet.<String>of("minecraft", "realms", "eagler");
     private final ResourceIndex resourceIndex;
 
     public DefaultResourcePack(ResourceIndex resourceIndexIn)
@@ -57,7 +60,8 @@ public class DefaultResourcePack implements IResourcePack
 
     private InputStream getResourceStream(ResourceLocation location)
     {
-        return DefaultResourcePack.class.getResourceAsStream("/assets/" + location.getResourceDomain() + "/" + location.getResourcePath());
+        // Eaglercraft serves vanilla assets from assets.epk, not the TeaVM classpath.
+        return EagRuntime.getResourceStream("/assets/" + location.getResourceDomain() + "/" + location.getResourcePath());
     }
 
     public boolean resourceExists(ResourceLocation location)
@@ -72,6 +76,22 @@ public class DefaultResourcePack implements IResourcePack
 
     public <T extends IMetadataSection> T getPackMetadata(MetadataSerializer metadataSerializer, String metadataSectionName) throws IOException
     {
+        // The EPK ships the vanilla pack.mcmeta, so prefer it over the (nonexistent)
+        // resource-index file. Without the "language" section LanguageManager never
+        // registers en_US and getCurrentLanguage() returns null.
+        InputStream epkMeta = EagRuntime.getResourceStream("/pack.mcmeta");
+        if (epkMeta != null)
+        {
+            try
+            {
+                return AbstractResourcePack.readMetadata(metadataSerializer, epkMeta, metadataSectionName);
+            }
+            finally
+            {
+                epkMeta.close();
+            }
+        }
+
         try
         {
             InputStream inputstream = new FileInputStream(this.resourceIndex.getPackMcmeta());
@@ -89,7 +109,7 @@ public class DefaultResourcePack implements IResourcePack
 
     public ImageData getPackImage() throws IOException
     {
-        return TextureUtil.readImageData(DefaultResourcePack.class.getResourceAsStream("/" + (new ResourceLocation("pack.png")).getResourcePath()));
+        return TextureUtil.readImageData(EagRuntime.getResourceStream("/" + (new ResourceLocation("pack.png")).getResourcePath()));
     }
 
     public String getPackName()

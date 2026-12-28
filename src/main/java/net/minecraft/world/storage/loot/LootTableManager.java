@@ -132,29 +132,18 @@ public class LootTableManager
         @Nullable
         private LootTable loadBuiltinLootTable(ResourceLocation resource)
         {
-            URL url = LootTableManager.class.getResource("/assets/" + resource.getResourceDomain() + "/loot_tables/" + resource.getResourcePath() + ".json");
+            String path = "assets/" + resource.getResourceDomain() + "/loot_tables/" + resource.getResourcePath() + ".json";
+            String s = net.lax1dude.eaglercraft.v1_8.EagRuntime.getResourceString(path);
 
-            if (url != null)
+            if (s != null)
             {
-                String s;
-
-                try
-                {
-                    s = Resources.toString(url, Charsets.UTF_8);
-                }
-                catch (IOException ioexception)
-                {
-                    LootTableManager.LOGGER.warn("Couldn\'t load loot table {} from {}", new Object[] {resource, url, ioexception});
-                    return LootTable.EMPTY_LOOT_TABLE;
-                }
-
                 try
                 {
                     return (LootTable)LootTableManager.GSON_INSTANCE.fromJson(s, LootTable.class);
                 }
                 catch (JsonParseException jsonparseexception)
                 {
-                    LootTableManager.LOGGER.error("Couldn\'t load loot table {} from {}", new Object[] {resource, url, jsonparseexception});
+                    LootTableManager.LOGGER.error("Couldn\'t load loot table {} from {}", new Object[] {resource, path, jsonparseexception});
                     return LootTable.EMPTY_LOOT_TABLE;
                 }
             }

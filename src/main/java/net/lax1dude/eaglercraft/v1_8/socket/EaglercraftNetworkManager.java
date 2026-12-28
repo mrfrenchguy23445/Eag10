@@ -100,7 +100,19 @@ public abstract class EaglercraftNetworkManager {
 			throw new IllegalStateException("Eaglercraft message sent before the message controller was installed!");
 		}
 	}
+
+	protected void flushEaglerMessages() {
+		if (injectedController != null) {
+			try {
+				injectedController.flush();
+			} catch (Throwable t) {
+				logger.error("Failed to flush Eagler message queue!");
+				logger.error(t);
+			}
+		}
+	}
 	
+
 	public abstract void connect();
 	
 	public abstract EnumEaglerConnectionState getConnectStatus();
@@ -156,10 +168,6 @@ public abstract class EaglercraftNetworkManager {
 	public void enableEncryption(EaglerCrypto.SecretKey key) {
 	}
 
-	public void sendPacket(Packet pkt, io.netty.util.concurrent.GenericFutureListener listener, io.netty.util.concurrent.GenericFutureListener... listeners) {
-		this.sendPacket(pkt);
-	}
-
 	public void disableAutoRead() {
 	}
 
@@ -167,8 +175,8 @@ public abstract class EaglercraftNetworkManager {
 	 * Legacy 1.8 direct-connect entry points. The real game connects through the
 	 * handshaker, these exist so old call sites keep compiling.
 	 */
-	public static EaglercraftNetworkManager createNetworkManagerAndConnect(java.net.InetAddress address, int port, boolean useNativeTransport) {
-		return new net.lax1dude.eaglercraft.v1_8.sp.server.socket.IntegratedServerPlayerNetworkManager(address.getHostAddress() + ":" + port);
+	public static EaglercraftNetworkManager createNetworkManagerAndConnect(String address, int port, boolean useNativeTransport) {
+		return new net.lax1dude.eaglercraft.v1_8.sp.server.socket.IntegratedServerPlayerNetworkManager(address + ":" + port);
 	}
 
 	public static EaglercraftNetworkManager provideLocalClient(java.net.SocketAddress address) {

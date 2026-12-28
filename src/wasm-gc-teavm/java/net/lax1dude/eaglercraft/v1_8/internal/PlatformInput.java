@@ -909,7 +909,7 @@ public class PlatformInput {
 	}
 
 	public static int mouseGetEventDWheel() {
-		return (currentMouseEvent.type == EVENT_MOUSE_WHEEL) ? fixWheel(currentMouseEvent.wheel) : 0;
+		return (currentMouseEvent != null && currentMouseEvent.type == EVENT_MOUSE_WHEEL) ? fixWheel(currentMouseEvent.wheel) : 0;
 	}
 
 	private static int fixWheel(float val) {

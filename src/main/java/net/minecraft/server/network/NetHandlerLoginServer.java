@@ -6,8 +6,6 @@ import com.google.common.base.Charsets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelFutureListener;
-import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Random;
@@ -122,13 +120,8 @@ public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable
 
             if (this.server.getNetworkCompressionThreshold() >= 0 && !this.networkManager.isLocalChannel())
             {
-                this.networkManager.sendPacket(new SPacketEnableCompression(this.server.getNetworkCompressionThreshold()), new ChannelFutureListener()
-                {
-                    public void operationComplete(ChannelFuture p_operationComplete_1_) throws Exception
-                    {
-                        NetHandlerLoginServer.this.networkManager.setCompressionThreshold(NetHandlerLoginServer.this.server.getNetworkCompressionThreshold());
-                    }
-                }, new GenericFutureListener[0]);
+                this.networkManager.sendPacket(new SPacketEnableCompression(this.server.getNetworkCompressionThreshold()));
+                this.networkManager.setCompressionThreshold(this.server.getNetworkCompressionThreshold());
             }
 
             this.networkManager.sendPacket(new SPacketLoginSuccess(this.loginGameProfile));

@@ -5,8 +5,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.minecraft.server.MinecraftServer;
@@ -22,8 +20,7 @@ public class Snooper
     private final URL serverUrl;
     private final ISnooperInfo playerStatsCollector;
 
-    /** set to fire the snooperThread every 15 mins */
-    private final Timer threadTrigger = new Timer("Snooper Timer", true);
+    /** Eaglercraft: browser targets do not have JVM timers or threads. */
     private final Object syncLock = new Object();
     private final long minecraftStartTimeMilis;
     private boolean isRunning;
@@ -55,32 +52,7 @@ public class Snooper
         {
             this.isRunning = true;
             this.addOSData();
-            this.threadTrigger.schedule(new TimerTask()
-            {
-                public void run()
-                {
-                    if (Snooper.this.playerStatsCollector.isSnooperEnabled())
-                    {
-                        Map<String, Object> map;
-
-                        synchronized (Snooper.this.syncLock)
-                        {
-                            map = Maps.<String, Object>newHashMap(Snooper.this.clientStats);
-
-                            if (Snooper.this.selfCounter == 0)
-                            {
-                                map.putAll(Snooper.this.snooperStats);
-                            }
-
-                            map.put("snooper_count", Integer.valueOf(Snooper.this.selfCounter++));
-                            map.put("snooper_token", Snooper.this.uniqueID);
-                        }
-
-                        MinecraftServer minecraftserver = Snooper.this.playerStatsCollector instanceof MinecraftServer ? (MinecraftServer)Snooper.this.playerStatsCollector : null;
-                        HttpUtil.postMap(String.valueOf(Snooper.this.serverUrl), map, true);
-                    }
-                }
-            }, 0L, 900000L);
+            // Eaglercraft: java.util.Timer starts a JVM thread, which is unavailable in browsers.
         }
     }
 
@@ -111,7 +83,7 @@ public class Snooper
         this.addStatToSnooper("memory_total", Long.valueOf(0L));
         this.addStatToSnooper("memory_max", Long.valueOf(0L));
         this.addStatToSnooper("memory_free", Long.valueOf(Runtime.getRuntime().freeMemory()));
-        this.addStatToSnooper("cpu_cores", Integer.valueOf(Runtime.getRuntime().availableProcessors()));
+        this.addStatToSnooper("cpu_cores", Integer.valueOf(1));
         this.playerStatsCollector.addServerStatsToSnooper(this);
     }
 
@@ -160,7 +132,7 @@ public class Snooper
 
     public void stopSnooper()
     {
-        this.threadTrigger.cancel();
+        this.isRunning = false;
     }
 
     public String getUniqueID()

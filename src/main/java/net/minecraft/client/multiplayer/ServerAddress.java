@@ -82,23 +82,8 @@ public class ServerAddress
      */
     private static String[] getServerAddress(String p_78863_0_)
     {
-        try
-        {
-            String s = "com.sun.jndi.dns.DnsContextFactory";
-            Class.forName("com.sun.jndi.dns.DnsContextFactory");
-            Hashtable<String, String> hashtable = new Hashtable();
-            hashtable.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
-            hashtable.put("java.naming.provider.url", "dns:");
-            hashtable.put("com.sun.jndi.dns.timeout.retries", "1");
-            DirContext dircontext = new InitialDirContext(hashtable);
-            Attributes attributes = dircontext.getAttributes("_minecraft._tcp." + p_78863_0_, new String[] {"SRV"});
-            String[] astring = attributes.get("srv").get().toString().split(" ", 4);
-            return new String[] {astring[3], astring[2]};
-        }
-        catch (Throwable var6)
-        {
-            return new String[] {p_78863_0_, Integer.toString(25565)};
-        }
+        // Eaglercraft: DNS SRV lookups are not available in the browser
+        return new String[] {p_78863_0_, Integer.toString(25565)};
     }
 
     private static int parseIntWithDefault(String value, int defaultValue)

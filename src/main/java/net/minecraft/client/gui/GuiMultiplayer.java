@@ -74,15 +74,9 @@ public class GuiMultiplayer extends GuiScreen implements GuiYesNoCallback
             this.savedServerList.loadServerList();
             this.lanServerList = new LanServerDetector.LanServerList();
 
-            try
-            {
-                this.lanServerDetector = new LanServerDetector.ThreadLanServerFind(this.lanServerList);
-                this.lanServerDetector.start();
-            }
-            catch (Exception exception)
-            {
-                LOGGER.warn("Unable to start LAN server detection: {}", new Object[] {exception.getMessage()});
-            }
+            // Eaglercraft: LAN detection uses JVM threads and UDP sockets, neither of which
+            // exist in the browser. Keep an empty list so the rest of the screen can use it.
+            this.lanServerDetector = null;
 
             this.serverListSelector = new ServerSelectionList(this, this.mc, this.width, this.height, 32, this.height - 64, 36);
             this.serverListSelector.updateOnlineServers(this.savedServerList);

@@ -160,6 +160,15 @@ public final class Throwables {
 	 * @return nothing will ever be returned; this return type is only for your
 	 *         convenience, as illustrated in the example above
 	 */
+
+	public static void throwIfUnchecked(Throwable throwable) {
+		if (throwable instanceof RuntimeException) {
+			throw (RuntimeException)throwable;
+		} else if (throwable instanceof Error) {
+			throw (Error)throwable;
+		}
+	}
+
 	public static RuntimeException propagate(Throwable throwable) {
 		propagateIfPossible(checkNotNull(throwable));
 		throw new RuntimeException(throwable);

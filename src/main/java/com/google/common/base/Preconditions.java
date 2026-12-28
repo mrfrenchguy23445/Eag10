@@ -250,6 +250,31 @@ public final class Preconditions {
 	 * @return the non-null reference that was validated
 	 * @throws NullPointerException if {@code reference} is null
 	 */
+
+	public static void checkArgument(boolean expression, @Nullable String errorMessageTemplate, long p0, @Nullable Object p1) {
+		if (!expression) {
+			throw new IllegalArgumentException(String.format(errorMessageTemplate, new Object[] { Long.valueOf(p0), p1 }));
+		}
+	}
+
+	public static void checkArgument(boolean expression, @Nullable String errorMessageTemplate, int p0, @Nullable Object p1) {
+		if (!expression) {
+			throw new IllegalArgumentException(String.format(errorMessageTemplate, new Object[] { Integer.valueOf(p0), p1 }));
+		}
+	}
+
+	public static void checkState(boolean expression, @Nullable String errorMessageTemplate, long p0) {
+		if (!expression) {
+			throw new IllegalStateException(String.format(errorMessageTemplate, new Object[] { Long.valueOf(p0) }));
+		}
+	}
+
+	public static void checkState(boolean expression, @Nullable String errorMessageTemplate, int p0) {
+		if (!expression) {
+			throw new IllegalStateException(String.format(errorMessageTemplate, new Object[] { Integer.valueOf(p0) }));
+		}
+	}
+
 	public static <T> T checkNotNull(T reference) {
 		if (reference == null) {
 			throw new NullPointerException();

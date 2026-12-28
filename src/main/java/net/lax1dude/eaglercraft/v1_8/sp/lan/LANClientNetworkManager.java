@@ -300,6 +300,7 @@ public class LANClientNetworkManager extends EaglercraftNetworkManager {
 	@Override
 	public void processReceivedPackets() throws IOException {
 		if(this.nethandler != null) {
+			flushEaglerMessages();
 			List<byte[]> packets = PlatformWebRTC.clientLANReadAllPacket();
 			if(packets == null) {
 				return;

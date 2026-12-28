@@ -5,9 +5,9 @@ import net.minecraft.util.EaglerCrypto;
 import com.google.common.base.Charsets;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.common.util.concurrent.ListenableFutureTask;
+import net.lax1dude.eaglercraft.v1_8.futures.Futures;
+import net.lax1dude.eaglercraft.v1_8.futures.ListenableFuture;
+import net.lax1dude.eaglercraft.v1_8.futures.ListenableFutureTask;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import net.minecraft.client.network.ISessionService;
@@ -619,7 +619,6 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
                         }
                     }
 
-                    Thread.sleep(Math.max(1L, 50L - i));
                     this.serverIsRunning = true;
                 }
             }
@@ -631,6 +630,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         catch (Throwable throwable1)
         {
             LOG.error("Encountered an unexpected exception", throwable1);
+            throwable1.printStackTrace();
             CrashReport crashreport = null;
 
             if (throwable1 instanceof ReportedException)
@@ -640,6 +640,18 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
             else
             {
                 crashreport = this.addServerInfoToCrashReport(new CrashReport("Exception in server tick loop", throwable1));
+            }
+
+            try
+            {
+                String report = crashreport.getCompleteReport();
+                LOG.error(report);
+                System.err.println(report);
+            }
+            catch (Throwable t)
+            {
+                LOG.error("Failed to stringify crash report", t);
+                t.printStackTrace();
             }
 
             File file1 = new File(new File(this.getDataDirectory(), "crash-reports"), "crash-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + "-server.txt");
@@ -1644,3 +1656,4 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
         return worldIn != null ? worldIn.getGameRules().getInt("spawnRadius") : 10;
     }
 }
+

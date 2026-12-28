@@ -61,7 +61,9 @@ public class ResourceIndex
         }
         catch (FileNotFoundException var21)
         {
-            LOGGER.error("Can\'t find the resource index file: {}", new Object[] {file2});
+            // EPK-only runtimes have no objects/indexes folder on disk; assets are
+            // served straight from the pack, so this is expected rather than an error.
+            LOGGER.debug("No resource index file (EPK runtime): {}", new Object[] {file2});
         }
         finally
         {

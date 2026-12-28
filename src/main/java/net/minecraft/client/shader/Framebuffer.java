@@ -132,8 +132,8 @@ public class Framebuffer
             GlStateManager.bindTexture(this.framebufferTexture);
             GlStateManager.glTexParameteri(3553, 10241, framebufferFilterIn);
             GlStateManager.glTexParameteri(3553, 10240, framebufferFilterIn);
-            GlStateManager.glTexParameteri(3553, 10242, 10496);
-            GlStateManager.glTexParameteri(3553, 10243, 10496);
+            GlStateManager.glTexParameteri(3553, 10242, 33071);
+            GlStateManager.glTexParameteri(3553, 10243, 33071);
             GlStateManager.bindTexture(0);
         }
     }

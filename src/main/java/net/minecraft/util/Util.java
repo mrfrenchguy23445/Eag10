@@ -1,9 +1,9 @@
 package net.minecraft.util;
 
 import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.FutureTask;
 import javax.annotation.Nullable;
+import net.lax1dude.eaglercraft.v1_8.futures.ExecutionException;
+import net.lax1dude.eaglercraft.v1_8.futures.FutureTask;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 
 public class Util

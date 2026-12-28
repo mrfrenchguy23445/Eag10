@@ -12,8 +12,6 @@ import java.io.FileWriter;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.Writer;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -43,21 +41,6 @@ public class GameSettings
 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
-    private static final Type TYPE_LIST_STRING = new ParameterizedType()
-    {
-        public Type[] getActualTypeArguments()
-        {
-            return new Type[] {String.class};
-        }
-        public Type getRawType()
-        {
-            return List.class;
-        }
-        public Type getOwnerType()
-        {
-            return null;
-        }
-    };
     public static final Splitter field_189990_a = Splitter.on(':');
 
     /** GUI scale values */
@@ -216,7 +199,7 @@ public class GameSettings
         this.mc = mcIn;
         this.optionsFile = new File(optionsFileIn, "options.txt");
 
-        if (mcIn.isJava64bit() && Runtime.getRuntime().maxMemory() >= 1000000000L)
+        if (mcIn.isJava64bit() && net.lax1dude.eaglercraft.v1_8.EagRuntime.maxMemory() >= 1000000000L)
         {
             GameSettings.Options.RENDER_DISTANCE.setValueMax(32.0F);
         }
@@ -795,7 +778,7 @@ public class GameSettings
 
                     if ("resourcePacks".equals(s1))
                     {
-                        this.resourcePacks = (List)GSON.fromJson(s2, TYPE_LIST_STRING);
+                        this.resourcePacks = (List)GSON.fromJson(s2, List.class);
 
                         if (this.resourcePacks == null)
                         {
@@ -805,7 +788,7 @@ public class GameSettings
 
                     if ("incompatibleResourcePacks".equals(s1))
                     {
-                        this.incompatibleResourcePacks = (List)GSON.fromJson(s2, TYPE_LIST_STRING);
+                        this.incompatibleResourcePacks = (List)GSON.fromJson(s2, List.class);
 
                         if (this.incompatibleResourcePacks == null)
                         {
@@ -1052,7 +1035,23 @@ public class GameSettings
         {
             if (this.optionsFile != null && this.optionsFile.exists())
             {
-                return java.nio.file.Files.readAllBytes(this.optionsFile.toPath());
+                java.io.FileInputStream fileinputstream = new java.io.FileInputStream(this.optionsFile);
+                try
+                {
+                    byte[] ret = new byte[(int)this.optionsFile.length()];
+                    int off = 0;
+                    while (off < ret.length)
+                    {
+                        int r = fileinputstream.read(ret, off, ret.length - off);
+                        if (r < 0) break;
+                        off += r;
+                    }
+                    return ret;
+                }
+                finally
+                {
+                    fileinputstream.close();
+                }
             }
         }
         catch (java.io.IOException ioexception)
@@ -1074,7 +1073,15 @@ public class GameSettings
         {
             if (this.optionsFile != null)
             {
-                java.nio.file.Files.write(this.optionsFile.toPath(), data);
+                java.io.FileOutputStream fileoutputstream = new java.io.FileOutputStream(this.optionsFile);
+                try
+                {
+                    fileoutputstream.write(data);
+                }
+                finally
+                {
+                    fileoutputstream.close();
+                }
             }
         }
         catch (java.io.IOException ioexception)

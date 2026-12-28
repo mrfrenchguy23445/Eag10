@@ -161,6 +161,11 @@ public final class Sets {
 	 *
 	 * @return a new, empty {@code HashSet}
 	 */
+
+	public static <E> java.util.Set<E> newConcurrentHashSet() {
+		return java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<E, Boolean>());
+	}
+
 	public static <E> HashSet<E> newHashSet() {
 		return new HashSet<E>();
 	}

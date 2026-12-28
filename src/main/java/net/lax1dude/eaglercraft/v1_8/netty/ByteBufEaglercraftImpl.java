@@ -126,10 +126,14 @@ public class ByteBufEaglercraftImpl extends AbstractByteBuf {
 
 	@Override
 	public ByteBuf getBytes(int index, ByteBuf dst, int dstIndex, int length) {
-		if(!(dst instanceof ByteBufEaglercraftImpl)) {
-			throw new IllegalArgumentException("The buffer passed is not an Eaglercraft byte buffer!");
+		ByteBufEaglercraftImpl eagDst = asEaglercraftBuffer(dst);
+		if(eagDst != null) {
+			NioBufferFunctions.put(eagDst.internal, dstIndex, internal, index, length);
+		} else {
+			byte[] tmp = new byte[length];
+			NioBufferFunctions.get(internal, index, tmp, 0, length);
+			dst.setBytes(dstIndex, tmp, 0, length);
 		}
-		NioBufferFunctions.put(((ByteBufEaglercraftImpl)dst).internal, dstIndex, internal, index, length);
 		return this;
 	}
 
@@ -156,11 +160,34 @@ public class ByteBufEaglercraftImpl extends AbstractByteBuf {
 
 	@Override
 	public ByteBuf setBytes(int index, ByteBuf src, int srcIndex, int length) {
-		if(!(src instanceof ByteBufEaglercraftImpl)) {
-			throw new IllegalArgumentException("The buffer passed is not an Eaglercraft byte buffer!");
+		ByteBufEaglercraftImpl eagSrc = asEaglercraftBuffer(src);
+		if(eagSrc != null) {
+			NioBufferFunctions.put(internal, index, eagSrc.internal, srcIndex, length);
+		} else {
+			byte[] tmp = new byte[length];
+			ByteBuf slice = src.slice(srcIndex, length);
+			slice.getBytes(0, tmp, 0, length);
+			NioBufferFunctions.put(internal, index, tmp, 0, length);
 		}
-		NioBufferFunctions.put(internal, index, ((ByteBufEaglercraftImpl)src).internal, srcIndex, length);
 		return this;
+	}
+
+	private static ByteBufEaglercraftImpl asEaglercraftBuffer(ByteBuf buf) {
+		if(buf instanceof ByteBufEaglercraftImpl) {
+			return (ByteBufEaglercraftImpl)buf;
+		}
+		ByteBuf unwrapped = buf;
+		for(int i = 0; i < 4 && unwrapped != null; ++i) {
+			ByteBuf next = unwrapped.unwrap();
+			if(next == null || next == unwrapped) {
+				break;
+			}
+			unwrapped = next;
+			if(unwrapped instanceof ByteBufEaglercraftImpl) {
+				return (ByteBufEaglercraftImpl)unwrapped;
+			}
+		}
+		return null;
 	}
 
 	@Override

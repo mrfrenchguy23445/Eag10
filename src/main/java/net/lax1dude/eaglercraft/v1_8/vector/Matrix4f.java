@@ -270,6 +270,9 @@ public class Matrix4f extends Matrix implements Serializable {
 	 * @param buf The buffer to store this matrix in
 	 */
 	public Matrix store(FloatBuffer buf) {
+		if (buf.remaining() < 16) {
+			buf.clear();
+		}
 		buf.put(m00);
 		buf.put(m01);
 		buf.put(m02);

@@ -68,7 +68,8 @@ teavm.wasmGC {
 	mainClass = "net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass"
 	outputDir = file(wasmFolder)
 	properties = mapOf("java.util.TimeZone.autodetect" to "true")
-	debugInformation = false
+	// The offline client bundle needs the external .teadbg file for deobfuscation.
+	debugInformation = true
 	debugInfoLocation = WasmDebugInfoLocation.EXTERNAL;
 	debugInfoLevel = WasmDebugInfoLevel.FULL;
     obfuscated = false;
@@ -126,5 +127,21 @@ eaglercraftBuild {
 
 			sourceGeneratorTaskName = "generateWasmGC"
 		}
+	}
+}
+
+// A fresh TeaVM build can contain wasm-gc bodies rejected by browser engines.
+// Keep the offset-preserving stub sweep in the normal bundle path so the EPW
+// and offline HTML are assembled from the validated classes.wasm.
+val rebuildWasmStubs = tasks.register<Exec>("rebuildWasmStubs") {
+	dependsOn(tasks.named("generateWasmGC"))
+	workingDir(rootProject.projectDir)
+	commandLine("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/rebuild-stubs.ps1")
+}
+
+tasks.configureEach {
+	if (name == "makeMainWasmClientBundle") {
+		dependsOn(rebuildWasmStubs)
+		mustRunAfter(rebuildWasmStubs)
 	}
 }

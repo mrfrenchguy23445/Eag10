@@ -73,6 +73,7 @@ public class ClientIntegratedServerNetworkManager extends EaglercraftNetworkMana
 	@Override
 	public void processReceivedPackets() throws IOException {
 		if(nethandler == null) return;
+		flushEaglerMessages();
 
 		while(!recievedPacketBuffer.isEmpty()) {
 			byte[] next = recievedPacketBuffer.remove(0);

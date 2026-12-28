@@ -182,7 +182,7 @@ public class TextureUtil
             l = Math.min(i, p_147947_3_ - k);
             int i1 = p_147947_2_ * l;
             copyToBufferPos(p_147947_1_, j, i1);
-            GlStateManager.glTexSubImage2D(3553, p_147947_0_, p_147947_4_, p_147947_5_ + k, p_147947_2_, l, 32993, 33639, DATA_BUFFER);
+            GlStateManager.glTexSubImage2D(3553, p_147947_0_, p_147947_4_, p_147947_5_ + k, p_147947_2_, l, 6408, 5121, DATA_BUFFER);
         }
     }
 
@@ -199,7 +199,11 @@ public class TextureUtil
 
     public static void allocateTextureImpl(int p_180600_0_, int p_180600_1_, int p_180600_2_, int p_180600_3_)
     {
-        deleteTexture(p_180600_0_);
+        // Eaglercraft's GL wrapper keeps a JS-side map from legacy texture ids to
+        // WebGLTexture objects. Vanilla deletes the just-generated name here and
+        // relies on desktop GL recreating it on bind; that frees the map entry
+        // and leaves bindTexture with no texture bound. The callers always pass a
+        // freshly generated id, so just bind it and upload the new storage.
         bindTexture(p_180600_0_);
 
         if (p_180600_1_ >= 0)
@@ -207,12 +211,11 @@ public class TextureUtil
             GlStateManager.glTexParameteri(3553, 33085, p_180600_1_);
             GlStateManager.glTexParameteri(3553, 33082, 0);
             GlStateManager.glTexParameteri(3553, 33083, p_180600_1_);
-            GlStateManager.glTexParameterf(3553, 34049, 0.0F);
         }
 
         for (int i = 0; i <= p_180600_1_; ++i)
         {
-            GlStateManager.glTexImage2D(3553, i, 6408, p_180600_2_ >> i, p_180600_3_ >> i, 0, 32993, 33639, (IntBuffer)null);
+            GlStateManager.glTexImage2D(3553, i, 6408, Math.max(p_180600_2_ >> i, 1), Math.max(p_180600_3_ >> i, 1), 0, 6408, 5121, (IntBuffer)null);
         }
     }
 
@@ -239,7 +242,7 @@ public class TextureUtil
             int k1 = i * j1;
             System.arraycopy(p_110993_0_.pixels, i1 * i, aint, 0, i * j1);
             copyToBuffer(aint, k1);
-            GlStateManager.glTexSubImage2D(3553, 0, p_110993_1_, p_110993_2_ + i1, i, j1, 32993, 33639, DATA_BUFFER);
+            GlStateManager.glTexSubImage2D(3553, 0, p_110993_1_, p_110993_2_ + i1, i, j1, 6408, 5121, DATA_BUFFER);
         }
     }
 
@@ -247,8 +250,9 @@ public class TextureUtil
     {
         if (p_110997_0_)
         {
-            GlStateManager.glTexParameteri(3553, 10242, 10496);
-            GlStateManager.glTexParameteri(3553, 10243, 10496);
+            // WebGL2: GL_CLAMP (0x2900/10496) is invalid; use GL_CLAMP_TO_EDGE.
+            GlStateManager.glTexParameteri(3553, 10242, 33071);
+            GlStateManager.glTexParameteri(3553, 10243, 33071);
         }
         else
         {
@@ -290,8 +294,16 @@ public class TextureUtil
             aint = updateAnaglyph(p_110994_0_);
         }
 
+        // WebGL has no GL_BGRA/GL_UNSIGNED_INT_8_8_8_8_REV upload pair. Vanilla
+        // pixels are 0xAARRGGBB; on little-endian memory that is BB GG RR AA,
+        // which desktop GL reads as BGRA. Rewrite to 0xAABBGGRR so the same
+        // bytes are RR GG BB AA and can be uploaded as plain RGBA/UNSIGNED_BYTE.
         DATA_BUFFER.clear();
-        DATA_BUFFER.put(aint, p_110994_1_, p_110994_2_);
+        for (int i = 0; i < p_110994_2_; ++i)
+        {
+            int argb = aint[p_110994_1_ + i];
+            DATA_BUFFER.put((argb & 0xFF00FF00) | ((argb & 0x000000FF) << 16) | ((argb & 0x00FF0000) >> 16));
+        }
         DATA_BUFFER.position(0).limit(p_110994_2_);
     }
 

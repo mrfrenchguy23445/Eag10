@@ -1,11 +1,7 @@
 package net.minecraft.util;
 
-import io.netty.util.ResourceLeakDetector;
-import io.netty.util.ResourceLeakDetector.Level;
-
 public class ChatAllowedCharacters
 {
-    public static final Level NETTY_LEAK_DETECTION = Level.DISABLED;
     public static final char[] field_189861_b = new char[] {'.', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '\"'};
 
     /**
@@ -34,10 +30,5 @@ public class ChatAllowedCharacters
         }
 
         return stringbuilder.toString();
-    }
-
-    static
-    {
-        ResourceLeakDetector.setLevel(NETTY_LEAK_DETECTION);
     }
 }

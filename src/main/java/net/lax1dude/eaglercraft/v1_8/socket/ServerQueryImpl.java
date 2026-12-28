@@ -21,6 +21,7 @@ import java.util.List;
 
 import org.json.JSONObject;
 
+import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.internal.EnumEaglerConnectionState;
 import net.lax1dude.eaglercraft.v1_8.internal.EnumServerRateLimit;
 import net.lax1dude.eaglercraft.v1_8.internal.IServerQuery;
@@ -57,6 +58,7 @@ class ServerQueryImpl implements IServerQuery {
 	public void update() {
 		if(!hasSentAccept && websocketClient.getState() == EnumEaglerConnectionState.CONNECTED) {
 			hasSentAccept = true;
+			pingStart = EagRuntime.steadyTimeMillis();
 			websocketClient.send("Accept: " + accept);
 		}
 		List<IWebSocketFrame> lst = websocketClient.getNextFrames();

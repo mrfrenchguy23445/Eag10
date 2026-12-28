@@ -1,7 +1,7 @@
 package net.minecraft.server.integrated;
 
 import com.google.common.collect.Lists;
-import com.google.common.util.concurrent.Futures;
+import net.lax1dude.eaglercraft.v1_8.futures.Futures;
 import com.mojang.authlib.GameProfileRepository;
 import net.minecraft.client.network.ISessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -309,7 +309,7 @@ public class IntegratedServer extends MinecraftServer
                 else
                 {
                     s = IntegratedServer.this.getServerModName();
-                    return !"vanilla".equals(s) ? "Definitely; Server brand changed to \'" + s + "\'" : (Minecraft.class.getSigners() == null ? "Very likely; Jar signature invalidated" : "Probably not. Jar signature remains and both client + server brands are untouched.");
+                    return !"vanilla".equals(s) ? "Definitely; Server brand changed to \'" + s + "\'" : "Probably not. Both client + server brands are untouched.";
                 }
             }
         });

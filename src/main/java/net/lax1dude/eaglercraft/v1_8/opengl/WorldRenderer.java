@@ -523,6 +523,10 @@ public class WorldRenderer {
 		this.zOffset = z;
 	}
 
+	public boolean isDrawing() {
+		return this.isDrawing;
+	}
+
 	public void finishDrawing() {
 		if (!this.isDrawing) {
 			throw new IllegalStateException("Not building!");

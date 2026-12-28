@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html style="width:100%;height:100%;background-color:black;">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
+		<title>EaglercraftX debug</title>
+		<link type="image/png" rel="shortcut icon" href="favicon.png" />
+		<script type="text/javascript">
+		(function() {
+			var realGetContext = HTMLCanvasElement.prototype.getContext;
+			window.__glEvents = [];
+			window.__glCounts = {};
+			window.__glLogging = false;
+			window.__texInfo = [];
+			window.__dumpBuffers = null;
+			window.__probeDraw = null;
+			window.__copyProbe = null;
+			window.__shaderSrc = null;
+			window.__shaderLog = [];
+			window.__programLog = [];
+			window.__progAttribs = {};
+			var fbIds = new WeakMap();
+			var texIds = new WeakMap();
+			var nextFb = 1, nextTex = 1;
+			window.__texObjs = {};
+			window.__fbObjs = {};
+			function fbName(o) {
+				if (o === null || o === undefined) return 'null';
+				if (typeof o === 'number') return 'num' + o;
+				var v = fbIds.get(o);
+				if (!v) { v = nextFb++; fbIds.set(o, v); window.__fbObjs[v] = o; }
+				return 'fb' + v;
+			}
+			function texName(o) {
+				if (o === null || o === undefined) return 'null';
+				if (typeof o === 'number') return 'num' + o;
+				var v = texIds.get(o);
+				if (!v) { v = nextTex++; texIds.set(o, v); window.__texObjs[v] = o; }
+				return 'tex' + v;
+			}
+			window.__nameOfTex = function(o) { return o ? texIds.get(o) : null; };
+			window.__nameOfFb = function(o) { return o ? fbIds.get(o) : null; };
+			function push(f, data) {
+				var c = window.__glCounts;
+				c[f] = (c[f] || 0) + 1;
+				if (window.__glLogging) {
+					var e = window.__glEvents;
+					e.push({ t: Math.round(performance.now()), f: f, d: data });
+					if (e.length > 4000) e.splice(0, 2000);
+				}
+			}
+			HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+				var ctx = realGetContext.call(this, type, attrs);
+				if (!ctx || !/webgl/.test(type)) return ctx;
+				window.__realGl = ctx;
+				window.__proxyGl = new Proxy(ctx, {
+					get: function(target, prop) {
+						var v = target[prop];
+						if (typeof v !== 'function') return v;
+						return function() {
+							var a = arguments;
+							switch (prop) {
+								case 'bindFramebuffer':
+									push(prop, [a[0], fbName(a[1])]); break;
+								case 'bindTexture':
+									push(prop, [a[0], texName(a[1])]); break;
+								case 'clearColor':
+									push(prop, [a[0], a[1], a[2], a[3]]); break;
+								case 'clear':
+									push(prop, [a[0]]); break;
+								case 'viewport':
+								case 'scissor':
+									push(prop, [a[0], a[1], a[2], a[3]]); break;
+								case 'texImage2D':
+									push(prop, [a[0], a[1], a[3], a[4], a[6], a[7], texName(target.getParameter(target.TEXTURE_BINDING_2D))]);
+									if (a[3] >= 32 && a[4] >= 32) window.__texInfo.push({ kind:'img', w:a[3], h:a[4], ifmt:a[2], fmt:a[6], type:a[7], tex: texName(target.getParameter(target.TEXTURE_BINDING_2D)) });
+									break;
+								case 'texSubImage2D':
+									push(prop, [a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]]); break;
+								case 'bufferSubData':
+									push(prop, null);
+									if (window.__dumpBuffers && window.__dumpBuffers.length < 40) {
+										try {
+											var src = a[2], arr = null;
+											if (src && src.buffer) arr = new Uint8Array(src.buffer, src.byteOffset, src.byteLength);
+											else if (ArrayBuffer.isView(src)) arr = new Uint8Array(src.buffer, src.byteOffset, src.byteLength);
+											window.__dumpBuffers.push({ target:a[0], offset:a[1], ctor: src && src.constructor && src.constructor.name, bytes: arr && arr.length, head: arr ? Array.from(arr.slice(0, Math.min(arr.length, 80))) : null });
+										} catch(e) { window.__dumpBuffers.push({err:String(e)}); }
+									}
+									break;
+								case 'copyTexSubImage2D':
+									push(prop, [a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]]);
+									if (window.__copyProbe && window.__copyProbe.length < 24) {
+										try {
+											var c = new Uint8Array(4), e = new Uint8Array(4);
+											var rb = target.getParameter(target.READ_FRAMEBUFFER_BINDING);
+											target.readPixels(128,128,1,1,target.RGBA,target.UNSIGNED_BYTE,c);
+											target.readPixels(1,1,1,1,target.RGBA,target.UNSIGNED_BYTE,e);
+											window.__copyProbe.push({ read: fbName(rb), tex: texName(target.getParameter(target.TEXTURE_BINDING_2D)), vp: Array.from(target.getParameter(target.VIEWPORT)), center: Array.from(c), near: Array.from(e) });
+										} catch(ex) { window.__copyProbe.push({err:String(ex)}); }
+									}
+									break;
+								case 'drawArrays':
+									push(prop, [a[0], a[1], a[2]]); break;
+								case 'drawElements':
+									push(prop, [a[0], a[1], a[2]]); break;
+								case 'useProgram':
+									push(prop, [a[0] ? 'prog' : 'null']); break;
+								case 'createShader':
+									push(prop, null);
+									window.__shaderSrc = window.__shaderSrc || [];
+									window.__shaderSrc.push({ shader: a[0] });
+									break;
+								case 'shaderSource':
+									push(prop, null);
+									window.__srcMap = window.__srcMap || new WeakMap();
+									try { window.__srcMap.set(a[0], String(a[1])); } catch(eS) {}
+									break;
+								case 'compileShader':
+									push(prop, null);
+									break;
+								case 'linkProgram':
+									push(prop, null);
+									break;
+								case 'readPixels':
+									break;
+								default:
+									push(prop, null); break;
+							}
+							var ret = v.apply(target, a);
+							if (prop === 'compileShader') {
+								try {
+									var okC = target.getShaderParameter(a[0], target.COMPILE_STATUS);
+									var lgC = target.getShaderInfoLog(a[0]);
+									var tyC = target.getShaderParameter(a[0], target.SHADER_TYPE);
+									var srcC = (window.__srcMap && window.__srcMap.get(a[0])) || '';
+									window.__shaderLog.push({ ok: okC, log: lgC, type: tyC, srcHead: srcC.slice(0, 400) });
+								} catch(eC) { window.__shaderLog.push({err:String(eC)}); }
+							}
+							if (prop === 'linkProgram') {
+								try {
+									var okL = target.getProgramParameter(a[0], target.LINK_STATUS);
+									var lgL = target.getProgramInfoLog(a[0]);
+									var nA = target.getProgramParameter(a[0], target.ACTIVE_ATTRIBUTES);
+									var nU = target.getProgramParameter(a[0], target.ACTIVE_UNIFORMS);
+									var attrs = [], unis = [];
+									for (var ai=0; ai<nA; ai++) { var aa = target.getActiveAttrib(a[0], ai); attrs.push(aa.name + ':' + aa.type + '@' + target.getAttribLocation(a[0], aa.name)); }
+									for (var ui=0; ui<nU; ui++) { var uu = target.getActiveUniform(a[0], ui); unis.push(uu.name + ':' + uu.type + '[' + uu.size + ']'); }
+									window.__programLog.push({ ok: okL, log: lgL, attrs: attrs, unis: unis });
+								} catch(eL) { window.__programLog.push({err:String(eL)}); }
+							}
+							if (prop === 'drawArrays' && window.__probeDraw && window.__probeDraw.length < 120) {
+								try {
+									var c2 = new Uint8Array(4);
+									target.readPixels(128,128,1,1,target.RGBA,target.UNSIGNED_BYTE,c2);
+									window.__probeDraw.push({ mode:a[0], first:a[1], count:a[2], tex: texName(target.getParameter(target.TEXTURE_BINDING_2D)), vp: Array.from(target.getParameter(target.VIEWPORT)), c: Array.from(c2) });
+								} catch(ex2) { window.__probeDraw.push({err:String(ex2)}); }
+							}
+							return ret;
+						};
+					}
+				});
+				return window.__proxyGl;
+			};
+		})();
+		</script>
+		<script type="text/javascript" src="bootstrap.js"></script>
+		<script type="text/javascript">
+			"use strict";
+			window.addEventListener("load", function() {
+				window.eaglercraftXOpts = {
+					demoMode: false,
+					container: "game_frame",
+					assetsURI: "assets.epw",
+					worldsDB: "worlds",
+					servers: [],
+					relays: [
+						{ addr: "wss://relay.deev.is/", comment: "relay", primary: true }
+					]
+				};
+				main();
+			});
+		</script>
+	</head>
+	<body style="margin:0px;width:100%;height:100%;overflow:hidden;background-color:black;" id="game_frame"></body>
+</html>

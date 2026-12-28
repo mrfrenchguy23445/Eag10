@@ -46,6 +46,50 @@ public class GLObjectMap<T> {
 		return insertIndex + 1;
 	}
 	
+	public int registerRange(int count, T[] objects) {
+		if(count <= 0) {
+			throw new IllegalArgumentException("Cannot allocate " + count + " objects");
+		}
+		if(objects.length < count) {
+			throw new IllegalArgumentException("Object array too small");
+		}
+		while(true) {
+			// only accept non-wrapping runs so the returned id range is contiguous
+			for(int start = 0; start + count <= size; ++start) {
+				boolean free = true;
+				for(int i = 0; i < count; ++i) {
+					if(values[start + i] != null) {
+						free = false;
+						break;
+					}
+				}
+				if(free) {
+					for(int i = 0; i < count; ++i) {
+						values[start + i] = objects[i];
+						++allocatedObjects;
+					}
+					insertIndex = start + count;
+					if(insertIndex >= size) {
+						insertIndex = 0;
+					}
+					return start + 1;
+				}
+			}
+			resize();
+		}
+	}
+
+	public void freeRange(int obj, int count) {
+		int start = obj - 1;
+		for(int i = 0; i < count; ++i) {
+			int idx = start + i;
+			if(idx >= 0 && idx < size && values[idx] != null) {
+				values[idx] = null;
+				--allocatedObjects;
+			}
+		}
+	}
+
 	public T free(int obj) {
 		--obj;
 		if(obj >= size || obj < 0) return null;

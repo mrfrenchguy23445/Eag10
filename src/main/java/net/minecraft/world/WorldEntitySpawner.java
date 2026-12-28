@@ -7,6 +7,7 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRailBase;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntitySpawnPlacementRegistry;
 import net.minecraft.entity.EnumCreatureType;
@@ -139,11 +140,16 @@ public final class WorldEntitySpawner
 
                                                 try
                                                 {
-                                                    entityliving = (EntityLiving)biome$spawnlistentry.entityClass.getConstructor(new Class[] {World.class}).newInstance(new Object[] {worldServerIn});
+                                                    entityliving = (EntityLiving)EntityList.createEntityFromClass(biome$spawnlistentry.entityClass, worldServerIn);
                                                 }
                                                 catch (Exception exception)
                                                 {
                                                     exception.printStackTrace();
+                                                    return j4;
+                                                }
+
+                                                if (entityliving == null)
+                                                {
                                                     return j4;
                                                 }
 
@@ -264,11 +270,16 @@ public final class WorldEntitySpawner
 
                             try
                             {
-                                entityliving = (EntityLiving)biome$spawnlistentry.entityClass.getConstructor(new Class[] {World.class}).newInstance(new Object[] {worldIn});
+                                entityliving = (EntityLiving)EntityList.createEntityFromClass(biome$spawnlistentry.entityClass, worldIn);
                             }
                             catch (Exception exception)
                             {
                                 exception.printStackTrace();
+                                continue;
+                            }
+
+                            if (entityliving == null)
+                            {
                                 continue;
                             }
 

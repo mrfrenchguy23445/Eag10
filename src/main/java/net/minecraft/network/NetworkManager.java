@@ -100,11 +100,6 @@ public class NetworkManager
         }
     }
 
-    public void sendPacket(Packet<?> packetIn, io.netty.util.concurrent.GenericFutureListener<?> listener, io.netty.util.concurrent.GenericFutureListener<?>... listeners)
-    {
-        this.sendPacket(packetIn);
-    }
-
     public void processReceivedPackets()
     {
         if (this.delegate != null)
@@ -202,7 +197,7 @@ public class NetworkManager
         return null;
     }
 
-    public static NetworkManager createNetworkManagerAndConnect(java.net.InetAddress address, int serverPort, boolean useNativeTransport)
+    public static NetworkManager createNetworkManagerAndConnect(String address, int serverPort, boolean useNativeTransport)
     {
         throw new UnsupportedOperationException("eag uses eagnw-manager");
     }

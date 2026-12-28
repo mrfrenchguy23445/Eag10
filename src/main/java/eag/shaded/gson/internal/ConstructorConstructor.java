@@ -22,7 +22,6 @@ import eag.shaded.gson.reflect.TypeToken;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -136,18 +135,9 @@ public final class ConstructorConstructor {
         };
       } else if (EnumSet.class.isAssignableFrom(rawType)) {
         return new ObjectConstructor<T>() {
-          @SuppressWarnings("rawtypes")
           public T construct() {
-            if (type instanceof ParameterizedType) {
-              Type elementType = ((ParameterizedType) type).getActualTypeArguments()[0];
-              if (elementType instanceof Class) {
-                return (T) EnumSet.noneOf((Class)elementType);
-              } else {
-                throw new JsonIOException("Invalid EnumSet type: " + type.toString());
-              }
-            } else {
-              throw new JsonIOException("Invalid EnumSet type: " + type.toString());
-            }
+            // Eaglercraft: generic element type information is unavailable in browser targets.
+            throw new JsonIOException("EnumSet is not supported in browser builds: " + type);
           }
         };
       } else if (Set.class.isAssignableFrom(rawType)) {
@@ -178,14 +168,8 @@ public final class ConstructorConstructor {
             return (T) new TreeMap<Object, Object>();
           }
         };
-      } else if (type instanceof ParameterizedType && !(String.class.isAssignableFrom(
-          TypeToken.get(((ParameterizedType) type).getActualTypeArguments()[0]).getRawType()))) {
-        return new ObjectConstructor<T>() {
-          public T construct() {
-            return (T) new LinkedHashMap<Object, Object>();
-          }
-        };
       } else {
+        // Eaglercraft: without generic type information all JSON object keys are strings.
         return new ObjectConstructor<T>() {
           public T construct() {
             return (T) new LinkedTreeMap<String, Object>();

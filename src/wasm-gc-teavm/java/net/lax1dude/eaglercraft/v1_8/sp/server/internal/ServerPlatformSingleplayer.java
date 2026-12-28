@@ -59,6 +59,10 @@ public class ServerPlatformSingleplayer {
 	}
 
 	public static IEaglerFilesystem getWorldsDatabase() {
+		if(filesystem == null) {
+			filesystem = Filesystem.getHandleFor(getClientConfigAdapter().getWorldsDB());
+			VFile2.setPrimaryFilesystem(filesystem);
+		}
 		return filesystem;
 	}
 
@@ -66,6 +70,7 @@ public class ServerPlatformSingleplayer {
 		singleThreadMode = true;
 		singleThreadCB = packetSendCallback;
 		filesystem = Filesystem.getHandleFor(getClientConfigAdapter().getWorldsDB());
+		VFile2.setPrimaryFilesystem(filesystem);
 	}
 
 	public static void sendPacket(IPCPacketData packet) {

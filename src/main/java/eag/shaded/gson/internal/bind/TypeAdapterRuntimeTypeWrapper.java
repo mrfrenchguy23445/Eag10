@@ -22,7 +22,6 @@ import eag.shaded.gson.stream.JsonReader;
 import eag.shaded.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.lang.reflect.TypeVariable;
 
 final class TypeAdapterRuntimeTypeWrapper<T> extends TypeAdapter<T> {
   private final Gson context;
@@ -72,8 +71,7 @@ final class TypeAdapterRuntimeTypeWrapper<T> extends TypeAdapter<T> {
    * Finds a compatible runtime type if it is more specific
    */
   private Type getRuntimeTypeIfMoreSpecific(Type type, Object value) {
-    if (value != null
-        && (type == Object.class || type instanceof TypeVariable<?> || type instanceof Class<?>)) {
+    if (value != null && (type == Object.class || type instanceof Class<?>)) {
       type = value.getClass();
     }
     return type;

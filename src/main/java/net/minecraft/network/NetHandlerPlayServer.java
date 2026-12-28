@@ -3,9 +3,8 @@ package net.minecraft.network;
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Doubles;
 import com.google.common.primitives.Floats;
-import com.google.common.util.concurrent.Futures;
+import net.lax1dude.eaglercraft.v1_8.futures.Futures;
 import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.GenericFutureListener;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -289,13 +288,8 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable
     public void kickPlayerFromServer(String reason)
     {
         final TextComponentString textcomponentstring = new TextComponentString(reason);
-        this.netManager.sendPacket(new SPacketDisconnect(textcomponentstring), new GenericFutureListener < Future <? super Void >> ()
-        {
-            public void operationComplete(Future <? super Void > p_operationComplete_1_) throws Exception
-            {
-                NetHandlerPlayServer.this.netManager.closeChannel(textcomponentstring);
-            }
-        }, new GenericFutureListener[0]);
+        this.netManager.sendPacket(new SPacketDisconnect(textcomponentstring));
+        this.netManager.closeChannel(textcomponentstring);
         this.netManager.disableAutoRead();
         Futures.getUnchecked(this.serverController.addScheduledTask(new Runnable()
         {

@@ -84,7 +84,7 @@ public class PlatformAssets {
 					ClientMain.configLocalesFolder + "/" + path.substring(22));
 			if(file != null) {
 				assets.put(path, file);
-				return data;
+				return file;
 			}else {
 				assets.put(path, MISSING_FILE);
 				return null;
@@ -189,6 +189,31 @@ public class PlatformAssets {
 			loadImageFile1(asyncResult, WASMGCBufferAllocator.getUnsignedClampedByteBufferView0(dataDest, len2));
 			int[] pixelsArray = new int[len];
 			copyPixelArrayFast(pixelsArray, dataDest, len2);
+			int p0 = len > 0 ? pixelsArray[0] : 0;
+			int p1 = len > 1 ? pixelsArray[1] : 0;
+			int p2 = len > 2 ? pixelsArray[2] : 0;
+			int p3 = len > 3 ? pixelsArray[3] : 0;
+			int pm = len > 0 ? pixelsArray[len / 2] : 0;
+			int nonZero = 0;
+			int nonTransparent = 0;
+			int firstNz = 0;
+			int firstAlpha = 0;
+			for(int i = 0; i < len; ++i) {
+				int px = pixelsArray[i];
+				if(px != 0) {
+					++nonZero;
+					if(firstNz == 0) firstNz = px;
+				}
+				if((px & 0xFF000000) != 0) {
+					++nonTransparent;
+					if(firstAlpha == 0) firstAlpha = px;
+				}
+			}
+			logger.info("[SkinDiag] loadImageFile mime={} size={}x{} p0={} p1={} p2={} p3={} pmid={} nz={} nalpha={} fnz={} falpha={}",
+					mime, Integer.valueOf(w), Integer.valueOf(h),
+					Integer.toHexString(p0), Integer.toHexString(p1), Integer.toHexString(p2), Integer.toHexString(p3),
+					Integer.toHexString(pm), Integer.valueOf(nonZero), Integer.valueOf(nonTransparent),
+					Integer.toHexString(firstNz), Integer.toHexString(firstAlpha));
 			return new ImageData(w, h, pixelsArray, true);
 		}finally {
 			MemoryStack.pop();
@@ -216,7 +241,13 @@ public class PlatformAssets {
 		Address addrEnd = addr.add(count);
 		int dstOffset = 0;
 		while(addr.isLessThan(addrEnd)) {
-			pixelsArray[dstOffset] = addr.getInt();
+			// The browser hands back R,G,B,A bytes. Interpreted little-endian that is
+			// 0xAABBGGRR, but every int[] pixel consumer in this port (TextureUtil's
+			// ARGB->RGBA swizzle, DynamicTexture, ImageData.drawLayer) expects ARGB,
+			// so swap the red and blue bytes while copying.
+			int argb = addr.getInt();
+			pixelsArray[dstOffset] = (argb & 0xFF00FF00) | ((argb & 0x000000FF) << 16)
+					| ((argb & 0x00FF0000) >>> 16);
 			++dstOffset;
 			addr = addr.add(4);
 		}

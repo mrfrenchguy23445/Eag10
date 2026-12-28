@@ -56,6 +56,7 @@ public class WebSocketNetworkManager extends EaglercraftNetworkManager {
 
 	public void processReceivedPackets() throws IOException {
 		if(nethandler == null) return;
+		flushEaglerMessages();
 		if(webSocketClient.availableStringFrames() > 0) {
 			logger.warn("discarding {} string frames recieved on a binary connection", webSocketClient.availableStringFrames());
 			webSocketClient.clearStringFrames();

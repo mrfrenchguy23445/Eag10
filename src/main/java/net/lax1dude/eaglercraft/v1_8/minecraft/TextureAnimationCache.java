@@ -79,7 +79,14 @@ public class TextureAnimationCache {
 						throw new IllegalArgumentException("Frame #" + j + " level " + i + " is " + frameLevel.length + " pixels large! (" + tileLength + " expected)");
 					}
 					
-					pixels.put(frameLevel);
+					// Frame ints are 0xAARRGGBB like every other int[] pixel source in
+					// this port. WebGL reads the little-endian bytes as RGBA directly,
+					// so swap red and blue here the same way TextureUtil.copyToBufferPos
+					// does for normal texture uploads.
+					for(int k = 0; k < tileLength; ++k) {
+						int argb = frameLevel[k];
+						pixels.put((argb & 0xFF00FF00) | ((argb & 0x000000FF) << 16) | ((argb & 0x00FF0000) >>> 16));
+					}
 				}
 				
 				pixels.flip();

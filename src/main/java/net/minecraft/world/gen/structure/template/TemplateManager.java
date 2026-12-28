@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
@@ -116,7 +117,8 @@ public class TemplateManager
 
         try
         {
-            inputstream = MinecraftServer.class.getResourceAsStream("/assets/" + s + "/structures/" + s1 + ".nbt");
+            // Structure NBTs live in assets.epk on Eaglercraft targets.
+            inputstream = EagRuntime.getResourceStream("/assets/" + s + "/structures/" + s1 + ".nbt");
             this.readTemplateFromStream(s1, inputstream);
             return true;
         }

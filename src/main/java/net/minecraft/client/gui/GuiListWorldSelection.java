@@ -36,11 +36,15 @@ public class GuiListWorldSelection extends GuiListExtended
         {
             list = isaveformat.getSaveList();
         }
-        catch (AnvilConverterException anvilconverterexception)
+        catch (Throwable t)
         {
-            LOGGER.error((String)"Couldn\'t load level list", (Throwable)anvilconverterexception);
-            this.mc.displayGuiScreen(new GuiErrorScreen("Unable to load worlds", anvilconverterexception.getMessage()));
-            return;
+            LOGGER.error((String)"Couldn\'t load level list", t);
+            list = java.util.Collections.emptyList();
+        }
+
+        if (list == null)
+        {
+            list = java.util.Collections.emptyList();
         }
 
         Collections.sort(list);

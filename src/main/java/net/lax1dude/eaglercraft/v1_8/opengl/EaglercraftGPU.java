@@ -453,16 +453,40 @@ public class EaglercraftGPU {
 		return mapDisplayListsGL.register(new DisplayList());
 	}
 
-	public static void glDeleteLists(int id) {
-		DisplayList d = mapDisplayListsGL.free(id);
-		if(d != null) {
-			if(d.vertexArray != null) {
-				destroyGLVertexArray(d.vertexArray);
-			}
-			if(d.vertexBuffer != null) {
-				destroyGLArrayBuffer(d.vertexBuffer);
+	public static int glGenLists(int range) {
+		if(range <= 0) {
+			throw new IllegalArgumentException("Cannot generate " + range + " display lists");
+		}
+		if(range == 1) {
+			return glGenLists();
+		}
+		DisplayList[] lists = new DisplayList[range];
+		for(int i = 0; i < range; ++i) {
+			lists[i] = new DisplayList();
+		}
+		return mapDisplayListsGL.registerRange(range, lists);
+	}
+
+	public static void glDeleteLists(int id, int range) {
+		if(range <= 0) {
+			return;
+		}
+		for(int i = 0; i < range; ++i) {
+			DisplayList d = mapDisplayListsGL.get(id + i);
+			if(d != null) {
+				if(d.vertexArray != null) {
+					destroyGLVertexArray(d.vertexArray);
+				}
+				if(d.vertexBuffer != null) {
+					destroyGLArrayBuffer(d.vertexBuffer);
+				}
 			}
 		}
+		mapDisplayListsGL.freeRange(id, range);
+	}
+
+	public static void glDeleteLists(int id) {
+		glDeleteLists(id, 1);
 	}
 
 	public static int glGetError() {

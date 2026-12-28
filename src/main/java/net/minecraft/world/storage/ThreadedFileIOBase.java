@@ -15,9 +15,7 @@ public class ThreadedFileIOBase implements Runnable
 
     private ThreadedFileIOBase()
     {
-        Thread thread = new Thread(this, "File IO Thread");
-        thread.setPriority(1);
-        thread.start();
+        // Eaglercraft: no JVM threads in the browser, IO is pumped by the main loop
     }
 
     /**
@@ -52,26 +50,6 @@ public class ThreadedFileIOBase implements Runnable
                 ++this.savedIOCounter;
             }
 
-            try
-            {
-                Thread.sleep(this.isThreadWaiting ? 0L : 10L);
-            }
-            catch (InterruptedException interruptedexception1)
-            {
-                interruptedexception1.printStackTrace();
-            }
-        }
-
-        if (this.threadedIOQueue.isEmpty())
-        {
-            try
-            {
-                Thread.sleep(25L);
-            }
-            catch (InterruptedException interruptedexception)
-            {
-                interruptedexception.printStackTrace();
-            }
         }
     }
 
@@ -93,7 +71,7 @@ public class ThreadedFileIOBase implements Runnable
 
         while (this.writeQueuedCounter != this.savedIOCounter)
         {
-            Thread.sleep(10L);
+            this.processQueue();
         }
 
         this.isThreadWaiting = false;

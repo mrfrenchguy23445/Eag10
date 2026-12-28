@@ -1,8 +1,5 @@
 package net.minecraft.world;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
-
 public enum DimensionType
 {
     OVERWORLD(0, "Overworld", "", WorldProviderSurface.class),
@@ -39,26 +36,16 @@ public enum DimensionType
 
     public WorldProvider createDimension()
     {
-        try
+        switch (this)
         {
-            Constructor <? extends WorldProvider > constructor = this.clazz.getConstructor(new Class[0]);
-            return (WorldProvider)constructor.newInstance(new Object[0]);
-        }
-        catch (NoSuchMethodException nosuchmethodexception)
-        {
-            throw new Error("Could not create new dimension", nosuchmethodexception);
-        }
-        catch (InvocationTargetException invocationtargetexception)
-        {
-            throw new Error("Could not create new dimension", invocationtargetexception);
-        }
-        catch (InstantiationException instantiationexception)
-        {
-            throw new Error("Could not create new dimension", instantiationexception);
-        }
-        catch (IllegalAccessException illegalaccessexception)
-        {
-            throw new Error("Could not create new dimension", illegalaccessexception);
+            case OVERWORLD:
+                return new WorldProviderSurface();
+            case NETHER:
+                return new WorldProviderHell();
+            case THE_END:
+                return new WorldProviderEnd();
+            default:
+                throw new Error("Could not create new dimension: " + this.name);
         }
     }
 

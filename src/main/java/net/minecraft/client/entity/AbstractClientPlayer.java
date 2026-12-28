@@ -41,6 +41,15 @@ public abstract class AbstractClientPlayer extends EntityPlayer
     /** Eaglercraft: the skin model this player is rendered with. */
     public net.lax1dude.eaglercraft.v1_8.profile.SkinModel getEaglerSkinModel()
     {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && this.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
+            return net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile.getActiveSkinModel();
+        }
+        net.minecraft.client.network.NetHandlerPlayClient conn = mc.getConnection();
+        if (conn != null) {
+            net.lax1dude.eaglercraft.v1_8.skin_cache.SkinData sd = conn.getTextureCache().getPlayerSkin(new net.lax1dude.eaglercraft.v1_8.mojang.authlib.GameProfile(new net.lax1dude.eaglercraft.v1_8.EaglercraftUUID(this.getUniqueID().getMostSignificantBits(), this.getUniqueID().getLeastSignificantBits()), this.getName()));
+            if (sd != null) return sd.getModel();
+        }
         if (this.eaglerSkinModel == null)
         {
             this.eaglerSkinModel = net.lax1dude.eaglercraft.v1_8.profile.SkinModel.getModelFromId("default");
@@ -102,6 +111,15 @@ public abstract class AbstractClientPlayer extends EntityPlayer
      */
     public ResourceLocation getLocationSkin()
     {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && this.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
+            return net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile.getActiveSkinResourceLocation();
+        }
+        net.minecraft.client.network.NetHandlerPlayClient conn = mc.getConnection();
+        if (conn != null) {
+            net.lax1dude.eaglercraft.v1_8.skin_cache.SkinData sd = conn.getTextureCache().getPlayerSkin(new net.lax1dude.eaglercraft.v1_8.mojang.authlib.GameProfile(new net.lax1dude.eaglercraft.v1_8.EaglercraftUUID(this.getUniqueID().getMostSignificantBits(), this.getUniqueID().getLeastSignificantBits()), this.getName()));
+            if (sd != null) return sd.getLocation();
+        }
         NetworkPlayerInfo networkplayerinfo = this.getPlayerInfo();
         return networkplayerinfo == null ? DefaultPlayerSkin.getDefaultSkin(this.getUniqueID()) : networkplayerinfo.getLocationSkin();
     }
@@ -109,6 +127,14 @@ public abstract class AbstractClientPlayer extends EntityPlayer
     @Nullable
     public ResourceLocation getLocationCape()
     {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && this.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
+            return net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile.getActiveCapeResourceLocation();
+        }
+        net.minecraft.client.network.NetHandlerPlayClient conn = mc.getConnection();
+        if (conn != null) {
+            return conn.getTextureCache().getPlayerCape(new net.lax1dude.eaglercraft.v1_8.mojang.authlib.GameProfile(new net.lax1dude.eaglercraft.v1_8.EaglercraftUUID(this.getUniqueID().getMostSignificantBits(), this.getUniqueID().getLeastSignificantBits()), this.getName()));
+        }
         NetworkPlayerInfo networkplayerinfo = this.getPlayerInfo();
         return networkplayerinfo == null ? null : networkplayerinfo.getLocationCape();
     }
@@ -153,6 +179,15 @@ public abstract class AbstractClientPlayer extends EntityPlayer
 
     public String getSkinType()
     {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer != null && this.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
+            return net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile.getActiveSkinModel().profileSkinType;
+        }
+        net.minecraft.client.network.NetHandlerPlayClient conn = mc.getConnection();
+        if (conn != null) {
+            net.lax1dude.eaglercraft.v1_8.skin_cache.SkinData sd = conn.getTextureCache().getPlayerSkin(new net.lax1dude.eaglercraft.v1_8.mojang.authlib.GameProfile(new net.lax1dude.eaglercraft.v1_8.EaglercraftUUID(this.getUniqueID().getMostSignificantBits(), this.getUniqueID().getLeastSignificantBits()), this.getName()));
+            if (sd != null) return sd.getModel().profileSkinType;
+        }
         NetworkPlayerInfo networkplayerinfo = this.getPlayerInfo();
         return networkplayerinfo == null ? DefaultPlayerSkin.getSkinType(this.getUniqueID()) : networkplayerinfo.getSkinType();
     }
@@ -194,3 +229,6 @@ public abstract class AbstractClientPlayer extends EntityPlayer
         return f;
     }
 }
+
+
+

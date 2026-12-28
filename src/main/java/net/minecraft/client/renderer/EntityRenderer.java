@@ -68,8 +68,8 @@ import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.lax1dude.eaglercraft.v1_8.Mouse;
 import net.lax1dude.eaglercraft.v1_8.Display;
-import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.glu.Project;
+import net.minecraft.client.renderer.gl.GLContext;
+import net.minecraft.client.renderer.gl.Project;
 
 public class EntityRenderer implements IResourceManagerReloadListener
 {
@@ -338,7 +338,10 @@ public class EntityRenderer implements IResourceManagerReloadListener
             this.mc.setRenderViewEntity(this.mc.thePlayer);
         }
 
-        float f3 = this.mc.theWorld.getLightBrightness(new BlockPos(this.mc.getRenderViewEntity()));
+        net.minecraft.entity.Entity renderView = this.mc.getRenderViewEntity();
+        float f3 = (this.mc.theWorld != null && renderView != null)
+                ? this.mc.theWorld.getLightBrightness(new BlockPos(renderView))
+                : 0.0F;
         float f4 = (float)this.mc.gameSettings.renderDistanceChunks / 32.0F;
         float f2 = f3 * (1.0F - f4) + f4;
         this.fogColor1 += (f2 - this.fogColor1) * 0.1F;
@@ -875,8 +878,8 @@ public class EntityRenderer implements IResourceManagerReloadListener
         this.mc.getTextureManager().bindTexture(this.locationLightMap);
         GlStateManager.glTexParameteri(3553, 10241, 9729);
         GlStateManager.glTexParameteri(3553, 10240, 9729);
-        GlStateManager.glTexParameteri(3553, 10242, 10496);
-        GlStateManager.glTexParameteri(3553, 10243, 10496);
+        GlStateManager.glTexParameteri(3553, 10242, 33071);
+        GlStateManager.glTexParameteri(3553, 10243, 33071);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableTexture2D();
         GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);

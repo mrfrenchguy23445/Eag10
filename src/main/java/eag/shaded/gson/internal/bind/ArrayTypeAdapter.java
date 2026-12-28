@@ -18,7 +18,6 @@ package eag.shaded.gson.internal.bind;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
-import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +39,7 @@ public final class ArrayTypeAdapter<E> extends TypeAdapter<Object> {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> typeToken) {
       Type type = typeToken.getType();
-      if (!(type instanceof GenericArrayType || type instanceof Class && ((Class<?>) type).isArray())) {
+      if (!(type instanceof Class && ((Class<?>) type).isArray())) {
         return null;
       }
 

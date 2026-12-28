@@ -1,234 +1,205 @@
 package net.minecraft.client.network;
 
-import com.google.common.base.Charsets;
-import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
-import io.netty.bootstrap.Bootstrap;
-import net.lax1dude.eaglercraft.v1_8.netty.ByteBuf;
-import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
-import io.netty.channel.Channel;
-import io.netty.channel.ChannelException;
-import io.netty.channel.ChannelFutureListener;
-import io.netty.channel.ChannelHandler;
-import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInitializer;
-import io.netty.channel.ChannelOption;
-import io.netty.channel.EventLoopGroup;
-import io.netty.channel.SimpleChannelInboundHandler;
-import io.netty.channel.socket.nio.NioSocketChannel;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerAddress;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.network.EnumConnectionState;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.ServerStatusResponse;
-import net.minecraft.network.handshake.client.C00Handshake;
-import net.minecraft.network.status.INetHandlerStatusClient;
-import net.minecraft.network.status.client.CPacketPing;
-import net.minecraft.network.status.client.CPacketServerQuery;
-import net.minecraft.network.status.server.SPacketPong;
-import net.minecraft.network.status.server.SPacketServerInfo;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextFormatting;
-import org.apache.commons.lang3.ArrayUtils;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import com.google.common.collect.Lists;
+
+import net.lax1dude.eaglercraft.v1_8.internal.IServerQuery;
+import net.lax1dude.eaglercraft.v1_8.internal.QueryResponse;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.socket.AddressResolver;
+import net.lax1dude.eaglercraft.v1_8.socket.ServerQueryDispatch;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.util.text.TextFormatting;
 
 public class ServerPinger
 {
-    private static final Splitter PING_RESPONSE_SPLITTER = Splitter.on('\u0000').limit(6);
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List<NetworkManager> pingDestinations = Collections.<NetworkManager>synchronizedList(Lists.<NetworkManager>newArrayList());
+    private final List<PendingQuery> pendingQueries = Collections.<PendingQuery>synchronizedList(Lists.<PendingQuery>newArrayList());
 
-    public void ping(final ServerData server) throws UnknownHostException
+    private static class PendingQuery {
+        final ServerData server;
+        final IServerQuery query;
+        final long start;
+        boolean hasPing;
+
+        PendingQuery(ServerData server, IServerQuery query) {
+            this.server = server;
+            this.query = query;
+            this.start = Minecraft.getSystemTime();
+        }
+    }
+
+    public void ping(final ServerData server)
     {
-        ServerAddress serveraddress = ServerAddress.fromString(server.serverIP);
-        final NetworkManager networkmanager = NetworkManager.createNetworkManagerAndConnect(InetAddress.getByName(serveraddress.getIP()), serveraddress.getPort(), false);
-        this.pingDestinations.add(networkmanager);
         server.serverMOTD = "Pinging...";
         server.pingToServer = -1L;
         server.playerList = null;
-        networkmanager.setNetHandler(new INetHandlerStatusClient()
-        {
-            private boolean successful;
-            private boolean receivedStatus;
-            private long pingSentAt;
-            public void handleServerInfo(SPacketServerInfo packetIn)
-            {
-                if (this.receivedStatus)
-                {
-                    networkmanager.closeChannel(new TextComponentString("Received unrequested status"));
-                }
-                else
-                {
-                    this.receivedStatus = true;
-                    ServerStatusResponse serverstatusresponse = packetIn.getResponse();
 
-                    if (serverstatusresponse.getServerDescription() != null)
-                    {
-                        server.serverMOTD = serverstatusresponse.getServerDescription().getFormattedText();
-                    }
-                    else
-                    {
-                        server.serverMOTD = "";
-                    }
-
-                    if (serverstatusresponse.getVersion() != null)
-                    {
-                        server.gameVersion = serverstatusresponse.getVersion().getName();
-                        server.version = serverstatusresponse.getVersion().getProtocol();
-                    }
-                    else
-                    {
-                        server.gameVersion = "Old";
-                        server.version = 0;
-                    }
-
-                    if (serverstatusresponse.getPlayers() != null)
-                    {
-                        server.populationInfo = TextFormatting.GRAY + "" + serverstatusresponse.getPlayers().getOnlinePlayerCount() + "" + TextFormatting.DARK_GRAY + "/" + TextFormatting.GRAY + serverstatusresponse.getPlayers().getMaxPlayers();
-
-                        if (ArrayUtils.isNotEmpty(serverstatusresponse.getPlayers().getPlayers()))
-                        {
-                            StringBuilder stringbuilder = new StringBuilder();
-
-                            for (GameProfile gameprofile : serverstatusresponse.getPlayers().getPlayers())
-                            {
-                                if (stringbuilder.length() > 0)
-                                {
-                                    stringbuilder.append("\n");
-                                }
-
-                                stringbuilder.append(gameprofile.getName());
-                            }
-
-                            if (serverstatusresponse.getPlayers().getPlayers().length < serverstatusresponse.getPlayers().getOnlinePlayerCount())
-                            {
-                                if (stringbuilder.length() > 0)
-                                {
-                                    stringbuilder.append("\n");
-                                }
-
-                                stringbuilder.append("... and ").append(serverstatusresponse.getPlayers().getOnlinePlayerCount() - serverstatusresponse.getPlayers().getPlayers().length).append(" more ...");
-                            }
-
-                            server.playerList = stringbuilder.toString();
-                        }
-                    }
-                    else
-                    {
-                        server.populationInfo = TextFormatting.DARK_GRAY + "???";
-                    }
-
-                    if (serverstatusresponse.getFavicon() != null)
-                    {
-                        String s = serverstatusresponse.getFavicon();
-
-                        if (s.startsWith("data:image/png;base64,"))
-                        {
-                            server.setBase64EncodedIconData(s.substring("data:image/png;base64,".length()));
-                        }
-                        else
-                        {
-                            ServerPinger.LOGGER.error("Invalid server icon (unknown format)");
-                        }
-                    }
-                    else
-                    {
-                        server.setBase64EncodedIconData((String)null);
-                    }
-
-                    this.pingSentAt = Minecraft.getSystemTime();
-                    networkmanager.sendPacket(new CPacketPing(this.pingSentAt));
-                    this.successful = true;
-                }
+        try {
+            String uri = AddressResolver.resolveURI(server.serverIP);
+            IServerQuery query = ServerQueryDispatch.sendServerQuery(uri, "motd");
+            if (query == null) {
+                server.serverMOTD = TextFormatting.DARK_RED + "Can't connect to server.";
+                server.populationInfo = "";
+                return;
             }
-            public void handlePong(SPacketPong packetIn)
-            {
-                long i = this.pingSentAt;
-                long j = Minecraft.getSystemTime();
-                server.pingToServer = j - i;
-                networkmanager.closeChannel(new TextComponentString("Finished"));
-            }
-            public void onDisconnect(ITextComponent reason)
-            {
-                if (!this.successful)
-                {
-                    ServerPinger.LOGGER.error("Can\'t ping {}: {}", new Object[] {server.serverIP, reason.getUnformattedText()});
-                    server.serverMOTD = TextFormatting.DARK_RED + "Can\'t connect to server.";
-                    server.populationInfo = "";
-                    ServerPinger.this.tryCompatibilityPing(server);
-                }
-            }
-        });
-
-        try
-        {
-            networkmanager.sendPacket(new C00Handshake(210, serveraddress.getIP(), serveraddress.getPort(), EnumConnectionState.STATUS));
-            networkmanager.sendPacket(new CPacketServerQuery());
-        }
-        catch (Throwable throwable)
-        {
-            LOGGER.error((Object)throwable);
+            this.pendingQueries.add(new PendingQuery(server, query));
+        } catch (Throwable t) {
+            LOGGER.error("Could not ping {}: {}", server.serverIP, t.toString());
+            server.serverMOTD = TextFormatting.DARK_RED + "Can't connect to server.";
+            server.populationInfo = "";
         }
     }
-
-    private void tryCompatibilityPing(final ServerData server)
-    {
-        // Eaglercraft: legacy socket pinging is not available in the browser,
-        // server queries go through the Eaglercraft server query dispatcher
-        server.serverMOTD = "Can't connect to server.";
-        server.populationInfo = "";
-    }
-
 
     public void pingPendingNetworks()
     {
-        synchronized (this.pingDestinations)
+        synchronized (this.pendingQueries)
         {
-            Iterator<NetworkManager> iterator = this.pingDestinations.iterator();
-
+            Iterator<PendingQuery> iterator = this.pendingQueries.iterator();
             while (iterator.hasNext())
             {
-                NetworkManager networkmanager = (NetworkManager)iterator.next();
+                PendingQuery pending = iterator.next();
+                IServerQuery query = pending.query;
+                ServerData server = pending.server;
+                try {
+                    query.update();
 
-                if (networkmanager.isChannelOpen())
-                {
-                    networkmanager.processReceivedPackets();
-                }
-                else
-                {
+                    if (query.responsesAvailable() > 0) {
+                        QueryResponse resp = query.getResponse();
+                        pending.hasPing = true;
+                        server.pingToServer = resp.ping > 0 ? resp.ping : (Minecraft.getSystemTime() - pending.start);
+
+                        JSONObject data = resp.isResponseJSON() ? resp.getResponseJSON() : null;
+                        String motd = null;
+                        int online = -1;
+                        int max = -1;
+
+                        if (data != null) {
+                            motd = readMotd(data);
+                            online = readInt(data, "online", readInt(data, "players", -1));
+                            max = readInt(data, "max", -1);
+                            server.playerList = readPlayerList(data);
+                        }
+
+                        if (motd == null) {
+                            motd = resp.serverName;
+                        }
+                        server.serverMOTD = motd == null ? "" : motd;
+                        server.gameVersion = resp.serverVersion != null ? resp.serverVersion : "Eaglercraft";
+                        server.version = 210;
+
+                        if (online >= 0 && max >= 0) {
+                            server.populationInfo = TextFormatting.GRAY + "" + online + "" + TextFormatting.DARK_GRAY + "/" + TextFormatting.GRAY + max;
+                        } else {
+                            server.populationInfo = "";
+                        }
+
+                        query.close();
+                        iterator.remove();
+                        continue;
+                    }
+
+                    if (!query.isOpen()) {
+                        if (!pending.hasPing) {
+                            server.serverMOTD = TextFormatting.DARK_RED + "Can't connect to server.";
+                            server.populationInfo = "";
+                        }
+                        query.close();
+                        iterator.remove();
+                        continue;
+                    }
+
+                    if (Minecraft.getSystemTime() - pending.start > 10000L) {
+                        if (!pending.hasPing) {
+                            server.serverMOTD = TextFormatting.DARK_RED + "Can't connect to server.";
+                            server.populationInfo = "";
+                        }
+                        query.close();
+                        iterator.remove();
+                    }
+                } catch (Throwable t) {
+                    LOGGER.error("Error pinging {}: {}", server.serverIP, t.toString());
+                    server.serverMOTD = TextFormatting.DARK_RED + "Can't connect to server.";
+                    server.populationInfo = "";
+                    try { query.close(); } catch (Throwable t2) {}
                     iterator.remove();
-                    networkmanager.checkDisconnected();
                 }
             }
         }
+    }
+
+    private static String readMotd(JSONObject data) {
+        Object motd = data.opt("motd");
+        if (motd instanceof JSONArray) {
+            JSONArray arr = (JSONArray) motd;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < arr.length(); ++i) {
+                if (i > 0) sb.append("\n");
+                sb.append(String.valueOf(arr.get(i)));
+            }
+            return sb.toString();
+        }
+        if (motd instanceof String) {
+            return (String) motd;
+        }
+        String s = data.optString("motd", null);
+        return s;
+    }
+
+    private static int readInt(JSONObject data, String key, int def) {
+        if (!data.has(key)) return def;
+        try {
+            return data.getInt(key);
+        } catch (Throwable t) {
+            return def;
+        }
+    }
+
+    private static String readPlayerList(JSONObject data) {
+        Object o = data.opt("player_list");
+        if (!(o instanceof JSONArray)) o = data.opt("players_list");
+        if (!(o instanceof JSONArray)) o = data.opt("onlinePlayers");
+        if (o instanceof JSONArray) {
+            JSONArray arr = (JSONArray) o;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0, n = Math.min(arr.length(), 12); i < n; ++i) {
+                if (sb.length() > 0) sb.append("\n");
+                Object v = arr.get(i);
+                if (v instanceof JSONObject) {
+                    sb.append(((JSONObject) v).optString("name", "?"));
+                } else {
+                    sb.append(String.valueOf(v));
+                }
+            }
+            if (arr.length() > 12) {
+                sb.append("\n... and ").append(arr.length() - 12).append(" more ...");
+            }
+            return sb.toString();
+        }
+        return null;
     }
 
     public void clearPendingNetworks()
     {
-        synchronized (this.pingDestinations)
+        synchronized (this.pendingQueries)
         {
-            Iterator<NetworkManager> iterator = this.pingDestinations.iterator();
-
+            Iterator<PendingQuery> iterator = this.pendingQueries.iterator();
             while (iterator.hasNext())
             {
-                NetworkManager networkmanager = (NetworkManager)iterator.next();
-
-                if (networkmanager.isChannelOpen())
-                {
-                    iterator.remove();
-                    networkmanager.closeChannel(new TextComponentString("Cancelled"));
+                PendingQuery pending = iterator.next();
+                try {
+                    pending.query.close();
+                } catch (Throwable t) {
                 }
+                iterator.remove();
             }
         }
     }

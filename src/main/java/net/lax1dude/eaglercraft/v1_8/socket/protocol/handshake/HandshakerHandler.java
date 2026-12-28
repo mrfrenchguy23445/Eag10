@@ -100,8 +100,11 @@ public class HandshakerHandler {
 				handleError("Connection Closed", null);
 				return;
 			}
-			baseState = SENT_HANDSHAKE;
+			if(!websocket.isOpen()) {
+				return;
+			}
 			beginHandshake();
+			baseState = SENT_HANDSHAKE;
 		}else if(baseState == SENT_HANDSHAKE) {
 			IWebSocketFrame frame = websocket.getNextBinaryFrame();
 			if(frame != null) {
@@ -130,7 +133,7 @@ public class HandshakerHandler {
 		buffer.writeBytes(getSPHandshakeProtocolData()); // write supported eagler protocol versions
 		
 		buffer.writeShort(1); // supported game protocols count
-		buffer.writeShort(47); // client supports 1.8 protocol
+		buffer.writeShort(210); // client supports 1.10 protocol
 		
 		String clientBrand = EaglercraftVersion.projectForkName;
 		buffer.writeByte(clientBrand.length());
@@ -188,9 +191,9 @@ public class HandshakerHandler {
 		}
 		
 		int gameVers = packet.readUnsignedShort();
-		if(gameVers != 47) {
+		if(gameVers != 210) {
 			logger.info("Incompatible minecraft protocol version: {}", gameVers);
-			handleError("connect.failed", new TextComponentString("This server does not support 1.8!"));
+			handleError("connect.failed", new TextComponentString("This server does not support 1.10!"));
 			return;
 		}
 		
@@ -310,8 +313,9 @@ public class HandshakerHandler {
 			mc.clearTitles();
 			mc.getSession().update(handshaker.username, handshaker.uuid);
 			networkManager.setConnectionState(EnumConnectionState.PLAY);
-			new NetHandlerPlayClient(this.mc, ret, networkManager, this.mc.getSession().getProfile(),
+			NetHandlerPlayClient nethandler = new NetHandlerPlayClient(this.mc, ret, networkManager, this.mc.getSession().getProfile(),
 					GamePluginMessageProtocol.getByVersion(handshaker.getVersion()));
+			networkManager.setNetHandler(nethandler);
 		}
 	}
 

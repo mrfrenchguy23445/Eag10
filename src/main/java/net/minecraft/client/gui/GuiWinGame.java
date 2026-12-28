@@ -8,7 +8,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.client.audio.MusicTicker;
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -38,13 +37,10 @@ public class GuiWinGame extends GuiScreen
      */
     public void updateScreen()
     {
-        MusicTicker musicticker = this.mc.getMusicTicker();
         SoundHandler soundhandler = this.mc.getSoundHandler();
 
         if (this.time == 0)
         {
-            musicticker.stopMusic();
-            musicticker.playMusic(MusicTicker.MusicType.CREDITS);
             soundhandler.resumeSounds();
         }
 

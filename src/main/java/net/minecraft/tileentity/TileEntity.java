@@ -102,6 +102,104 @@ public abstract class TileEntity
         }
     }
 
+    private static TileEntity createTileEntityInstance(Class<? extends TileEntity> clazz)
+    {
+        if (clazz == TileEntityFurnace.class)
+        {
+            return new TileEntityFurnace();
+        }
+        if (clazz == TileEntityChest.class)
+        {
+            return new TileEntityChest();
+        }
+        if (clazz == TileEntityEnderChest.class)
+        {
+            return new TileEntityEnderChest();
+        }
+        if (clazz == BlockJukebox.TileEntityJukebox.class)
+        {
+            return new BlockJukebox.TileEntityJukebox();
+        }
+        if (clazz == TileEntityDispenser.class)
+        {
+            return new TileEntityDispenser();
+        }
+        if (clazz == TileEntityDropper.class)
+        {
+            return new TileEntityDropper();
+        }
+        if (clazz == TileEntitySign.class)
+        {
+            return new TileEntitySign();
+        }
+        if (clazz == TileEntityMobSpawner.class)
+        {
+            return new TileEntityMobSpawner();
+        }
+        if (clazz == TileEntityNote.class)
+        {
+            return new TileEntityNote();
+        }
+        if (clazz == TileEntityPiston.class)
+        {
+            return new TileEntityPiston();
+        }
+        if (clazz == TileEntityBrewingStand.class)
+        {
+            return new TileEntityBrewingStand();
+        }
+        if (clazz == TileEntityEnchantmentTable.class)
+        {
+            return new TileEntityEnchantmentTable();
+        }
+        if (clazz == TileEntityEndPortal.class)
+        {
+            return new TileEntityEndPortal();
+        }
+        if (clazz == TileEntityBeacon.class)
+        {
+            return new TileEntityBeacon();
+        }
+        if (clazz == TileEntitySkull.class)
+        {
+            return new TileEntitySkull();
+        }
+        if (clazz == TileEntityDaylightDetector.class)
+        {
+            return new TileEntityDaylightDetector();
+        }
+        if (clazz == TileEntityHopper.class)
+        {
+            return new TileEntityHopper();
+        }
+        if (clazz == TileEntityComparator.class)
+        {
+            return new TileEntityComparator();
+        }
+        if (clazz == TileEntityFlowerPot.class)
+        {
+            return new TileEntityFlowerPot();
+        }
+        if (clazz == TileEntityBanner.class)
+        {
+            return new TileEntityBanner();
+        }
+        if (clazz == TileEntityStructure.class)
+        {
+            return new TileEntityStructure();
+        }
+        if (clazz == TileEntityEndGateway.class)
+        {
+            return new TileEntityEndGateway();
+        }
+        if (clazz == TileEntityCommandBlock.class)
+        {
+            return new TileEntityCommandBlock();
+        }
+
+        return null;
+    }
+
     public static TileEntity func_190200_a(World p_190200_0_, NBTTagCompound p_190200_1_)
     {
         TileEntity tileentity = null;
@@ -113,7 +211,7 @@ public abstract class TileEntity
 
             if (oclass != null)
             {
-                tileentity = (TileEntity)oclass.newInstance();
+                tileentity = createTileEntityInstance(oclass);
             }
         }
         catch (Throwable throwable1)

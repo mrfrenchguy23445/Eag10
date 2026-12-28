@@ -613,6 +613,14 @@ public class ItemRenderer
         this.prevEquippedProgressMainHand = this.equippedProgressMainHand;
         this.prevEquippedProgressOffHand = this.equippedProgressOffHand;
         EntityPlayerSP entityplayersp = this.mc.thePlayer;
+        if (entityplayersp == null)
+        {
+            this.equippedProgressMainHand = 0.0F;
+            this.equippedProgressOffHand = 0.0F;
+            this.itemStackMainHand = null;
+            this.itemStackOffHand = null;
+            return;
+        }
         ItemStack itemstack = entityplayersp.getHeldItemMainhand();
         ItemStack itemstack1 = entityplayersp.getHeldItemOffhand();
 

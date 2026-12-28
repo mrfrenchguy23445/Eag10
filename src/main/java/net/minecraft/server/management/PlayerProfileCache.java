@@ -7,11 +7,13 @@ import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import eag.shaded.gson.Gson;
 import eag.shaded.gson.GsonBuilder;
+import eag.shaded.gson.JsonArray;
 import eag.shaded.gson.JsonDeserializationContext;
 import eag.shaded.gson.JsonDeserializer;
 import eag.shaded.gson.JsonElement;
 import eag.shaded.gson.JsonObject;
 import eag.shaded.gson.JsonParseException;
+import eag.shaded.gson.JsonParser;
 import eag.shaded.gson.JsonSerializationContext;
 import eag.shaded.gson.JsonSerializer;
 import com.mojang.authlib.Agent;
@@ -25,7 +27,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -50,21 +51,6 @@ public class PlayerProfileCache
     private final GameProfileRepository profileRepo;
     protected final Gson gson;
     private final File usercacheFile;
-    private static final ParameterizedType TYPE = new ParameterizedType()
-    {
-        public Type[] getActualTypeArguments()
-        {
-            return new Type[] {PlayerProfileCache.ProfileEntry.class};
-        }
-        public Type getRawType()
-        {
-            return List.class;
-        }
-        public Type getOwnerType()
-        {
-            return null;
-        }
-    };
 
     public PlayerProfileCache(GameProfileRepository profileRepoIn, File usercacheFileIn)
     {
@@ -238,7 +224,19 @@ public class PlayerProfileCache
         try
         {
             bufferedreader = Files.newReader(this.usercacheFile, Charsets.UTF_8);
-            List<PlayerProfileCache.ProfileEntry> list = (List)this.gson.fromJson((Reader)bufferedreader, TYPE);
+            List<PlayerProfileCache.ProfileEntry> list = Lists.<PlayerProfileCache.ProfileEntry>newArrayList();
+            JsonElement root = (new JsonParser()).parse((Reader)bufferedreader);
+
+            if (root != null && root.isJsonArray())
+            {
+                JsonArray array = root.getAsJsonArray();
+
+                for (int i = 0; i < array.size(); ++i)
+                {
+                    list.add((PlayerProfileCache.ProfileEntry)this.gson.fromJson(array.get(i), PlayerProfileCache.ProfileEntry.class));
+                }
+            }
+
             this.usernameToProfileEntryMap.clear();
             this.uuidToProfileEntryMap.clear();
             this.gameProfiles.clear();

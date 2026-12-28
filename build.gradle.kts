@@ -5,6 +5,16 @@ plugins {
 allprojects {
 	apply(plugin = "eclipse")
 
+	configurations.all {
+		// Eaglercraft: the 1.8/1.10 sources are written against these exact library versions,
+		// newer transitive versions drop APIs the vanilla code still calls and pull in
+		// JVM-only classes that cannot be linked by TeaVM
+		resolutionStrategy.force("com.google.guava:guava:17.0")
+		resolutionStrategy.force("com.google.code.gson:gson:2.6.2")
+		resolutionStrategy.force("commons-codec:commons-codec:1.9")
+		resolutionStrategy.force("commons-io:commons-io:2.4")
+	}
+
 	repositories {
 		mavenCentral()
 		maven {
@@ -65,6 +75,7 @@ dependencies {
 	implementation("com.github.dblock:oshi-core:3.4.0")
 	implementation(files("desktopRuntime/soundsystem-20120107.jar"))
 }
+
 
 tasks.withType<Jar> {
 	entryCompression = ZipEntryCompression.STORED

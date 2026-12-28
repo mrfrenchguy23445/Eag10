@@ -7,7 +7,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.IllegalFormatException;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 
@@ -36,7 +38,14 @@ public class LanguageMap
     {
         try
         {
-            InputStream inputstream = LanguageMap.class.getResourceAsStream("/assets/minecraft/lang/en_US.lang");
+            // TeaVM/WASM-GC has no classpath resources: vanilla assets are served from
+            // assets.epk through EagRuntime. Class.getResourceAsStream returns null
+            // here, which made IOUtils.readLines NPE and killed this static initializer.
+            InputStream inputstream = EagRuntime.getResourceStream("/assets/minecraft/lang/en_US.lang");
+            if (inputstream == null)
+            {
+                return;
+            }
 
             for (String s : IOUtils.readLines(inputstream, Charsets.UTF_8))
             {
@@ -47,7 +56,7 @@ public class LanguageMap
                     if (astring != null && astring.length == 2)
                     {
                         String s1 = astring[0];
-                        String s2 = NUMERIC_VARIABLE_PATTERN.matcher(astring[1]).replaceAll("%$1s");
+                        String s2 = rewriteUnsupportedFormats(astring[1]);
                         this.languageList.put(s1, s2);
                     }
                 }
@@ -127,5 +136,35 @@ public class LanguageMap
     public long getLastUpdateTimeInMilliseconds()
     {
         return this.lastUpdateTimeInMilliseconds;
+    }
+
+    /**
+     * TeaVM's Matcher.replaceAll cannot handle the "%$1s" replacement when the
+     * optional index group did not participate (plain %d, %.2f, etc.) and throws
+     * IllegalArgumentException. Build the same replacement by hand instead.
+     */
+    private static String rewriteUnsupportedFormats(String text)
+    {
+        Matcher matcher = NUMERIC_VARIABLE_PATTERN.matcher(text);
+        StringBuilder builder = new StringBuilder();
+        int last = 0;
+
+        while (matcher.find())
+        {
+            builder.append(text.substring(last, matcher.start()));
+            builder.append('%');
+
+            String index = matcher.group(1);
+            if (index != null)
+            {
+                builder.append(index);
+            }
+
+            builder.append('s');
+            last = matcher.end();
+        }
+
+        builder.append(text.substring(last));
+        return builder.toString();
     }
 }

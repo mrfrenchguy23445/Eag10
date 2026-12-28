@@ -52,6 +52,13 @@ public class SimpleTexture extends AbstractTexture
                 }
             }
 
+            int p0 = bufferedimage != null && bufferedimage.pixels.length > 0 ? bufferedimage.pixels[0] : 0;
+            int pm = bufferedimage != null && bufferedimage.pixels.length > 0 ? bufferedimage.pixels[bufferedimage.pixels.length / 2] : 0;
+            LOG.info("[SkinDiag] SimpleTexture {} size={}x{} p0={} pmid={}",
+                    new Object[] { this.textureLocation,
+                            Integer.valueOf(bufferedimage != null ? bufferedimage.width : -1),
+                            Integer.valueOf(bufferedimage != null ? bufferedimage.height : -1),
+                            Integer.toHexString(p0), Integer.toHexString(pm) });
             TextureUtil.uploadTextureImageAllocate(this.getGlTextureId(), bufferedimage, flag, flag1);
         }
         finally

@@ -213,8 +213,8 @@ public final class Excluder implements TypeAdapterFactory, Cloneable {
   }
 
   private boolean isAnonymousOrLocal(Class<?> clazz) {
-    return !Enum.class.isAssignableFrom(clazz)
-        && (clazz.isAnonymousClass() || clazz.isLocalClass());
+    // Eaglercraft: Class.isAnonymousClass()/isLocalClass() are not available in the browser.
+    return false;
   }
 
   private boolean isInnerClass(Class<?> clazz) {

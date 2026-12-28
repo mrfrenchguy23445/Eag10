@@ -5,10 +5,10 @@ import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.util.concurrent.FutureCallback;
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-import com.google.common.util.concurrent.SettableFuture;
+import net.lax1dude.eaglercraft.v1_8.futures.FutureCallback;
+import net.lax1dude.eaglercraft.v1_8.futures.Futures;
+import net.lax1dude.eaglercraft.v1_8.futures.ListenableFuture;
+import net.lax1dude.eaglercraft.v1_8.futures.SettableFuture;
 import java.io.Closeable;
 import java.io.File;
 import java.io.FileFilter;
@@ -33,7 +33,6 @@ import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
@@ -209,6 +208,54 @@ public class ResourcePackRepository
         this.repositoryEntries.addAll(repositories);
     }
 
+
+    /** Eaglercraft: java.security.MessageDigest is not available in the browser. */
+    private static String sha1Hex(byte[] data)
+    {
+        net.lax1dude.eaglercraft.v1_8.crypto.SHA1Digest digest = new net.lax1dude.eaglercraft.v1_8.crypto.SHA1Digest();
+        digest.update(data, 0, data.length);
+        byte[] hash = new byte[digest.getDigestSize()];
+        digest.doFinal(hash, 0);
+        StringBuilder stringbuilder = new StringBuilder();
+
+        for (int i = 0; i < hash.length; ++i)
+        {
+            stringbuilder.append(String.format("%02x", new Object[] {Integer.valueOf(hash[i] & 255)}));
+        }
+
+        return stringbuilder.toString();
+    }
+
+    /** Eaglercraft: java.nio.file.Files is not available in the browser. */
+    private static byte[] readFileBytes(File file) throws java.io.IOException
+    {
+        FileInputStream fileinputstream = new FileInputStream(file);
+
+        try
+        {
+            byte[] ret = new byte[(int)file.length()];
+            int off = 0;
+
+            while (off < ret.length)
+            {
+                int i = fileinputstream.read(ret, off, ret.length - off);
+
+                if (i < 0)
+                {
+                    break;
+                }
+
+                off += i;
+            }
+
+            return ret;
+        }
+        finally
+        {
+            fileinputstream.close();
+        }
+    }
+
     public File getDirResourcepacks()
     {
         return this.dirResourcepacks;
@@ -216,7 +263,7 @@ public class ResourcePackRepository
 
     public ListenableFuture<Object> downloadResourcePack(String url, String hash)
     {
-        String s = DigestUtils.sha1Hex(url);
+        String s = sha1Hex(url.getBytes(com.google.common.base.Charsets.UTF_8));
         final String s1 = field_190117_e.matcher(hash).matches() ? hash : "";
         final File file1 = new File(this.dirServerResourcepacks, s);
         this.lock.lock();
@@ -284,7 +331,7 @@ public class ResourcePackRepository
     {
         try
         {
-            String s = DigestUtils.sha1Hex((InputStream)(new FileInputStream(p_190113_2_)));
+            String s = sha1Hex(readFileBytes(p_190113_2_));
 
             if (p_190113_1_.isEmpty())
             {

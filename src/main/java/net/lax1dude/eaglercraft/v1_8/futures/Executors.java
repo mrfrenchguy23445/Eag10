@@ -17,8 +17,20 @@
 package net.lax1dude.eaglercraft.v1_8.futures;
 
 import java.util.concurrent.Callable;
+import java.util.concurrent.Executor;
 
 public class Executors {
+
+	private static final Executor DIRECT_EXECUTOR = new Executor() {
+		@Override
+		public void execute(Runnable command) {
+			command.run();
+		}
+	};
+
+	public static Executor directExecutor() {
+		return DIRECT_EXECUTOR;
+	}
 
 	public static <T> Callable<T> callable(Runnable task, T result) {
 		if (task == null)

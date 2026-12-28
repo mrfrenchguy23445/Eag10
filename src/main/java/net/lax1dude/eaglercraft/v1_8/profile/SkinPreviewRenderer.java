@@ -48,6 +48,11 @@ public class SkinPreviewRenderer {
 
 	public static void renderPreview(int x, int y, int mx, int my, boolean capeMode, SkinModel skinModel, ResourceLocation skinTexture, ResourceLocation capeTexture) {
 		ModelBiped model;
+		// Eaglercraft: the models are created lazily here. The 1.8 client called
+		// initialize() from its startup code, which this port does not run.
+		if(playerModelSteve == null) {
+			initialize();
+		}
 		switch(skinModel) {
 		case STEVE:
 		default:

@@ -245,13 +245,6 @@ public class SoundEvents
     public static final SoundEvent ENTITY_MULE_AMBIENT;
     public static final SoundEvent ENTITY_MULE_DEATH;
     public static final SoundEvent ENTITY_MULE_HURT;
-    public static final SoundEvent MUSIC_CREATIVE;
-    public static final SoundEvent MUSIC_CREDITS;
-    public static final SoundEvent MUSIC_DRAGON;
-    public static final SoundEvent MUSIC_END;
-    public static final SoundEvent MUSIC_GAME;
-    public static final SoundEvent MUSIC_MENU;
-    public static final SoundEvent MUSIC_NETHER;
     public static final SoundEvent BLOCK_NOTE_BASEDRUM;
     public static final SoundEvent BLOCK_NOTE_BASS;
     public static final SoundEvent BLOCK_NOTE_HARP;
@@ -731,13 +724,6 @@ public class SoundEvents
             ENTITY_MULE_AMBIENT = getRegisteredSoundEvent("entity.mule.ambient");
             ENTITY_MULE_DEATH = getRegisteredSoundEvent("entity.mule.death");
             ENTITY_MULE_HURT = getRegisteredSoundEvent("entity.mule.hurt");
-            MUSIC_CREATIVE = getRegisteredSoundEvent("music.creative");
-            MUSIC_CREDITS = getRegisteredSoundEvent("music.credits");
-            MUSIC_DRAGON = getRegisteredSoundEvent("music.dragon");
-            MUSIC_END = getRegisteredSoundEvent("music.end");
-            MUSIC_GAME = getRegisteredSoundEvent("music.game");
-            MUSIC_MENU = getRegisteredSoundEvent("music.menu");
-            MUSIC_NETHER = getRegisteredSoundEvent("music.nether");
             BLOCK_NOTE_BASEDRUM = getRegisteredSoundEvent("block.note.basedrum");
             BLOCK_NOTE_BASS = getRegisteredSoundEvent("block.note.bass");
             BLOCK_NOTE_HARP = getRegisteredSoundEvent("block.note.harp");

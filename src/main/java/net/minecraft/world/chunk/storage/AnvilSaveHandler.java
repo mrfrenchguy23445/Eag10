@@ -19,12 +19,13 @@ public class AnvilSaveHandler extends SaveHandler
     /**
      * initializes and returns the chunk loader for the specified world provider
      *
-     * Eaglercraft worlds are stored through the VFS by EaglerChunkLoader, so the
-     * java.io.File based Anvil region format is not usable here.
+     * Eaglercraft worlds are stored through the VFS by EaglerChunkLoader.
      */
     public IChunkLoader getChunkLoader(WorldProvider provider)
     {
-        throw new UnsupportedOperationException("Anvil region chunks cannot be stored in the Eaglercraft VFS");
+        return new net.lax1dude.eaglercraft.v1_8.sp.server.EaglerChunkLoader(
+                net.lax1dude.eaglercraft.v1_8.sp.server.WorldsDB.newVFile(this.getWorldDirectory(),
+                        "level" + provider.getDimensionId()));
     }
 
     /**

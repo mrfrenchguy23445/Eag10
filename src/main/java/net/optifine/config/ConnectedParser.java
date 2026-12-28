@@ -15,6 +15,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoublePlant;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
@@ -428,7 +429,7 @@ public class ConnectedParser {
 		biomeName = biomeName.toLowerCase();
 
 		if (biomeName.equals("nether")) {
-			return Biome.hell;
+			return Biomes.HELL;
 		} else {
 			Biome[] abiomegenbase = Biome.getBiomeGenArray();
 

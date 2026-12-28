@@ -28,8 +28,6 @@ import eag.shaded.gson.internal.bind.JsonTreeWriter;
 import eag.shaded.gson.internal.bind.MapTypeAdapterFactory;
 import eag.shaded.gson.internal.bind.ObjectTypeAdapter;
 import eag.shaded.gson.internal.bind.ReflectiveTypeAdapterFactory;
-import eag.shaded.gson.internal.bind.SqlDateTypeAdapter;
-import eag.shaded.gson.internal.bind.TimeTypeAdapter;
 import eag.shaded.gson.internal.bind.TypeAdapters;
 import eag.shaded.gson.reflect.TypeToken;
 import eag.shaded.gson.stream.JsonReader;
@@ -226,9 +224,7 @@ public final class Gson {
     factories.add(TypeAdapters.BIT_SET_FACTORY);
     factories.add(DateTypeAdapter.FACTORY);
     factories.add(TypeAdapters.CALENDAR_FACTORY);
-    factories.add(TimeTypeAdapter.FACTORY);
-    factories.add(SqlDateTypeAdapter.FACTORY);
-    factories.add(TypeAdapters.TIMESTAMP_FACTORY);
+    // Eaglercraft: java.sql date/time adapters are unavailable in browser targets.
     factories.add(ArrayTypeAdapter.FACTORY);
     factories.add(TypeAdapters.ENUM_FACTORY);
     factories.add(TypeAdapters.CLASS_FACTORY);

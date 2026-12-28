@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.util.IllegalFormatException;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.Charsets;
@@ -108,7 +109,7 @@ public class Locale
                 if (astring != null && astring.length == 2)
                 {
                     String s1 = astring[0];
-                    String s2 = PATTERN.matcher(astring[1]).replaceAll("%$1s");
+                    String s2 = rewriteUnsupportedFormats(astring[1]);
                     this.properties.put(s1, s2);
                 }
             }
@@ -121,6 +122,15 @@ public class Locale
     private String translateKeyPrivate(String translateKey)
     {
         String s = (String)this.properties.get(translateKey);
+
+        if (s == null)
+        {
+            // Eaglercraft: the bundled language files namespace the 1.8 GUI strings
+            // under "eaglercraft.", while the ported screens still use the original
+            // unprefixed keys. Fall back to the namespaced variant before giving up.
+            s = (String)this.properties.get("eaglercraft." + translateKey);
+        }
+
         return s == null ? translateKey : s;
     }
 
@@ -144,5 +154,34 @@ public class Locale
     public boolean hasKey(String key)
     {
         return this.properties.containsKey(key);
+    }
+
+    /**
+     * TeaVM's Matcher.replaceAll cannot handle "%$1s" when the optional index
+     * group did not participate, so emit the replacement manually.
+     */
+    private static String rewriteUnsupportedFormats(String text)
+    {
+        Matcher matcher = PATTERN.matcher(text);
+        StringBuilder builder = new StringBuilder();
+        int last = 0;
+
+        while (matcher.find())
+        {
+            builder.append(text.substring(last, matcher.start()));
+            builder.append('%');
+
+            String index = matcher.group(1);
+            if (index != null)
+            {
+                builder.append(index);
+            }
+
+            builder.append('s');
+            last = matcher.end();
+        }
+
+        builder.append(text.substring(last));
+        return builder.toString();
     }
 }

@@ -548,6 +548,11 @@ public class VertexBuffer
         this.zOffset = z;
     }
 
+    public boolean isDrawing()
+    {
+        return this.isDrawing;
+    }
+
     public void finishDrawing()
     {
         if (!this.isDrawing)

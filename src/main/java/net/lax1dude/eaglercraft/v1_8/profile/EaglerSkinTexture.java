@@ -18,6 +18,8 @@ package net.lax1dude.eaglercraft.v1_8.profile;
 
 import java.io.IOException;
 
+import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
+import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.ImageData;
 import net.minecraft.client.renderer.texture.ITextureObject;
@@ -25,6 +27,8 @@ import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.resources.IResourceManager;
 
 public class EaglerSkinTexture implements ITextureObject {
+
+	private static final Logger logger = LogManager.getLogger("EaglerSkinTexture");
 
 	private final int[] pixels;
 	private final int width;
@@ -54,8 +58,9 @@ public class EaglerSkinTexture implements ITextureObject {
 		int[] p = new int[pixels.length >> 2];
 		for(int i = 0, j; i < p.length; ++i) {
 			j = i << 2;
-			p[i] = (((int) pixels[j] & 0xFF) << 24) | (((int) pixels[j + 1] & 0xFF) << 16)
-					| (((int) pixels[j + 2] & 0xFF) << 8) | ((int) pixels[j + 3] & 0xFF);
+			// RGBA bytes -> ARGB int (ImageData/TextureUtil pixel format)
+			p[i] = (((int) pixels[j + 3] & 0xFF) << 24) | (((int) pixels[j] & 0xFF) << 16)
+					| (((int) pixels[j + 1] & 0xFF) << 8) | ((int) pixels[j + 2] & 0xFF);
 		}
 		return p;
 	}
@@ -78,6 +83,11 @@ public class EaglerSkinTexture implements ITextureObject {
 	public void loadTexture(IResourceManager var1) throws IOException {
 		if(textureId == -1) {
 			textureId = GlStateManager.generateTexture();
+			int p0 = pixels.length > 0 ? pixels[0] : 0;
+			int pm = pixels.length > 0 ? pixels[pixels.length / 2] : 0;
+			logger.info("[SkinDiag] EaglerSkinTexture upload {}x{} p0={} pmid={} texId={}",
+					Integer.valueOf(width), Integer.valueOf(height),
+					Integer.toHexString(p0), Integer.toHexString(pm), Integer.valueOf(textureId));
 			TextureUtil.uploadTextureImageAllocate(textureId, toImageData(new ImageData(width, height, pixels, true)), false, false);
 		}
 	}

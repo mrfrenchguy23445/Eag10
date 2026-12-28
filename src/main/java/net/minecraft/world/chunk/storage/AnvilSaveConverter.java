@@ -47,40 +47,43 @@ public class AnvilSaveConverter extends SaveFormatOld
 
     public List<WorldSummary> getSaveList() throws AnvilConverterException
     {
-        if (this.savesDirectory != null && this.savesDirectory.exists())
+        List<WorldSummary> list = Lists.<WorldSummary>newArrayList();
+
+        if (this.savesDirectory == null || !this.savesDirectory.exists())
         {
-            List<WorldSummary> list = Lists.<WorldSummary>newArrayList();
-            List<net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2> afile = this.savesDirectory.listFiles(false);
-
-            for (net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 : afile)
-            {
-                if (file1.exists())
-                {
-                    String s = file1.getName();
-                    WorldInfo worldinfo = this.getWorldInfo(s);
-
-                    if (worldinfo != null && (worldinfo.getSaveVersion() == 19132 || worldinfo.getSaveVersion() == 19133))
-                    {
-                        boolean flag = worldinfo.getSaveVersion() != this.getSaveVersion();
-                        String s1 = worldinfo.getWorldName();
-
-                        if (StringUtils.isEmpty(s1))
-                        {
-                            s1 = s;
-                        }
-
-                        long i = 0L;
-                        list.add(new WorldSummary(worldinfo, s, s1, 0L, flag));
-                    }
-                }
-            }
-
             return list;
         }
-        else
+
+        List<net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2> afile = this.savesDirectory.listFiles(false);
+        if (afile == null)
         {
-            throw new AnvilConverterException("Unable to read or access folder where game worlds are saved!");
+            return list;
         }
+
+        for (net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFile2 file1 : afile)
+        {
+            if (file1.exists())
+            {
+                String s = file1.getName();
+                WorldInfo worldinfo = this.getWorldInfo(s);
+
+                if (worldinfo != null && (worldinfo.getSaveVersion() == 19132 || worldinfo.getSaveVersion() == 19133))
+                {
+                    boolean flag = worldinfo.getSaveVersion() != this.getSaveVersion();
+                    String s1 = worldinfo.getWorldName();
+
+                    if (StringUtils.isEmpty(s1))
+                    {
+                        s1 = s;
+                    }
+
+                    long i = 0L;
+                    list.add(new WorldSummary(worldinfo, s, s1, 0L, flag));
+                }
+            }
+        }
+
+        return list;
     }
 
     protected int getSaveVersion()
@@ -98,7 +101,8 @@ public class AnvilSaveConverter extends SaveFormatOld
      */
     public ISaveHandler getSaveLoader(String saveName, boolean storePlayerdata)
     {
-        return new AnvilSaveHandler(this.savesDirectory, saveName, storePlayerdata, this.dataFixer);
+        // Eaglercraft singleplayer worlds use the VFS-backed save/chunk format.
+        return new net.lax1dude.eaglercraft.v1_8.sp.server.EaglerSaveHandler(this.savesDirectory, saveName);
     }
 
     public boolean isConvertible(String saveName)

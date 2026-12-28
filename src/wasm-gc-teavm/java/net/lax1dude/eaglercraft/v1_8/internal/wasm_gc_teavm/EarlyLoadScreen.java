@@ -104,7 +104,12 @@ public class EarlyLoadScreen {
 		MemoryStack.push();
 		try {
 			IntBuffer upload = MemoryStack.mallocIntBuffer(img.width * img.height);
-			upload.put(img.pixels);
+			// ImageData.pixels is ARGB: on the wire the bytes must be R,G,B,A for
+			// GL_RGBA/GL_UNSIGNED_BYTE, so swap red and blue like TextureUtil does.
+			for(int i = 0; i < img.pixels.length; ++i) {
+				int argb = img.pixels[i];
+				upload.put((argb & 0xFF00FF00) | ((argb & 0x000000FF) << 16) | ((argb & 0x00FF0000) >>> 16));
+			}
 			upload.flip();
 			_wglTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.width, img.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, upload);
 		}finally {

@@ -18,6 +18,8 @@ package net.lax1dude.eaglercraft.v1_8.futures;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
@@ -127,6 +129,77 @@ public class Futures {
 
 	public static <V> ListenableFuture<V> immediateCancelledFuture() {
 		return new ImmediateCancelledFuture<V>();
+	}
+
+	public static <V> ListenableFuture<V> immediateFailedCheckedFuture(Throwable throwable) {
+		return immediateFailedFuture(throwable);
+	}
+
+	public static <V> V getUnchecked(Future<V> future) {
+		try {
+			return future.get();
+		} catch (ExecutionException e) {
+			throw new RuntimeException(e.getCause() == null ? e : e.getCause());
+		} catch (InterruptedException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	public static <V> void addCallback(final ListenableFuture<V> future, final FutureCallback<? super V> callback) {
+		future.addListener(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					callback.onSuccess(future.get());
+				} catch (ExecutionException e) {
+					callback.onFailure(e.getCause() == null ? e : e.getCause());
+				} catch (InterruptedException e) {
+					callback.onFailure(e);
+				} catch (Throwable t) {
+					callback.onFailure(t);
+				}
+			}
+		}, net.lax1dude.eaglercraft.v1_8.futures.Executors.directExecutor());
+	}
+
+	public static <V> ListenableFuture<List<V>> allAsList(final List<? extends ListenableFuture<V>> futures) {
+		final SettableFuture<List<V>> result = SettableFuture.create();
+		final List<V> values = new ArrayList<V>(futures.size());
+		for (int i = 0; i < futures.size(); ++i) {
+			values.add(null);
+		}
+
+		if (futures.isEmpty()) {
+			result.set(values);
+			return result;
+		}
+
+		Runnable listener = new Runnable() {
+			@Override
+			public void run() {
+				for (int i = 0; i < futures.size(); ++i) {
+					Future<V> future = futures.get(i);
+					if (!future.isDone()) {
+						return;
+					}
+				}
+				for (int i = 0; i < futures.size(); ++i) {
+					try {
+						values.set(i, futures.get(i).get());
+					} catch (Throwable t) {
+						result.setException(t);
+						return;
+					}
+				}
+				result.set(values);
+			}
+		};
+
+		for (int i = 0; i < futures.size(); ++i) {
+			futures.get(i).addListener(listener, net.lax1dude.eaglercraft.v1_8.futures.Executors.directExecutor());
+		}
+
+		return result;
 	}
 
 }

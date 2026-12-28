@@ -1,8 +1,5 @@
 package net.minecraft.world.biome;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 import com.google.common.collect.ContiguousSet;
 import com.google.common.collect.DiscreteDomain;
 import com.google.common.collect.Lists;
@@ -10,14 +7,14 @@ import com.google.common.collect.Range;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.TimeUnit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenSpikes;
 
 public class BiomeEndDecorator extends BiomeDecorator
 {
-    private static final LoadingCache<Long, WorldGenSpikes.EndSpike[]> SPIKE_CACHE = CacheBuilder.newBuilder().expireAfterWrite(5L, TimeUnit.MINUTES).<Long, WorldGenSpikes.EndSpike[]>build(new BiomeEndDecorator.SpikeCacheLoader());
+    // Eaglercraft: guava caches cannot be linked for the browser, the spikes are rebuilt instead
+    private static final java.util.Map<Long, WorldGenSpikes.EndSpike[]> SPIKE_CACHE = new java.util.HashMap<Long, WorldGenSpikes.EndSpike[]>();
     private final WorldGenSpikes spikeGen = new WorldGenSpikes();
 
     protected void genDecorations(Biome biomeGenBaseIn, World worldIn, Random random)
@@ -39,16 +36,25 @@ public class BiomeEndDecorator extends BiomeDecorator
     {
         Random random = new Random(p_185426_0_.getSeed());
         long i = random.nextLong() & 65535L;
-        return (WorldGenSpikes.EndSpike[])SPIKE_CACHE.getUnchecked(Long.valueOf(i));
+        Long key = Long.valueOf(i);
+        WorldGenSpikes.EndSpike[] spikes = SPIKE_CACHE.get(key);
+
+        if (spikes == null)
+        {
+            spikes = (new BiomeEndDecorator.SpikeCacheLoader()).load(key);
+            SPIKE_CACHE.put(key, spikes);
+        }
+
+        return spikes;
     }
 
-    static class SpikeCacheLoader extends CacheLoader<Long, WorldGenSpikes.EndSpike[]>
+    static class SpikeCacheLoader
     {
         private SpikeCacheLoader()
         {
         }
 
-        public WorldGenSpikes.EndSpike[] load(Long p_load_1_) throws Exception
+        public WorldGenSpikes.EndSpike[] load(Long p_load_1_)
         {
             List<Integer> list = Lists.newArrayList(ContiguousSet.create(Range.closedOpen(Integer.valueOf(0), Integer.valueOf(10)), DiscreteDomain.integers()));
             Collections.shuffle(list, new Random(p_load_1_.longValue()));

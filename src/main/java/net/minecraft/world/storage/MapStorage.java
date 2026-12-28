@@ -11,6 +11,8 @@ import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagShort;
+import net.minecraft.scoreboard.ScoreboardSaveData;
+import net.minecraft.village.VillageCollection;
 import net.minecraft.world.WorldSavedData;
 
 public class MapStorage
@@ -52,7 +54,23 @@ public class MapStorage
                     {
                         try
                         {
-                            worldsaveddata = (WorldSavedData)clazz.getConstructor(new Class[] {String.class}).newInstance(new Object[] {dataIdentifier});
+                            String className = clazz.getName();
+
+                            // TeaVM/WASM-GC does not reliably expose parameterized constructors
+                            // through java.lang.reflect.Constructor.newInstance(). Instantiate the
+                            // vanilla save data classes directly instead.
+                            if (className.equals(VillageCollection.class.getName()))
+                            {
+                                worldsaveddata = new VillageCollection(dataIdentifier);
+                            }
+                            else if (className.equals(ScoreboardSaveData.class.getName()))
+                            {
+                                worldsaveddata = new ScoreboardSaveData(dataIdentifier);
+                            }
+                            else
+                            {
+                                worldsaveddata = (WorldSavedData)clazz.getConstructor(new Class[] {String.class}).newInstance(new Object[] {dataIdentifier});
+                            }
                         }
                         catch (Exception exception)
                         {

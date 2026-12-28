@@ -1,29 +1,27 @@
 package net.minecraft.client.multiplayer;
 
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.network.NetHandlerLoginClient;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.network.EnumConnectionState;
-import net.lax1dude.eaglercraft.v1_8.socket.EaglercraftNetworkManager;
-import net.minecraft.network.handshake.client.C00Handshake;
-import net.minecraft.network.login.client.CPacketLoginStart;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextComponentTranslation;
+import net.lax1dude.eaglercraft.v1_8.internal.IWebSocketClient;
+import net.lax1dude.eaglercraft.v1_8.internal.PlatformNetworking;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
+import net.lax1dude.eaglercraft.v1_8.profile.EaglerProfile;
+import net.lax1dude.eaglercraft.v1_8.socket.AddressResolver;
+import net.lax1dude.eaglercraft.v1_8.socket.RateLimitTracker;
+import net.lax1dude.eaglercraft.v1_8.socket.protocol.handshake.HandshakerHandler;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 
 public class GuiConnecting extends GuiScreen
 {
-    private static final AtomicInteger CONNECTION_ID = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
-    private EaglercraftNetworkManager networkManager;
+    private IWebSocketClient webSocket;
+    private HandshakerHandler handshaker;
     private boolean cancel;
     private final GuiScreen previousGuiScreen;
 
@@ -42,10 +40,18 @@ public class GuiConnecting extends GuiScreen
     {
         this.mc = mcIn;
         this.previousGuiScreen = parent;
-        ServerAddress serveraddress = ServerAddress.fromString(serverDataIn.serverIP);
+        String addr = serverDataIn.serverIP;
         mcIn.loadWorld((WorldClient)null);
         mcIn.setServerData(serverDataIn);
-        this.connect(serveraddress.getIP(), serveraddress.getPort());
+        if (addr != null && (addr.toLowerCase().startsWith("ws://") || addr.toLowerCase().startsWith("wss://")))
+        {
+            this.connect(addr, null, false);
+        }
+        else
+        {
+            ServerAddress serveraddress = ServerAddress.fromString(addr);
+            this.connect(serveraddress.getIP() + ":" + serveraddress.getPort(), null, false);
+        }
     }
 
     public GuiConnecting(GuiScreen parent, Minecraft mcIn, String hostName, int port)
@@ -53,7 +59,7 @@ public class GuiConnecting extends GuiScreen
         this.mc = mcIn;
         this.previousGuiScreen = parent;
         mcIn.loadWorld((WorldClient)null);
-        this.connect(hostName, port);
+        this.connect(hostName + ":" + port, null, false);
     }
 
     /** Eaglercraft: retry a failed connection with the relay password supplied. */
@@ -66,8 +72,7 @@ public class GuiConnecting extends GuiScreen
 
         if (serverdata != null)
         {
-            ServerAddress serveraddress = ServerAddress.fromString(serverdata.serverIP);
-            this.connect(serveraddress.getIP(), serveraddress.getPort());
+            this.connect(serverdata.serverIP, password, allowPlaintext);
         }
         else
         {
@@ -91,62 +96,50 @@ public class GuiConnecting extends GuiScreen
         this.mc = mcIn;
         this.previousGuiScreen = parent;
         mcIn.loadWorld((WorldClient)null);
-        ServerAddress serveraddress = ServerAddress.fromString(uri);
-        this.connect(serveraddress.getIP(), serveraddress.getPort());
+        this.connect(uri, password, allowPlaintext);
     }
 
-    private void connect(final String ip, final int port)
+    private void connect(final String addr, final String password, final boolean allowPlaintext)
     {
-        LOGGER.info("Connecting to {}, {}", new Object[] {ip, Integer.valueOf(port)});
-        (new Thread("Server Connector #" + CONNECTION_ID.incrementAndGet())
+        LOGGER.info("Connecting to {}", addr);
+        try
         {
-            public void run()
+            if (this.cancel)
             {
-                InetAddress inetaddress = null;
-
-                try
-                {
-                    if (GuiConnecting.this.cancel)
-                    {
-                        return;
-                    }
-
-                    inetaddress = InetAddress.getByName(ip);
-                    GuiConnecting.this.networkManager = EaglercraftNetworkManager.createNetworkManagerAndConnect(inetaddress, port, GuiConnecting.this.mc.gameSettings.isUsingNativeTransport());
-                    GuiConnecting.this.networkManager.setNetHandler(new NetHandlerLoginClient(GuiConnecting.this.networkManager, GuiConnecting.this.mc, GuiConnecting.this.previousGuiScreen));
-                    GuiConnecting.this.networkManager.sendPacket(new C00Handshake(210, ip, port, EnumConnectionState.LOGIN));
-                    GuiConnecting.this.networkManager.sendPacket(new CPacketLoginStart(GuiConnecting.this.mc.getSession().getProfile()));
-                }
-                catch (UnknownHostException unknownhostexception)
-                {
-                    if (GuiConnecting.this.cancel)
-                    {
-                        return;
-                    }
-
-                    GuiConnecting.LOGGER.error((String)"Couldn\'t connect to server", (Throwable)unknownhostexception);
-                    GuiConnecting.this.mc.displayGuiScreen(new GuiDisconnected(GuiConnecting.this.previousGuiScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {"Unknown host"})));
-                }
-                catch (Exception exception)
-                {
-                    if (GuiConnecting.this.cancel)
-                    {
-                        return;
-                    }
-
-                    GuiConnecting.LOGGER.error((String)"Couldn\'t connect to server", (Throwable)exception);
-                    String s = exception.toString();
-
-                    if (inetaddress != null)
-                    {
-                        String s1 = inetaddress + ":" + port;
-                        s = s.replaceAll(s1, "");
-                    }
-
-                    GuiConnecting.this.mc.displayGuiScreen(new GuiDisconnected(GuiConnecting.this.previousGuiScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {s})));
-                }
+                return;
             }
-        }).start();
+
+            String uri = AddressResolver.resolveURI(addr);
+            if (RateLimitTracker.isLockedOut(uri))
+            {
+                LOGGER.error("Server locked this client out due to excessive connection attempts");
+                this.mc.displayGuiScreen(GuiDisconnected.createRateLimitKick(this.previousGuiScreen));
+                return;
+            }
+            if (RateLimitTracker.isProbablyLockedOut(uri))
+            {
+                LOGGER.warn("Server ratelimit lockout has been extrapolated, this check is speculative");
+            }
+
+            this.webSocket = PlatformNetworking.openWebSocket(uri);
+            if (this.webSocket == null)
+            {
+                throw new IOException("Could not open websocket to " + uri);
+            }
+
+            this.handshaker = new HandshakerHandler(this, this.webSocket, EaglerProfile.getName(), password, allowPlaintext, false, null);
+        }
+        catch (Exception exception)
+        {
+            if (this.cancel)
+            {
+                return;
+            }
+
+            LOGGER.error("Couldn't connect to server", exception);
+            String s = exception.toString();
+            this.mc.displayGuiScreen(new GuiDisconnected(this.previousGuiScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {s})));
+        }
     }
 
     /**
@@ -154,23 +147,14 @@ public class GuiConnecting extends GuiScreen
      */
     public void updateScreen()
     {
-        if (this.networkManager != null)
+        if (this.handshaker != null)
         {
-            if (this.networkManager.isChannelOpen())
-            {
-                try
-                {
-                    this.networkManager.processReceivedPackets();
-                }
-                catch (java.io.IOException ioexception)
-                {
-                    this.networkManager.closeChannel(new net.minecraft.util.text.TextComponentString(ioexception.toString()));
-                }
-            }
-            else
-            {
-                this.networkManager.checkDisconnected();
-            }
+            this.handshaker.tick();
+        }
+        else if (this.webSocket != null && this.webSocket.isClosed())
+        {
+            this.cancel = true;
+            this.mc.displayGuiScreen(new GuiDisconnected(this.previousGuiScreen, "connect.failed", new TextComponentTranslation("disconnect.genericReason", new Object[] {"Connection closed"})));
         }
     }
 
@@ -201,9 +185,9 @@ public class GuiConnecting extends GuiScreen
         {
             this.cancel = true;
 
-            if (this.networkManager != null)
+            if (this.webSocket != null)
             {
-                this.networkManager.closeChannel(new TextComponentString("Aborted"));
+                this.webSocket.close();
             }
 
             this.mc.displayGuiScreen(this.previousGuiScreen);
@@ -217,7 +201,7 @@ public class GuiConnecting extends GuiScreen
     {
         this.drawDefaultBackground();
 
-        if (this.networkManager == null)
+        if (this.handshaker == null)
         {
             this.drawCenteredString(this.fontRendererObj, I18n.format("connect.connecting", new Object[0]), this.width / 2, this.height / 2 - 50, 16777215);
         }

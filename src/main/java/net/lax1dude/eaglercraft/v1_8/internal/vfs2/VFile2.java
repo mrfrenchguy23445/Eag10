@@ -130,7 +130,8 @@ public class VFile2 {
 		if(myFilesystem == null) {
 			if(myFilesystemProvider != null) {
 				myFilesystem = myFilesystemProvider.get();
-			}else {
+			}
+			if(myFilesystem == null) {
 				myFilesystem = primaryFilesystem;
 			}
 			if(myFilesystem == null) {

@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.attributes;
 
-import io.netty.util.internal.ThreadLocalRandom;
 import java.util.UUID;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
@@ -19,7 +18,7 @@ public class AttributeModifier
 
     public AttributeModifier(String nameIn, double amountIn, int operationIn)
     {
-        this(MathHelper.getRandomUuid(ThreadLocalRandom.current()), nameIn, amountIn, operationIn);
+        this(MathHelper.getRandomUUID(), nameIn, amountIn, operationIn);
     }
 
     public AttributeModifier(UUID idIn, String nameIn, double amountIn, int operationIn)
