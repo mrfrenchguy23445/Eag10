@@ -12,7 +12,7 @@ allprojects {
 		resolutionStrategy.force("com.google.guava:guava:17.0")
 		resolutionStrategy.force("com.google.code.gson:gson:2.6.2")
 		resolutionStrategy.force("commons-codec:commons-codec:1.9")
-		resolutionStrategy.force("commons-io:commons-io:2.4")
+		resolutionStrategy.force("commons-io:commons-io:2.22.0")
 	}
 
 	repositories {
@@ -64,7 +64,7 @@ dependencies {
 	implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
 	implementation("com.mojang:authlib:1.5.25")
 	implementation("io.netty:netty-all:4.0.32.Final")
-	implementation("commons-io:commons-io:2.4")
+	implementation("commons-io:commons-io:2.22.0")
 	implementation("commons-codec:commons-codec:1.9")
 	implementation("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209")
 	implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.4-nightly-20150209")
