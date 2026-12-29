@@ -48,7 +48,7 @@ public class EntityDataManager
         int nextId = 0;
         Class<?> current = clazz;
 
-        while (current != null && Entity.class.isAssignableFrom(current))
+        while (current != null)
         {
             Integer lastId = NEXT_ID_MAP.get(current.getName());
 
