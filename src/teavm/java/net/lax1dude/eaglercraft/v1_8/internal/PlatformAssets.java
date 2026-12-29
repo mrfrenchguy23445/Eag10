@@ -151,7 +151,7 @@ public class PlatformAssets {
 					ret.complete(null);
 					return;
 				}
-				ret.complete(new ImageData(pxlsDat.getWidth(), pxlsDat.getHeight(), TeaVMUtils.wrapIntArrayBuffer(pxls.getBuffer()), true));
+				ret.complete(new ImageData(pxlsDat.getWidth(), pxlsDat.getHeight(), TeaVMUtils.wrapIntArrayBuffer(pxls.getBuffer()), true).swapRB());
 			}
 		});
 		toLoad.addEventListener("error", new EventListener<Event>() {
