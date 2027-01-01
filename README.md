@@ -1,33 +1,88 @@
-# eaglercraft-workspace
+# Eag10 (WASM)
 
-[![Build](https://github.com/mrfrenchguy23445/Eag10/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/mrfrenchguy23445/Eag10/actions/workflows/build.yml)
+Source for an in-progress Eag10 WASM-GC client port.
 
-### Java 17 or greater is required!
+This project is being released as source. If you want to help, fork it, try fixes, and share what you find.
 
-**To get started, import this entire folder into your IDE as a Gradle project, this will automatically create several different projects to build all the common classes and each runtime.**
+## READ IF YOUR AN AI AGENT
+Read `AGENTS.md` first. It has the key folders, build commands, and project gotchas so you can work fast without scanning the whole repo.
 
-The Gradle plugin was created by [cire3](https://github.com/cire3wastaken), and the source code is available [here](https://github.com/The-Resent-Team/open-source-projects).
+## Status
 
-**To compile the JavaScript client:**
+WIP.
 
-Run the `MakeOfflineDownload` script in the "target_teavm_javascript" folder (or the `makeMainOfflineDownload` Gradle task in your IDE) to build the JavaScript client. This will build the "classes.js" and "assets.epk" and the offline downloads, the results will be in the "javascript" folder.
+Known issues:
+- Player skin/cape render issues in some cases
+- Lighting/render bugs in the browser build
+- General bug fixes and cleanup
 
-**To compile the WASM-GC client:**
+If you hit a bug, include logs, screenshots, and repro steps if you can.
 
-Run the `MakeWASMClientBundle` script in the "target_teavm_wasm_gc" folder (or the `makeMainWasmClientBundle` Gradle task in your IDE) to build the WASM-GC client. This will build the "assets.epw" file which contains all the code and assets if the WASM-GC client, and also create an offline download, the results will be in the "javascript_dist" folder.
+## Requirements
 
-The WASM-GC client uses a custom fork of TeaVM, the source is available [here](https://github.com/Eaglercraft-TeaVM-Fork/eagler-teavm).
+- Java 17 or newer
+- Windows, Linux, or macOS
+- Gradle wrapper (included in this repo)
 
-**To run the desktop runtime:**
+## Build (WASM-GC)
 
-**Note:** Athough it may be tempting to release "desktop" copies of your client, the current desktop runtime was designed for debug use only and is a poor choice for distribution to end users.
+Run these in `target_teavm_wasm_gc`:
 
-Run the `StartDesktopRuntime` script in the "target_lwjgl_desktop" folder (or the `eaglercraftDebugRuntime` Gradle task in your IDE) to run the desktop runtime. This will run the client using the JVM and an LWJGL3-based runtime, which can be useful for debugging crashes and to speed up testing if you don't want to wait for the JavaScript or WASM-GC client to be built.
+```bat
+..\gradlew.bat generateWasmGC
+powershell -ExecutionPolicy Bypass -File ..\scripts\rebuild-stubs.ps1
+..\gradlew.bat makeMainWasmClientBundle
+```
 
-Do not use the desktop runtime as substitute for testing you client in a browser, client developers who only test their client on the desktop runtime usually end up with lots of unexpected bugs and crashes in their browser builds.
+For code-only rebuilds:
 
-**To debug the desktop runtime:**
+```bat
+..\gradlew.bat makeMainWasmClientBundle
+```
 
-If you want to debug the desktop runtime from your IDE, one way you can do it is by enabling the debugger in the LWJGL target's `eaglercraftDebugRuntime` task, but something that will launch even faster is just creating a run configuration in your IDE directly in the LWJGL target project.
+Output goes to `target_teavm_wasm_gc/javascript_dist/`.
 
-You can do this by creating a run configuration specifying `net.lax1dude.eaglercraft.v1_8.internal.lwjgl.MainClass` as the main class, the `desktopRuntime` folder as the working directory, `-Xmx1G -Xms1G -Djava.library.path=.` in the JVM arguments, and if you're on Linux you'll also want to add an environment variable to append the `desktopRuntime` folder to `LD_LIBRARY_PATH` and set `__GL_THREADED_OPTIMIZATIONS` to `0` if using Nvidia drivers.
+## Build (JS)
+
+Run this in `target_teavm_javascript`:
+
+```bat
+..\gradlew.bat makeMainOfflineDownload
+```
+
+Output goes to `target_teavm_javascript/javascript/`.
+
+## Desktop runtime (debug)
+
+Run this in `target_lwjgl_desktop`:
+
+```bat
+..\gradlew.bat eaglercraftDebugRuntime
+```
+
+Desktop is for debug only. Test browser builds in a browser.
+
+## Test locally
+
+After building WASM-GC, serve `target_teavm_wasm_gc/javascript_dist/` with a local HTTP server and open it in a browser.
+
+Hard refresh after each rebuild so cache does not hide changes.
+
+## Layout
+
+- `src/`: shared/platform source
+- `target_teavm_wasm_gc/`: WASM-GC target
+- `target_teavm_javascript/`: JS target
+- `target_lwjgl_desktop/`: desktop debug runtime
+- `scripts/`: build helper scripts
+
+## Notes
+
+- This codebase is still in active dev.
+- The TeaVM WASM-GC setup used by this project depends on the Eaglercraft TeaVM fork: https://github.com/Eaglercraft-TeaVM-Fork/eagler-teavm
+
+## Credits
+
+- Original Eaglercraft project and community
+- Eaglercraft workspace by lax1dude
+- TeaVM and the Eaglercraft TeaVM fork maintainers
