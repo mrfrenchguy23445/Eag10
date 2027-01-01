@@ -83,6 +83,5 @@ Hard refresh after each rebuild so cache does not hide changes.
 
 ## Credits
 
-- Original Eaglercraft project and community
-- Eaglercraft workspace by lax1dude
-- TeaVM and the Eaglercraft TeaVM fork maintainers
+- Eaglercraft workspace by lax1dude 
+- TeaVM and the Eagler TeaVM fork maintainers
